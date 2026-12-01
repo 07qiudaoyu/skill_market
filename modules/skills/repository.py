@@ -4,6 +4,9 @@ from validator import check_file_zip,check_files
 from fastapi import UploadFile
 from zipfile import ZipFile
 from fastapi import HTTPException
+import pymysql
+import shutil
+import os
 MAX_file_zip=52428800#也就是50MB的内存大小，这个是为解压的文件
 class SkillsRepository:
     def __init__(self, conn):
@@ -257,11 +260,11 @@ update skills set latest_version_id=%s where slug=%s
                   file_name=f"{slug}_v{version}.zip"
                   cursor.execute(sql9,(result["id"],version,result1["zip_size"],
                   result1["uncompressed_size"],file_name,storage_key,))
-                  new_version_id=cursor.lastrowid#同if分支,取代回查的sql10
-                  sql11="""
-update skills set latest_version_id=%s where id=%s
-"""
-                  cursor.execute(sql11,(new_version_id,result["id"],))
+                  #new_version_id=cursor.lastrowid#同if分支,取代回查的sql10
+                 # sql11="""
+#update skills set latest_version_id=%s where id=%s
+#"""
+                 # cursor.execute(sql11,(new_version_id,result["id"],))
             self.conn.commit()
            except HTTPException:
                raise 
@@ -351,15 +354,121 @@ select id from skill_versions where skill_id in(select id from skills where slug
                       cursor.close()
   #======================拿到待审核的key================================
   #返回待审核的storage_key,skill_id,id
-    def Re_move_zip(self):
+    def Re_move_zip_1(self):
           cursor=self.conn.cursor()
           try:
                 sql="""
-select storage_key,version, skill_id,id from skill_versions where status=1
+select  skill_id,skill_versions.id AS version_id
+,s.owner_id AS owner_id,skill_versions.storage_key AS storage_key from skill_versions
+left join skills s on s.id = skill_versions.skill_id
+where skill_versions.status=0
 """             
                 cursor.execute(sql)
                 result=cursor.fetchall()
                 return result
           finally:
-                cursor.close()      
+                cursor.close()   
+    def Re_move_zip_2(self,folder:str,owner_id:int):#进行写入look_
+          cursor=self.conn.cursor()
+          try:
+                sql="""
+insert IGNORE into look_all_files(folder,owner_id)values(%s,%s)
+"""
+                cursor.execute(sql,(folder,owner_id,))
+                self.conn.commit()
+                return cursor.rowcount
+          except Exception as e:
+                self.conn.rollback()
+                raise HTTPException(
+                   status_code=500,
+                  detail="请先审核完上次移动完的，在进行入库"
+             )
+          finally:
+                 cursor.close()
+#======================返回所有待审核的folder==========
+    def Re_get_all_files(self):
+          cursor=self.conn.cursor()
+          try:
+                sql="""
+select folder from look_all_files where status=0
+"""
+                cursor.execute(sql)
+                return cursor.fetchall()
+          except Exception as e:
+                raise HTTPException(
+                                   status_code=500,
+                                  detail="读取失败"
+                             )
+                
+          finally:
+                cursor.close()
+#=======================read后给出审核结果=======================
+    def Re_after_look_files(self,folder:str,after:bool):
+          cursor=self.conn.cursor()
+          skill_id,skill_versions_id=folder.split("AS")
+          if after==False:
+                #不同意的，看是不是skills发布过的，发布的就把信息返回去？
+                try:
+                  sql1="""
+select status from skills where id=%s    
+     """
+                  cursor.execute(sql1,(skill_id,))
+                  result=cursor.fetchone()
+                  s_status=result["status"]
+                  if s_status==0:#没发布过,将skills表的和skill_versions表进行修改为不通过,发布过的，就只删除skill_versions
+                       
+                              sql2_1="""
+delete from skills
+where id=%s
+"""
+#直接删除，保留slug给他人使用
+                              cursor.execute(sql2_1,(skill_id,))
+                  sql2_2="""
+                  select verion from skill_versions where id =%s
+
+"""
+                  cursor.execute(sql2_2,(skill_versions_id,))
+                  one=cursor.fetchone()
+                  version=one["version"]
+                  sql2_3="""
+delete from skill_versions
+where id =%s
+"""
+                  cursor.execute(sql2_3)
+                  uuid=f"uuid-{skill_id}"
+                  zip_path=os.path.join("data","skill",uuid,version)
+                  shutil.rmtree(zip_path)          # 删除文件夹及全部内容
+                  shutil.rmtree(zip_path, ignore_errors=True)  #删除没通过的zip文件夹
+                  look_path=os.path.join("look",folder)
+                  shutil.rmtree(look_path)          #删除审核目录
+                  shutil.rmtree(look_path, ignore_errors=True) 
+                except Exception as e:
+                      self.conn.rollback()#没上干净，就不删
+                      raise HTTPException(
+                            status_code=500,
+                            detail=f"删除相应数据库失败:{e}"
+                      )
+                finally:
+                      cursor.close()
+          else:#同意的话，要对skills进行大修改，skill_versions就进行改写status
+                sql3_1="""
+update from skill_versions
+set status=1
+where id=%s
+"""
+                cursor.execute(sql3_1,(skill_versions_id,))
+                
+
+
+
+                  
+
+
+                  
+                      
           
+          
+             
+                
+          
+    

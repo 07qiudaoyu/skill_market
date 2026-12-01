@@ -142,9 +142,49 @@ def Re_move_zip(
     #payload:dict=Depends(header_token),
     service:SkillsService=Depends(get_skill_service) 
 ):
-    count=service.Se_move_zip(
+    return service.Se_move_zip(
        # payload=payload
         )
-    return {"移动的zip文件数为":count}
-            
+    
+@router.get(
+    "/Read_look_allfiles",
+    status_code=status.HTTP_200_OK
+)  
+def Re_look_allfiles(
+    #payload:dict=Depends(header_token),
+    folder:str,
+    service:SkillsService=Depends(get_skill_service) 
+):
+   return service.Se_look_allfiles(
+       # payload=payload
+        folder=folder
+        )
+@router.get(
+"/Get_all_files",
+
+ status_code=status.HTTP_200_OK
+)  
+def Re_get_all_files(
+    #payload:dict=Depends(header_token),
+    service:SkillsService=Depends(get_skill_service) 
+
+):
+    return service.Se_get_all_files(
+# payload=payload
+    )
+@router.get(
+    "/Read_one_file",
+    status_code=status.HTTP_200_OK
+)
+def RE_Read_one_file(
+    #payload:dict=Depends(header_token),
+    folder:str,
+    path:str,
+    service:SkillsService=Depends(get_skill_service)
+
+):
+    return service.Se_read_one_file(folder=folder,path=path)
+
+   
+
     

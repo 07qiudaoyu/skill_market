@@ -15,6 +15,8 @@ import markdown
 import zipfile
 import io
 from starlette.datastructures import UploadFile as StarletteUploadFile
+import shutil
+
 
 
 class SkillsService:
@@ -251,6 +253,7 @@ class SkillsService:
               "message":"ok",
               "limit":ak 
          }
+    #==============================================
     def Se_f_versions_id(self,slug:str,version:str|None=None):
           
           result1=self.repository.Re_f_newest_versions(slug=slug,version=version)
@@ -262,34 +265,121 @@ class SkillsService:
           return result1
     #=========================返回拿到zip文件，进行解压发送文件夹到审核区域==============================
     def Se_move_zip(self
-        # if payload is None:
+        #payload:dict
         ):
-                    # raise HTTPException(
-                   #  status_code=401,
-                   # detail="token错误!游客现不支持下载skill,请登入"
-                            #)
+        
         # developer=payload["developer"]
         # if developer!=1:
              # raise HTTPException(
             #        status_code=401,
              #       detail="权限不足，非管理员不可拉取待审文件"
          #                                 )
-         result1=self.repository.Re_move_zip()
-         count=0
+         result1=self.repository.Re_move_zip_1()
+        
+         moved, skipped, failed = [], [], []
          if result1 is None:
-              return count
+             return {"moved":0,"moved_ids":moved,"skipped":skipped,"failed":failed}
          for item in result1:
-              storage_key = item["storage_key"]
-              skill_id =str (item["skill_id"])
-              id = str(item["id"])
-              file_path= Path("data") /storage_key
-              file_name= skill_id +"AK" +id#管理员不用知道原这个地址
-              target_dir = os.path.join("look", file_name)
-              os.makedirs(target_dir, exist_ok=True)
-              with zipfile.ZipFile(file_path, "r") as z:
-                 z.extractall(target_dir)
-              count=count+1
-         return count
+          review_id = f"{item['skill_id']}AS{item['version_id']}"
+          target_dir = os.path.join( "look", str(review_id))
+
+          try:
+               os.makedirs(target_dir)
+          except FileExistsError:
+            skipped.append(review_id)
+            continue
+          try:
+            storage_key=Path("data")/item["storage_key"]
+            with zipfile.ZipFile(storage_key, "r") as z:
+              z.extractall(target_dir)
+
+            self.repository.Re_move_zip_2(
+            folder=review_id,
+            owner_id=item["owner_id"],
+        )
+            moved.append(review_id)
+          except Exception as e:
+            shutil.rmtree(target_dir, ignore_errors=True)
+            print(f"处理 {review_id} 失败: {e}")
+            failed.append({"review_id":review_id,"reason":str(e)})
+         return {
+             "moved":len(moved),
+             "moved_ids":moved,
+             "skipped":skipped,
+             "failed":failed,
+         } 
+        
+
+          
+    #===============================
+    def Se_look_allfiles(self,
+        #payload:dict,
+        folder:str
+                      ):
+         # developer=payload["developer"]
+                 # if developer!=1:
+                      # raise HTTPException(
+                     #        status_code=401,
+                      #       detail="权限不足，非管理员不读取待审文件"
+                  #                 
+         file_path= Path("look") /folder#临时
+         if not file_path.is_dir():
+          raise HTTPException(200, "审核目录不存在")
+         result = []
+
+         for path in file_path.rglob("*"):
+          result.append({
+            "name": path.name,
+            "path": path.relative_to(file_path).as_posix(),
+            "type": "directory" if path.is_dir() else "file"
+        })
+         if not result:
+              raise HTTPException(
+                   status_code=404,
+                    detail="没有文件移动，可能是没有待审核文件"
+              )
+         return result
+    #=============================================
+    def Se_get_all_files(self
+                        # payload:dict
+                         ):
+         # developer=payload["developer"]
+                 # if developer!=1:
+                      # raise HTTPException(
+                     #        status_code=401,
+                      #       detail="权限不足，非管理员不可读取待审文件表"
+                      result=self.repository.Re_get_all_files()
+                      if not result:
+                           return {"没有待审核文件，请进行拉取新的待审核文件"} 
+                      return result
+    #=============================给管理者看文本===================
+    def Se_read_one_file(self,
+                         #payload:dict
+                         folder:str,
+                         path:str
+                         ):
+         Look_dir=Path("look").resolve()
+         root=(Look_dir/folder).resolve()
+         target=(root/path).resolve()
+         if not target.is_relative_to(root):
+           raise HTTPException(403, "非法路径")
+         if not target.is_file():
+           raise HTTPException(404, "文件不存在")
+         try:
+           content = target.read_text(encoding="utf-8")
+         except UnicodeDecodeError:
+          raise HTTPException(415, "不支持读取该文件格式")
+         return {
+        "filename": target.name,
+        "content": content
+    }
+         
+
+
+                  
+         
+
+         
          
 
               
