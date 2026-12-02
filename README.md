@@ -206,6 +206,5 @@ go run main.go dl <version_id>
 
 token 存在系统 keyring 里，登录一次就行。
 
-## 代办--人功审核业务确定：
-skills 一行 = 一个版本，is_current 标出线上那一行，审核只是翻转指针；skill_versions 只存文件，不参与内容。
-
+## 审核功能已完成
+只有当用户登入时，查询其信息为管理者前端才有审核入口
