@@ -37,6 +37,14 @@ class SkillsService:
             "size": size
            
         }
+    def Se_skill_detail(self,public_id:str):#技能详情页：未发布按不存在处理
+        result = self.repository.Re_skill_detail(public_id=public_id)
+        if not result:
+            raise HTTPException(
+                status_code=404,
+                detail="该技能不存在或尚未发布"
+            )
+        return result
     def find_skill_versions(self,public_id:str):
         result = self.repository.Find_skill_versions(
             public_id=public_id
@@ -264,16 +272,16 @@ class SkillsService:
                )
           return result1
     #=========================返回拿到zip文件，进行解压发送文件夹到审核区域==============================
-    def Se_move_zip(self
-        #payload:dict
+    def Se_move_zip(self,
+        payload:dict
         ):
         
-        # developer=payload["developer"]
-        # if developer!=1:
-             # raise HTTPException(
-            #        status_code=401,
-             #       detail="权限不足，非管理员不可拉取待审文件"
-         #                                 )
+         developer=payload["developer"]
+         if developer!=1:
+          raise HTTPException(
+              status_code=401,
+                   detail="权限不足，非管理员不可拉取待审文件"
+                                       )
          result1=self.repository.Re_move_zip_1()
         
          moved, skipped, failed = [], [], []
@@ -313,15 +321,15 @@ class SkillsService:
           
     #===============================
     def Se_look_allfiles(self,
-        #payload:dict,
+        payload:dict,
         folder:str
                       ):
-         # developer=payload["developer"]
-                 # if developer!=1:
-                      # raise HTTPException(
-                     #        status_code=401,
-                      #       detail="权限不足，非管理员不读取待审文件"
-                  #                 
+         developer=payload["developer"]
+         if developer!=1:
+                       raise HTTPException(
+                           status_code=401,
+                          detail="权限不足，非管理员不读取待审文件"
+                       )              
          file_path= Path("look") /folder#临时
          if not file_path.is_dir():
           raise HTTPException(200, "审核目录不存在")
@@ -340,24 +348,29 @@ class SkillsService:
               )
          return result
     #=============================================
-    def Se_get_all_files(self
-                        # payload:dict
+    def Se_get_all_files(self,
+                         payload:dict
                          ):
-         # developer=payload["developer"]
-                 # if developer!=1:
-                      # raise HTTPException(
-                     #        status_code=401,
-                      #       detail="权限不足，非管理员不可读取待审文件表"
+                      developer=payload["developer"]
+                      if developer!=1:
+                         raise HTTPException(
+                          status_code=401,
+                         detail="权限不足，非管理员不可读取待审文件表")
                       result=self.repository.Re_get_all_files()
                       if not result:
                            return {"没有待审核文件，请进行拉取新的待审核文件"} 
                       return result
     #=============================给管理者看文本===================
     def Se_read_one_file(self,
-                         #payload:dict
+                         payload:dict,
                          folder:str,
                          path:str
                          ):
+         developer=payload["developer"]
+         if developer!=1:
+                     raise HTTPException(
+                                              status_code=401,
+                                            detail="权限不足，非管理员不可审核文件")
          Look_dir=Path("look").resolve()
          root=(Look_dir/folder).resolve()
          target=(root/path).resolve()
@@ -373,7 +386,19 @@ class SkillsService:
         "filename": target.name,
         "content": content
     }
-         
+   #===========================给结果
+    def Se_after_look_files(self,
+                            payload:dict,
+                            folder:str,
+                            after:bool
+                            ):
+        developer=payload["developer"]
+        if developer!=1:
+                               raise HTTPException(
+                                     status_code=401,
+                                   detail="权限不足，非管理员不可审核文件")
+        return self.repository.Re_after_look_files(folder=folder,after=after)
+    
 
 
                   

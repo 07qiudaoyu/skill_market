@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, status
 
-from .schemas import SkillSearchResponse,Find_ZIP_Response,Sc_Upload_Zip_response
+from .schemas import SkillSearchResponse,Find_ZIP_Response,Sc_Upload_Zip_response,Skill_Detail_Response
 from .service import SkillsService
 from .dependencies import get_skill_service
 from fastapi import File, Form, UploadFile
@@ -45,6 +45,17 @@ def FIND_SKILL_VERSIONS(
     return service.find_skill_versions(
         public_id=public_id
     )
+#--------------------------------------------
+@router.get(
+        "/detail",
+        response_model=Skill_Detail_Response,
+        status_code=status.HTTP_200_OK
+)
+def SKILL_DETAIL(
+        public_id:str,
+        service: SkillsService=Depends(get_skill_service)
+):
+    return service.Se_skill_detail(public_id=public_id)
 #--------------------------------------------
 @router.get(
     
@@ -139,11 +150,11 @@ def Re_Cli_downloadzip(
     status_code=status.HTTP_200_OK
 )
 def Re_move_zip(
-    #payload:dict=Depends(header_token),
+    payload:dict=Depends(header_token),
     service:SkillsService=Depends(get_skill_service) 
 ):
     return service.Se_move_zip(
-       # payload=payload
+       payload=payload
         )
     
 @router.get(
@@ -151,12 +162,13 @@ def Re_move_zip(
     status_code=status.HTTP_200_OK
 )  
 def Re_look_allfiles(
-    #payload:dict=Depends(header_token),
+    
     folder:str,
+    payload:dict=Depends(header_token),
     service:SkillsService=Depends(get_skill_service) 
 ):
    return service.Se_look_allfiles(
-       # payload=payload
+        payload=payload,
         folder=folder
         )
 @router.get(
@@ -165,25 +177,41 @@ def Re_look_allfiles(
  status_code=status.HTTP_200_OK
 )  
 def Re_get_all_files(
-    #payload:dict=Depends(header_token),
+    payload:dict=Depends(header_token),
     service:SkillsService=Depends(get_skill_service) 
 
 ):
     return service.Se_get_all_files(
-# payload=payload
+     payload=payload
     )
 @router.get(
     "/Read_one_file",
     status_code=status.HTTP_200_OK
 )
 def RE_Read_one_file(
-    #payload:dict=Depends(header_token),
+    
     folder:str,
     path:str,
+    payload:dict=Depends(header_token),
     service:SkillsService=Depends(get_skill_service)
 
 ):
-    return service.Se_read_one_file(folder=folder,path=path)
+    return service.Se_read_one_file(payload=payload,
+        folder=folder,path=path)
+@router.get(
+       "/After_look_files",
+       status_code=status.HTTP_200_OK 
+)
+def Re_after_look_files(
+        
+        folder:str,
+        after:bool,
+        payload:dict=Depends(header_token),
+        service:SkillsService=Depends(get_skill_service)
+):
+    return service.Se_after_look_files(
+        payload=payload,
+        folder=folder,after=after)
 
    
 

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>审核台 — 技能市</title>
+  <meta name="description" content="拉取待审技能，逐个文件读，给出通过或拒绝。">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body class="page-review">
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html" aria-label="技能市 首页">
+        <span class="brand-seal" aria-hidden="true">技</span>
+        <span class="brand-text">
+          <strong>技能市</strong>
+          <small>SKILL&nbsp;MARKET</small>
+        </span>
+      </a>
+      <span class="page-tag">审核台</span>
+      <span class="header-spacer"></span>
+      <div class="auth-area" id="auth-area"></div>
+    </div>
+  </header>
+
+  <main class="review-shell" id="review-shell" data-left="open" data-right="open">
+
+    <!-- ========== 左：待审队列 + 文件树 ========== -->
+    <aside class="rail rail-left" id="rail-left" data-state="open">
+      <span class="rail-label">待审队列</span>
+      <div class="rail-inner">
+
+        <section class="rail-block">
+          <div class="rail-head">
+            <h2>待审队列</h2>
+            <span class="rail-count" id="queue-count">0</span>
+            <button class="rail-mini" type="button" id="queue-refresh">刷新</button>
+          </div>
+          <button class="btn btn-primary btn-block" type="button" id="pull-btn">拉取新的待审</button>
+          <p class="rail-note" id="pull-note">把 status=0 的版本解压到 look/。</p>
+          <ul class="queue-list" id="queue-list"></ul>
+          <p class="rail-empty" id="queue-empty" hidden>队列是空的。点上面「拉取新的待审」。</p>
+        </section>
+
+        <section class="rail-block">
+          <div class="rail-head">
+            <h2>文件</h2>
+            <span class="rail-count" id="file-count">0</span>
+          </div>
+          <input class="rail-search" id="file-filter" type="search"
+                 placeholder="过滤路径…" autocomplete="off" spellcheck="false">
+          <ul class="file-tree" id="file-tree"></ul>
+          <p class="rail-empty" id="file-empty" hidden>先选一个待审目录。</p>
+        </section>
+
+      </div>
+      <button class="rail-collapse" type="button" data-collapse="left"
+              aria-label="收起左侧栏" title="收起 / 展开">‹</button>
+    </aside>
+
+    <!-- ========== 中：文件预览 ========== -->
+    <section class="preview" aria-label="文件预览">
+      <header class="preview-head">
+        <div class="preview-title">
+          <span class="preview-folder" id="preview-folder">—</span>
+          <span class="preview-path" id="preview-path">从左侧选择文件开始读</span>
+        </div>
+        <div class="preview-tools">
+          <div class="seg" id="view-toggle" hidden>
+            <button type="button" data-view="preview" class="is-active">渲染</button>
+            <button type="button" data-view="raw">原文</button>
+          </div>
+        </div>
+      </header>
+      <div class="preview-body" id="preview-body">
+        <div class="preview-empty" id="preview-empty">
+          <strong>从左边的队列开始</strong>
+          <p>先「拉取新的待审」把 zip 解压到 look/，再选一个目录。点左侧的文件，内容会出现在这里；Markdown 可以切换渲染与原文。</p>
+        </div>
+        <div id="preview-content" hidden></div>
+      </div>
+    </section>
+
+    <!-- ========== 右：审核对象 + 结论 ========== -->
+    <aside class="rail rail-right" id="rail-right" data-state="open">
+      <span class="rail-label">审核结论</span>
+      <div class="rail-inner">
+
+        <section class="rail-block">
+          <h2>当前审核对象</h2>
+          <dl class="meta-list">
+            <dt>目录</dt><dd id="meta-folder">—</dd>
+            <dt>技能 ID</dt><dd id="meta-skill">—</dd>
+            <dt>版本 ID</dt><dd id="meta-version">—</dd>
+            <dt>文件</dt><dd class="plain" id="meta-files">—</dd>
+          </dl>
+        </section>
+
+        <section class="rail-block">
+          <h2>检查清单</h2>
+          <ul class="check-list">
+            <li>根目录有 <strong>skill.json / SKILL.md / README.md</strong></li>
+            <li><strong>skill.json</strong> 的 name、version、category、tags、description 对得上</li>
+            <li><strong>SKILL.md</strong> frontmatter 的 name = slug、description = 简介</li>
+            <li>README 与简介描述的是同一件事，无外链诱导</li>
+            <li>没有可执行脚本、凭据或与技能无关的内容</li>
+          </ul>
+          <p class="rail-note">快捷键：J / K 换文件，A 通过，R 拒绝。输入框里不生效。</p>
+        </section>
+
+        <section class="rail-block rail-block--actions">
+          <h2>审核结论</h2>
+          <button class="btn btn-primary btn-block" type="button" id="pass-btn" disabled>通过并发布</button>
+          <button class="btn btn-reject btn-block" type="button" id="reject-btn" disabled>拒绝并删除</button>
+          <p class="rail-note" id="decision-note">通过后立即对所有人可见；拒绝会删掉这个版本，不能恢复。</p>
+        </section>
+
+        <section class="rail-block">
+          <h2>操作记录</h2>
+          <ol class="op-log" id="op-log"></ol>
+          <p class="rail-note" id="log-empty">还没有操作。</p>
+        </section>
+
+      </div>
+      <button class="rail-collapse" type="button" data-collapse="right"
+              aria-label="收起右侧栏" title="收起 / 展开">›</button>
+    </aside>
+
+  </main>
+
+  <section class="state-block" id="guard" hidden>
+    <h2 id="guard-title">需要管理员权限</h2>
+    <p id="guard-msg">这个账号不是管理员，看不到待审文件。</p>
+    <a class="btn btn-ghost" href="index.html">回到技能市</a>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="markdown.js"></script>
+  <script src="review.js"></script>
+</body>
+</html>

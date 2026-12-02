@@ -146,6 +146,7 @@
 
   var versionsCache = {};
   var lastItems = [];
+  var nextUrl = ''; // 从详情页/审核台跳来登录时，登录成功后回到原页
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -225,6 +226,28 @@
   function clearSession() {
     localStorage.removeItem(LS_TOKEN);
     localStorage.removeItem(LS_NAME);
+  }
+
+  /* 只接受站内绝对路径，挡掉 //evil.com 这类跳转 */
+  function safeNext(raw) {
+    if (!raw) return '';
+    if (!/^\/(?!\/)/.test(raw)) return '';
+    if (raw.indexOf('\\') !== -1) return '';
+    return raw;
+  }
+
+  /* 只用来读 developer 决定是否显示「审核台」，不拿它当用户信息来源 */
+  function decodeJwt(token) {
+    try {
+      var part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (part.length % 4) part += '=';
+      return JSON.parse(decodeURIComponent(escape(atob(part))));
+    } catch (e) { return null; }
+  }
+
+  function isAdmin() {
+    var payload = decodeJwt(getToken());
+    return !!payload && Number(payload.developer) === 1;
   }
 
   /* ---------- 枚举加载（All_categories / All_Tags，失败降级） ---------- */
@@ -397,13 +420,15 @@
         '<p class="drawer-loading">正在取版本列表…</p></div>'
       : '';
 
+    var detailHref = 'skill.html?public_id=' + encodeURIComponent(s.public_id);
     return (
       '<article class="skill-card" data-public-id="' + escapeHtml(s.public_id) + '">' +
         '<div class="card-top">' +
           '<span class="card-slug">' + escapeHtml(s.slug) + '</span>' +
           (verLabel ? '<span class="card-version">v' + escapeHtml(verLabel) + '</span>' : '') +
         '</div>' +
-        '<h3 class="card-name">' + escapeHtml(s.display_name) + '</h3>' +
+        '<h3 class="card-name"><a href="' + detailHref + '">' +
+          escapeHtml(s.display_name) + '</a></h3>' +
         '<p class="card-summary">' + escapeHtml(s.summary) + '</p>' +
         excerpt +
         '<div class="card-tags">' + tags + '</div>' +
@@ -418,6 +443,7 @@
             (verLabel ? '下载 v' + escapeHtml(verLabel) : '下载最新版') + '</button>' +
           '<button type="button" class="versions-toggle" data-ver="' + escapeHtml(s.public_id) + '">' +
             '全部版本' + (versions.length ? '（' + versions.length + '）' : '') + '</button>' +
+          '<a class="card-detail" href="' + detailHref + '">详情</a>' +
         '</div>' +
         drawer +
       '</article>'
@@ -641,7 +667,8 @@
     var area = $('auth-area');
     var name = getName();
     if (name) {
-      area.innerHTML = '<span class="auth-name" title="已登录">' + escapeHtml(name) + '</span>' +
+      area.innerHTML = (isAdmin() ? '<a class="admin-link" href="review.html">审核台</a>' : '') +
+        '<span class="auth-name" title="已登录">' + escapeHtml(name) + '</span>' +
         '<button type="button" class="auth-logout" id="logout-btn">退出</button>';
     } else {
       area.innerHTML = '<button type="button" class="btn btn-ghost" id="login-btn">登录</button>';
@@ -694,6 +721,7 @@
         renderAuthArea();
         closeModal('auth-modal');
         $('login-password').value = '';
+        if (nextUrl) { location.href = nextUrl; return; }
         if (pending) {
           toast('登录成功。');
           pending();
@@ -1073,9 +1101,32 @@
     // 没有用户信息接口可校验，本地先按 JWT exp 清理过期登录态
     if (getToken() && isTokenExpired(getToken())) clearSession();
     renderAuthArea();
+
+    // 深链：详情页的标签/分类、审核台/详情页回来登录
+    var params = new URLSearchParams(location.search);
+    nextUrl = safeNext(params.get('next'));
+    if (params.get('q')) {
+      state.q = params.get('q');
+      $('search-input').value = state.q;
+    }
+    if (params.get('category')) state.category = params.get('category');
+    if (params.get('tag')) state.tag = params.get('tag');
+    if (params.get('login') === '1') {
+      params.delete('login');
+      params.delete('next');
+      var rest = params.toString();
+      history.replaceState(null, '', location.pathname + (rest ? '?' + rest : ''));
+      switchAuthTab('login');
+      openModal('auth-modal');
+      if (nextUrl) toast('登录后会自动回到刚才那一页。');
+    }
+
     playMdCard();
     bindEvents();
     loadEnums().then(function () {
+      // 深链里的 slug 不存在时退回全部，避免下拉空着
+      if (state.category !== 'all' && !enums.catNameBySlug[state.category]) state.category = 'all';
+      if (state.tag && !enums.tagNameBySlug[state.tag]) state.tag = '';
       renderFilterSelects();
       refresh();
     });

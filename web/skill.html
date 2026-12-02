@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>技能详情 — 技能市</title>
+  <meta name="description" content="看技能的完整说明、版本与下载。">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html" aria-label="技能市 首页">
+        <span class="brand-seal" aria-hidden="true">技</span>
+        <span class="brand-text">
+          <strong>技能市</strong>
+          <small>SKILL&nbsp;MARKET</small>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="主导航">
+        <a href="index.html#skills-grid-section">浏览技能</a>
+        <a href="index.html#format-note">技能格式</a>
+      </nav>
+
+      <span class="header-spacer"></span>
+      <div class="auth-area" id="auth-area"></div>
+    </div>
+  </header>
+
+  <main class="detail-shell">
+    <div class="shell">
+
+      <div class="state-block" id="detail-loading">
+        <p>正在取技能详情…</p>
+      </div>
+
+      <div class="state-block" id="detail-error" hidden>
+        <h2 id="detail-error-title">这个技能看不到</h2>
+        <p id="detail-error-msg">它可能还没发布，或者已经被移除。</p>
+        <a class="btn btn-ghost" href="index.html">回到技能市</a>
+      </div>
+
+      <div id="detail-content" hidden>
+        <nav class="crumbs" aria-label="面包屑">
+          <a href="index.html">技能市</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a id="crumb-category" href="index.html">全部技能</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span id="crumb-name">—</span>
+        </nav>
+
+        <div class="detail-grid">
+          <article class="detail-main">
+            <header class="detail-head">
+              <p class="eyebrow">SKILL.MD · <span id="d-slug">—</span></p>
+              <h1 class="detail-title" id="d-name">—</h1>
+              <p class="detail-summary" id="d-summary"></p>
+              <div class="detail-meta" id="d-meta"></div>
+            </header>
+
+            <section class="readme" aria-label="技能说明">
+              <div class="readme-head">
+                <h2>README</h2>
+                <div class="seg" id="readme-toggle" hidden>
+                  <button type="button" data-view="preview" class="is-active">预览</button>
+                  <button type="button" data-view="raw">原文</button>
+                </div>
+              </div>
+              <div class="prose" id="readme-prose"></div>
+              <pre class="readme-raw" id="readme-raw" hidden></pre>
+              <p class="readme-empty" id="readme-empty" hidden>这个技能没有提供 README。</p>
+            </section>
+          </article>
+
+          <aside class="detail-side">
+            <div class="side-card">
+              <h2>拿到手</h2>
+              <button class="btn btn-primary btn-block" type="button" id="dl-latest" disabled>下载</button>
+              <p class="side-note" id="dl-note">下载需要登录；zip 里是完整技能包。</p>
+            </div>
+
+            <div class="side-card">
+              <h2>版本</h2>
+              <ul class="version-list" id="version-list"></ul>
+              <p class="side-note" id="version-empty" hidden>还没有可下载的版本。</p>
+            </div>
+
+            <div class="side-card">
+              <h2>标签</h2>
+              <div class="tag-row" id="d-tags"></div>
+              <p class="side-note" id="tags-empty" hidden>没有打标签。</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="markdown.js"></script>
+  <script src="skill.js"></script>
+</body>
+</html>

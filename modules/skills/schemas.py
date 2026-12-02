@@ -80,5 +80,21 @@ class Sc_Upload_Zip_response(BaseModel):
     file_name: str
     storage_key: str
 
+
+#----------------------------------------------
+class Skill_Detail_Response(BaseModel):#技能详情页：只暴露已发布技能
+    public_id: str
+    slug: str
+    display_name: str
+    summary: str
+    category_name: str | None = None
+    category_slug: str | None = None
+    tags: list[str] = []
+    readme_html: str | None = None
+    download_count: int
+    rating_avg: float
+    created_at: datetime
+    owner_name: str | None = None
+
   
 

@@ -1,6 +1,6 @@
 
 from app.core.exceptions import Ex_upload_file
-from validator import check_file_zip,check_files
+from validator import check_file_zip,check_files,update_skill
 from fastapi import UploadFile
 from zipfile import ZipFile
 from fastapi import HTTPException
@@ -282,6 +282,34 @@ update skills set latest_version_id=%s where slug=%s
 
      
 #====================================================================
+    def Re_skill_detail(self,public_id:str):#技能详情页：只返回已发布的技能
+          cursor=self.conn.cursor()
+          try:
+                sql="""
+select
+    s.public_id, s.slug, s.display_name, s.summary, s.readme_html,
+    s.download_count, s.rating_avg, s.created_at,
+    c.name as category_name, c.slug as category_slug,
+    jne.name as owner_name,
+    GROUP_CONCAT(t.name) as tag_names
+from skills s
+left join categories c on c.id = s.category_id
+left join join_and_enter jne on jne.id = s.owner_id
+left join skill_tags st on st.skill_id = s.id
+left join tags t on t.id = st.tag_id
+where s.public_id=%s and s.status=1
+group by s.id
+"""
+                cursor.execute(sql,(public_id,))
+                result=cursor.fetchone()
+                if not result:
+                      return None
+                result["tags"]=result["tag_names"].split(",") if result["tag_names"] else []
+                del result["tag_names"]
+                return result
+          finally:
+                cursor.close()
+#====================================================================
     def Re_All_Tags(self):###用接口进行tags的所有返回
           cursor=self.conn.cursor()
           try:
@@ -424,7 +452,7 @@ where id=%s
 #直接删除，保留slug给他人使用
                               cursor.execute(sql2_1,(skill_id,))
                   sql2_2="""
-                  select verion from skill_versions where id =%s
+                  select version from skill_versions where id =%s
 
 """
                   cursor.execute(sql2_2,(skill_versions_id,))
@@ -434,30 +462,129 @@ where id=%s
 delete from skill_versions
 where id =%s
 """
-                  cursor.execute(sql2_3)
+                  cursor.execute(sql2_3,(skill_versions_id,))
                   uuid=f"uuid-{skill_id}"
-                  zip_path=os.path.join("data","skill",uuid,version)
-                  shutil.rmtree(zip_path)          # 删除文件夹及全部内容
-                  shutil.rmtree(zip_path, ignore_errors=True)  #删除没通过的zip文件夹
-                  look_path=os.path.join("look",folder)
-                  shutil.rmtree(look_path)          #删除审核目录
-                  shutil.rmtree(look_path, ignore_errors=True) 
+                  zip_path=os.path.join("data","skills",uuid,version)
+                  shutil.rmtree(zip_path, ignore_errors=True)
+
+# 检查 uuid 目录下是否还有其他版本
+                  uuid_path = os.path.dirname(zip_path)
+
+                  if os.path.exists(uuid_path) and not os.listdir(uuid_path):
+                    shutil.rmtree(uuid_path)
+                  
                 except Exception as e:
                       self.conn.rollback()#没上干净，就不删
                       raise HTTPException(
                             status_code=500,
                             detail=f"删除相应数据库失败:{e}"
                       )
-                finally:
-                      cursor.close()
+                
           else:#同意的话，要对skills进行大修改，skill_versions就进行改写status
-                sql3_1="""
-update from skill_versions
+            try:
+                 sql3_1="""
+update  skill_versions
 set status=1
 where id=%s
 """
-                cursor.execute(sql3_1,(skill_versions_id,))
+                 cursor.execute(sql3_1,(skill_versions_id,))
+                 sql3_2="""
+select status from skills where id=%s    
+"""
+                 cursor.execute(sql3_2,(skill_id,))
+                 result=cursor.fetchone()
+                 s_status=result["status"]
+                 result_ok=update_skill.Update_skill(folder=folder)
+             
+                 readme_html=result_ok["readme_html"]
+                 description=result_ok["description"]
+                 display_name=result_ok["display_name"]
                 
+                 tags=result_ok["tags"]
+                 category=result_ok["category"] 
+                     
+                 
+                 if s_status==0:#没发布过,就不用进行skill_tags表的修改
+                       sql4_1="""
+update  skills
+set status=1
+where id=%s
+"""
+                       cursor.execute(sql4_1,(skill_id,))
+                       sql4_2="""
+                             update  skill_versions
+                             set status=1
+                             where id=%s
+                             """
+                       cursor.execute(sql4_2,(skill_versions_id,))
+                      
+                       
+                       
+                 else:
+                       sql4_3="""
+select id from categories where slug=%s
+"""
+                       cursor.execute(sql4_3,(category,))
+                       oss=cursor.fetchone()
+                       category_id=oss["id"]
+
+                       sql4_4="""
+update  skills
+set  display_name=%s , summary=%s , readme_html=%s 
+,  latest_version_id=%s , category_id=%s
+where id=%s
+"""
+                       cursor.execute(sql4_4,(display_name,description,readme_html,skill_versions_id,category_id,skill_id,))
+                       #现在在进行维护skill_tags表格，我的思想是直接同一个skill_id全删除，在重新入写
+                       sql4_5="""
+delete from skill_tags
+where skill_id=%s
+"""
+                       cursor.execute(sql4_5,(skill_id,))
+                       for tag in tags:
+                             sql4_6="""
+select id from tags where slug=%s
+"""
+                             cursor.execute(sql4_6,(tag,))
+                             osss=cursor.fetchone()
+                             tag_id=osss["id"]
+                             sql4_7="""
+insert into skill_tags(skill_id,tag_id)values(%s,%s)
+"""
+                             cursor.execute(sql4_7,(skill_id,tag_id,))
+                 sql4_2="""
+            update  skill_versions
+            set status=1
+            where id=%s
+            """
+                 cursor.execute(sql4_2,(skill_versions_id,))
+            except Exception as e:
+                                  self.conn.rollback()
+                                  raise HTTPException(
+                                        status_code=500,
+                                        detail=f"更新数据库失败:{e}"
+                                  )
+          try:
+                sql8="""
+delete from look_all_files
+where folder=%s
+"""
+                cursor.execute(sql8,(folder,))
+                self.conn.commit()#审核结果先落定,后面删目录失败也不能把这里回滚掉
+          except Exception as e:
+                self.conn.rollback()
+                raise HTTPException(
+                                                        status_code=500,
+                                                        detail=f"更新数据库失败:{e}"
+                                                  )
+            
+          look_path=os.path.join("look",folder)
+          shutil.rmtree(look_path, ignore_errors=True)#提交之后再删,目录不在也不报错
+          cursor.close()
+          return{"更新数据库成功"}
+                        
+
+                       
 
 
 
