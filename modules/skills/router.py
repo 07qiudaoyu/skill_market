@@ -212,7 +212,47 @@ def Re_after_look_files(
     return service.Se_after_look_files(
         payload=payload,
         folder=folder,after=after)
+@router.post(
+    "/Rating",
+    status_code=status.HTTP_200_OK 
+)
+def Re_rating(
+    
+    skill_id:int,
+    rate:float,
+    payload:dict=Depends(header_token),
+    service:SkillsService=Depends(get_skill_service)
+):
+    return service.Se_rating(payload=payload,skill_id=skill_id,rate=rate)
+@router.get(
+    "/get_user_can_rate",
+    status_code=status.HTTP_200_OK 
 
-   
+)  
+def Re_get_user_can_rate(
+    payload:dict=Depends(header_token),
+    service:SkillsService=Depends(get_skill_service)
+):
+    return service.Se_get_user_can_rate(payload=payload)
+@router.get(
+    "/my_rate_list",
+    status_code=status.HTTP_200_OK 
+
+)  
+def Re_my_rate_list(
+    payload:dict=Depends(header_token),
+    service:SkillsService=Depends(get_skill_service)
+):
+    return service.Se_get_user_rate_list(payload=payload)
+@router.get(
+    "/my_download_list",
+    status_code=status.HTTP_200_OK 
+
+)  
+def Re_my_download_list(
+    payload:dict=Depends(header_token),
+    service:SkillsService=Depends(get_skill_service)
+):
+    return service.Se_get_user_download_list(payload=payload)
 
     

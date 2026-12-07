@@ -5,13 +5,16 @@ cursor=conn.cursor()
 
 try:
     sql="""
-create table user_skills_versions(
+create table rating(
 id int unsigned not null auto_increment,
 user_id int unsigned not null,
 skill_id int unsigned not null,
-version_id int unsigned not null,
+rate decimal(2,1) default 0.00,
+status int default 0,
+constraint chk_rating_rate check (rate >= 0 and rate <= 9.9),
 key idx_u(user_id),
 key idx_b(skill_id),
+unique key(user_id,skill_id),
 primary key(id)
 )ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 """

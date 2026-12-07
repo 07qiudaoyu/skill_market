@@ -12,6 +12,8 @@
     detail:   '/api/v1/skills/detail',
     versions: '/api/v1/skills/find_versions',
     download: '/api/v1/skills/Download_file',
+    rating:   '/api/v1/skills/Rating',
+    myRatings: '/api/v1/skills/get_user_can_rate',
     allTags:  '/api/v1/skills/All_Tags'
   };
 
@@ -23,6 +25,9 @@
   var detail = null;
   var versions = [];
   var tagSlugByName = {}; // 详情接口给的是标签 name，首页筛选要 slug
+  var skillId = null;     // public_id 形如 uuid-4，去掉 uuid- 就是 skills.id
+  var RATE_MAX = 9.9;
+  var rating = { avg: null, count: 0, picked: null, mine: null };
 
   function escapeHtml(s) {
     return String(s == null ? '' : s)
@@ -113,7 +118,10 @@
     }
     if (d.owner_name) parts.push('<span>@' + escapeHtml(d.owner_name) + '</span>');
     parts.push('<span>↓ ' + (d.download_count != null ? d.download_count : 0) + ' 次下载</span>');
-    if (d.rating_avg != null) parts.push('<span class="meta-rating">' + Number(d.rating_avg).toFixed(1) + '</span>');
+    if (d.rating_count > 0) {
+      parts.push('<span class="meta-rating">' + Number(d.rating_avg).toFixed(1) +
+        ' · ' + d.rating_count + ' 人</span>');
+    }
     parts.push('<span>发布于 ' + escapeHtml(formatDate(d.created_at)) + '</span>');
     $('d-meta').innerHTML = parts.join('');
   }
@@ -182,6 +190,161 @@
     }).join('');
   }
 
+  /* ---------- 评分 ---------- */
+  function skillIdFromPublicId(pid) {
+    var m = /^uuid-(\d+)$/.exec(String(pid || ''));
+    return m ? parseInt(m[1], 10) : null;
+  }
+
+  // 列是 decimal(2,1)，最高 9.9：第 10 颗星按 9.9 提交
+  function starScore(n) { return n >= 10 ? RATE_MAX : n; }
+
+  function buildStars() {
+    var html = '';
+    for (var i = 1; i <= 10; i++) {
+      var tip = i === 10 ? '9.9（上限）' : i + ' 分';
+      html += '<button type="button" class="star" role="radio" aria-checked="false" data-star="' +
+        i + '" aria-label="' + tip + '" title="' + tip + '">★</button>';
+    }
+    $('star-picker').innerHTML = html;
+  }
+
+  function paintStars(filled) {
+    var stars = $('star-picker').children;
+    for (var i = 0; i < stars.length; i++) {
+      stars[i].classList.toggle('is-on', filled != null && i < filled);
+      stars[i].setAttribute('aria-checked', filled != null && i === filled - 1 ? 'true' : 'false');
+    }
+  }
+
+  function paintRatingSummary() {
+    var has = rating.count > 0 && rating.avg != null;
+    $('rate-avg').textContent = has ? rating.avg.toFixed(1) : '—';
+    $('rate-count').textContent = has ? rating.count + ' 人评分' : '暂无评分';
+  }
+
+  // 服务端存的是 0.0–9.9 的小数，星条只用来显示，按比例取整后点亮
+  function myStarCount() {
+    if (rating.mine == null) return null;
+    return Math.max(1, Math.min(10, Math.round(rating.mine / RATE_MAX * 10)));
+  }
+
+  function currentStars() {
+    return rating.picked != null ? rating.picked : myStarCount();
+  }
+
+  function paintPickerText() {
+    if (rating.picked != null) {
+      $('rate-picked').textContent = '你的评分 ' + starScore(rating.picked).toFixed(1);
+    } else if (rating.mine != null) {
+      $('rate-picked').textContent = '你打了 ' + rating.mine.toFixed(1) + ' 分';
+    } else {
+      $('rate-picked').textContent = '选择星星打分';
+    }
+  }
+
+  function renderRating(d) {
+    skillId = skillIdFromPublicId(d.public_id || publicId);
+    if (!skillId) return; // 不是 uuid-N 形式就不显示评分卡片
+    rating.avg = d.rating_avg != null ? Number(d.rating_avg) : 0;
+    rating.count = Number(d.rating_count || 0);
+    paintRatingSummary();
+    $('rating-card').hidden = false;
+    loadMyRating();
+  }
+
+  function loadMyRating() {
+    var token = getToken();
+    if (!token || isTokenExpired(token) || !skillId) return;
+    fetch(API.myRatings, { headers: { Authorization: 'Bearer ' + token } })
+      .then(readApiResponse)
+      .then(function (r) {
+        if (r.status === 401) {
+          clearSession();
+          renderAuthArea();
+          return;
+        }
+        if (!r.ok || !r.data) return;
+        var list = Array.isArray(r.data) ? r.data : (r.data.result || []);
+        var mine = null;
+        list.forEach(function (x) {
+          if (x && Number(x.skill_id) === skillId) mine = x;
+        });
+        if (!mine) return; // 没下载过：保持默认提示，提交时后端也会拦
+        if (Number(mine.status) === 1) {
+          rating.mine = Number(mine.rate);
+          paintStars(currentStars());
+          paintPickerText();
+          $('rate-note').textContent = '已评过，重新提交会覆盖上一次。';
+        } else {
+          $('rate-note').textContent = '你已经下载过这个技能，选星星就能评分。';
+        }
+      })
+      .catch(function () { /* 拿不到不影响正常打分 */ });
+  }
+
+  function pickStar(n) {
+    rating.picked = n;
+    paintStars(n);
+    paintPickerText();
+    $('rate-submit').disabled = false;
+    $('rate-note').textContent = '一个人只算一条，重新提交会覆盖上一次。';
+  }
+
+  function submitRating() {
+    if (rating.picked == null || !skillId) return;
+    var token = getToken();
+    if (!token || isTokenExpired(token)) {
+      clearSession();
+      renderAuthArea();
+      toast('登录后才能评分。');
+      goLogin();
+      return;
+    }
+    var btn = $('rate-submit');
+    btn.disabled = true;
+    btn.textContent = '提交中';
+    fetch(API.rating + '?skill_id=' + encodeURIComponent(skillId) +
+          '&rate=' + encodeURIComponent(starScore(rating.picked)), {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token }
+    })
+      .then(readApiResponse)
+      .then(function (r) {
+        if (r.status === 401) {
+          clearSession();
+          renderAuthArea();
+          toast('登录已过期，请重新登录。');
+          goLogin();
+          return;
+        }
+        if (!r.ok) {
+          var msg = apiError(r.data, '评分没提交上，稍后再试。');
+          $('rate-note').textContent = msg;
+          toast(escapeHtml(msg));
+          return;
+        }
+        rating.avg = Number(r.data.rating_avg);
+        rating.count = Number(r.data.rating_count || rating.count);
+        rating.mine = starScore(rating.picked);
+        paintRatingSummary();
+        if (detail) {
+          detail.rating_avg = rating.avg;
+          detail.rating_count = rating.count;
+          renderMeta(detail);
+        }
+        $('rate-note').textContent = '已提交，重新选星星可以改分。';
+        toast('评分已提交：' + rating.avg.toFixed(1) + ' 分');
+      })
+      .catch(function () {
+        $('rate-note').textContent = '后端没有响应，稍后再试。';
+      })
+      .then(function () {
+        btn.textContent = '提交';
+        btn.disabled = rating.picked == null;
+      });
+  }
+
   function renderDetail() {
     var d = detail;
     document.title = d.display_name + ' — 技能市';
@@ -199,11 +362,25 @@
     $('d-name').textContent = d.display_name;
     $('d-summary').textContent = d.summary || '';
     renderMeta(d);
+    renderRating(d);
     renderTags(d.tags);
     renderReadme(d.readme_html);
 
     $('detail-loading').hidden = true;
     $('detail-content').hidden = false;
+    focusRatingIfNeeded();
+  }
+
+  // 从「我的」跳过来时（#rating-card），等详情渲染完再滚到评分卡并闪一下
+  function focusRatingIfNeeded() {
+    if (location.hash !== '#rating-card') return;
+    var card = $('rating-card');
+    if (!card || card.hidden) return;
+    setTimeout(function () {
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.classList.add('is-flash');
+      setTimeout(function () { card.classList.remove('is-flash'); }, 1800);
+    }, 80);
   }
 
   function showError(title, message) {
@@ -274,6 +451,23 @@
 
     $('dl-latest').addEventListener('click', downloadLatest);
 
+    var picker = $('star-picker');
+    picker.addEventListener('mouseover', function (e) {
+      var star = e.target.closest('button[data-star]');
+      if (star) paintStars(Number(star.dataset.star));
+    });
+    picker.addEventListener('mouseleave', function () { paintStars(currentStars()); });
+    picker.addEventListener('focusin', function (e) {
+      var star = e.target.closest('button[data-star]');
+      if (star) paintStars(Number(star.dataset.star));
+    });
+    picker.addEventListener('focusout', function () { paintStars(currentStars()); });
+    picker.addEventListener('click', function (e) {
+      var star = e.target.closest('button[data-star]');
+      if (star) pickStar(Number(star.dataset.star));
+    });
+    $('rate-submit').addEventListener('click', submitRating);
+
     $('version-list').addEventListener('click', function (e) {
       var btn = e.target.closest('[data-vid]');
       if (btn) downloadVersion(btn.dataset.vid, btn.dataset.fname);
@@ -297,6 +491,7 @@
     }
     if (getToken() && isTokenExpired(getToken())) clearSession();
     renderAuthArea();
+    buildStars();
     bindEvents();
 
     fetch(API.detail + '?public_id=' + encodeURIComponent(publicId))

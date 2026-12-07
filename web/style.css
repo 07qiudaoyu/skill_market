@@ -188,6 +188,12 @@ code { font-family: var(--font-mono); font-size: 0.85em; color: var(--muted); }
 .header-search input::placeholder { color: #5F747C; }
 
 .auth-area { display: flex; align-items: center; gap: 10px; }
+.my-link {
+  font-size: 0.84rem;
+  color: var(--muted);
+  padding: 4px 2px;
+}
+.my-link:hover { color: var(--accent); text-decoration: none; }
 .auth-name {
   font-family: var(--font-mono);
   font-size: 0.8rem;

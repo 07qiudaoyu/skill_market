@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的 — 技能市</title>
+  <meta name="description" content="我下载过的技能和我的评分。">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body class="page-my">
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html" aria-label="技能市 首页">
+        <span class="brand-seal" aria-hidden="true">技</span>
+        <span class="brand-text">
+          <strong>技能市</strong>
+          <small>SKILL&nbsp;MARKET</small>
+        </span>
+      </a>
+      <span class="page-tag">我的</span>
+
+      <nav class="header-nav" aria-label="主导航">
+        <a href="index.html#skills-grid-section">浏览技能</a>
+        <a href="index.html#format-note">技能格式</a>
+      </nav>
+
+      <span class="header-spacer"></span>
+      <div class="auth-area" id="auth-area"></div>
+    </div>
+  </header>
+
+  <main class="my-shell">
+    <div class="shell">
+
+      <!-- 未登录 -->
+      <section class="state-block" id="my-gate" hidden>
+        <h2>登录后查看我的技能架</h2>
+        <p>下载记录和评分都记在你的账号下，登录后自动回到这一页。</p>
+        <button class="btn btn-primary" id="my-login" type="button">去登录</button>
+      </section>
+
+      <!-- 加载中 -->
+      <section class="state-block" id="my-loading">
+        <p>正在取你的下载与评分…</p>
+      </section>
+
+      <!-- 出错 -->
+      <section class="state-block" id="my-error" hidden>
+        <h2>没取到你的数据</h2>
+        <p id="my-error-msg">后端没有响应，稍后再试。</p>
+        <button class="btn btn-ghost" id="my-retry" type="button">重试</button>
+      </section>
+
+      <!-- 内容 -->
+      <div id="my-content" hidden>
+        <header class="my-head">
+          <p class="eyebrow">MY SHELF · 我的技能架</p>
+          <h1 class="my-title">下载与评分</h1>
+          <p class="my-lede">
+            下载过的技能都在这里。没评分的直接去打分，评过的可以改 —— 分数按技能记，换版本不会清空。
+          </p>
+
+          <div class="seg my-tabs" id="my-tabs" role="tablist" aria-label="我的技能架">
+            <button type="button" role="tab" data-tab="downloads" class="is-active" aria-selected="true">
+              我的下载 <span id="tab-count-downloads">0</span>
+            </button>
+            <button type="button" role="tab" data-tab="ratings" aria-selected="false">
+              我的评分 <span id="tab-count-ratings">0</span>
+            </button>
+          </div>
+        </header>
+
+        <section class="shelf-panel" id="panel-downloads" role="tabpanel" aria-label="我的下载">
+          <ul class="shelf-list" id="list-downloads"></ul>
+          <div class="shelf-empty" id="empty-downloads" hidden>
+            <h3>还没有下载过技能</h3>
+            <p>去技能市挑一个，下载后就能在这里评分。</p>
+            <a class="btn btn-primary" href="index.html">去逛逛</a>
+          </div>
+        </section>
+
+        <section class="shelf-panel" id="panel-ratings" role="tabpanel" aria-label="我的评分" hidden>
+          <ul class="shelf-list" id="list-ratings"></ul>
+          <div class="shelf-empty" id="empty-ratings" hidden>
+            <h3>还没有评过分</h3>
+            <p>下载过的技能可以打 0.0–9.9 分，评过的会出现在这里。</p>
+            <button class="btn btn-primary" type="button" data-goto="downloads">去看可评分的技能</button>
+          </div>
+        </section>
+      </div>
+
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="my.js"></script>
+</body>
+</html>

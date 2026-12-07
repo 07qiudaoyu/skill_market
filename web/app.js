@@ -666,12 +666,14 @@
   function renderAuthArea() {
     var area = $('auth-area');
     var name = getName();
+    var myLink = '<a class="my-link" href="my.html">我的</a>';
     if (name) {
       area.innerHTML = (isAdmin() ? '<a class="admin-link" href="review.html">审核台</a>' : '') +
+        myLink +
         '<span class="auth-name" title="已登录">' + escapeHtml(name) + '</span>' +
         '<button type="button" class="auth-logout" id="logout-btn">退出</button>';
     } else {
-      area.innerHTML = '<button type="button" class="btn btn-ghost" id="login-btn">登录</button>';
+      area.innerHTML = myLink + '<button type="button" class="btn btn-ghost" id="login-btn">登录</button>';
     }
   }
 

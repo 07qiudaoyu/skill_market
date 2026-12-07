@@ -7,6 +7,7 @@ from fastapi import HTTPException
 import pymysql
 import shutil
 import os
+from decimal import Decimal,ROUND_HALF_UP
 MAX_file_zip=52428800#也就是50MB的内存大小，这个是为解压的文件
 class SkillsRepository:
     def __init__(self, conn):
@@ -143,28 +144,44 @@ select storage_key from skill_versions where id=%s and status =1
 #=================================================================
     def Re_Uerts_download(self,
                           user_id:int,
-                          skill_versions_id:int)->bool:
+                          skill_versions_id:int)->int:
            cursor=self.conn.cursor()
            try:
-                 sql="""
-                 insert ignore into users_download(user_id,version_id)
-                 values(%s,%s)
-                 """
-                 cursor.execute(sql,(user_id,skill_versions_id,))
-                 ak=cursor.rowcount
-                
-                 if ak:
-                       sql1="""
+                 sql_3="""
 select skill_id from skill_versions where id=%s and status=1
-
-"""#当返回1时，也就是第一次下载，0为非第一
-                       cursor.execute(sql1,(skill_versions_id,))
-                       result1=cursor.fetchone()
-                       skill_id=result1["skill_id"]
+"""
+                 cursor.execute(sql_3,(skill_versions_id,))
+                 result1=cursor.fetchone()
+                 if not result1:
+                        raise HTTPException(status_code=404,detail="版本不存在或未发布")
+                 skill_id=result1["skill_id"]
+                 #先锁住这个skill的行:同一skill的并发下载在这里排队,
+                 #后面的"是否首次下载"才不会两个事务同时读到没有
+                 cursor.execute("select id from skills where id=%s for update",(skill_id,))
+                 #判断这个用户有没有下载过这个skill的任何版本,必须在插入明细之前查
+                 cursor.execute("""
+select 1 from users_download where user_id=%s and skill_id=%s limit 1
+""",(user_id,skill_id))
+                 first_skill=cursor.fetchone() is None
+                 #版本明细每次都记:唯一键是(version_id,user_id),重复下同一版本不会多行
+                 sql="""
+                 insert ignore into users_download(user_id,version_id,skill_id)
+                 values(%s,%s,%s)
+                 """
+                 cursor.execute(sql,(user_id,skill_versions_id,skill_id,))
+                 ak=cursor.rowcount
+                 if first_skill:
+                       #只有这个用户第一次下载这个skill才算一次下载量
                        sql2="""
 update skills set download_count=download_count+1 where id=%s
 """
                        cursor.execute(sql2,(skill_id,))
+                       #评分按整个skill记,一人一行;下新版本不再碰rating表
+                       sql_4="""
+insert ignore into rating(user_id,skill_id)
+values(%s,%s)
+"""
+                       cursor.execute(sql_4,(user_id,skill_id,))
                  self.conn.commit()
                  return ak
            finally:
@@ -288,7 +305,7 @@ update skills set latest_version_id=%s where slug=%s
                 sql="""
 select
     s.public_id, s.slug, s.display_name, s.summary, s.readme_html,
-    s.download_count, s.rating_avg, s.created_at,
+    s.download_count, s.rating_avg, s.rating_count, s.created_at,
     c.name as category_name, c.slug as category_slug,
     jne.name as owner_name,
     GROUP_CONCAT(t.name) as tag_names
@@ -582,20 +599,155 @@ where folder=%s
           shutil.rmtree(look_path, ignore_errors=True)#提交之后再删,目录不在也不报错
           cursor.close()
           return{"更新数据库成功"}
-                        
-
-                       
-
-
-
-                  
-
-
-                  
-                      
-          
-          
-             
-                
-          
+#================================评分接口写入======================
+    def Re_rate(self,user_id:int,skill_id:int,rate:float):
+          cursor=self.conn.cursor()
+          try:
+                rate=Decimal(str(rate))
+                if not rate.is_finite() or rate<0 or rate>9.9:
+                      raise HTTPException(
+                            status_code=400,
+                            detail="评分必须在 0.0 到 9.9 之间"
+                      )
+                #锁住技能行：同一技能的并发评分在这里排队，顺便挡掉未发布/不存在的技能
+                sql1_2="""
+select rating_count,rating_avg from skills where id=%s and status=1 for update
+"""
+                cursor.execute(sql1_2,(skill_id,))
+                result1_2=cursor.fetchone()
+                if not result1_2:
+                      raise HTTPException(
+                            status_code=404,
+                            detail="该技能不存在或尚未发布"
+                      )
+                #资格以 users_download 为准：下载过这个skill的任一版本就能评
+                cursor.execute("""
+select 1 from users_download where user_id=%s and skill_id=%s limit 1
+""",(user_id,skill_id))
+                if cursor.fetchone() is None:
+                      raise HTTPException(
+                            status_code=403,
+                            detail="请先下载这个技能，再评分"
+                      )
+                #历史数据可能只有下载记录、没有评分行，这里补一行，保证后面的update能命中
+                cursor.execute("""
+insert ignore into rating(user_id,skill_id)
+values(%s,%s)
+""",(user_id,skill_id))
+                cursor.execute("""
+select status,rate from rating where user_id=%s and skill_id=%s
+""",(user_id,skill_id))
+                result1_1=cursor.fetchone()
+                status=result1_1["status"]
+                rating_count=int(result1_2["rating_count"])
+                rating_avg=Decimal(result1_2["rating_avg"])
+                if status==1 and rating_count>0:
+                      #评过：总数不变，把旧分换成新分
+                      rating_avg=rating_avg+(rate-Decimal(result1_1["rate"]))/rating_count
+                else:
+                      #第一次评：总数加一，rating行标成已评
+                      rating_count=rating_count+1
+                      rating_avg=(rating_avg*(rating_count-1)+rate)/rating_count
+                      cursor.execute("""
+update rating set status=1 where user_id=%s and skill_id=%s
+""",(user_id,skill_id))
+                #列是decimal(2,1)，统一四舍五入到一位，返回给前端的和落库的一致
+                rating_avg=rating_avg.quantize(Decimal("0.1"),rounding=ROUND_HALF_UP)
+                cursor.execute("""
+update rating set rate=%s where user_id=%s and skill_id=%s
+""",(rate,user_id,skill_id))
+                cursor.execute("""
+update skills set rating_count=%s,rating_avg=%s where id=%s
+""",(rating_count,rating_avg,skill_id))
+                self.conn.commit()
+                return {"message":"评分成功",
+                        "rating_avg":float(rating_avg),
+                        "rating_count":rating_count}
+          except HTTPException:
+                self.conn.rollback()
+                raise
+          except pymysql.MySQLError:
+                self.conn.rollback()
+                raise HTTPException(
+                      status_code=500,
+                      detail="评分更新错误"
+                )
+          finally:
+                cursor.close()
+#====================================================================
+    def Re_get_user_can_rate(self,user_id:int):#评分卡回显：该用户全部评分行,status=0可评分/1已评分
+          cursor=self.conn.cursor()
+          try:
+                sql="""
+select
+    r.skill_id,
+    s.display_name as skill_name,
+    r.rate,
+    r.status
+from rating r
+join skills s on s.id=r.skill_id and s.status=1
+where r.user_id=%s
+order by r.id desc
+"""
+                cursor.execute(sql,(user_id,))
+                return cursor.fetchall()
+          finally:
+                cursor.close()
+#====================================================================
+    def Re_get_user_rate_list(self,user_id:int):#我的评分：只取已评分的行
+          cursor=self.conn.cursor()
+          try:
+                sql="""
+select
+    s.id as skill_id,
+    s.public_id,
+    s.slug,
+    s.display_name,
+    s.summary,
+    c.name as category_name,
+    r.rate as my_rate,
+    s.rating_avg,
+    s.rating_count
+from rating r
+join skills s on s.id=r.skill_id and s.status=1
+left join categories c on c.id=s.category_id
+where r.user_id=%s and r.status=1
+order by r.id desc
+"""
+                cursor.execute(sql,(user_id,))
+                return cursor.fetchall()
+          finally:
+                cursor.close()
+#====================================================================
+    def Re_get_user_download_list(self,user_id:int):#我的下载：按技能聚合,一个技能一行
+          cursor=self.conn.cursor()
+          try:
+                sql="""
+select
+    s.id as skill_id,
+    s.public_id,
+    s.slug,
+    s.display_name,
+    s.summary,
+    c.name as category_name,
+    count(distinct ud.version_id) as version_count,
+    substring_index(group_concat(sv.version order by ud.id desc),',',1) as last_version,
+    coalesce(max(r.status),0) as rating_status,
+    max(case when r.status=1 then r.rate end) as my_rate,
+    s.rating_avg,
+    s.rating_count
+from users_download ud
+join skills s on s.id=ud.skill_id and s.status=1
+join skill_versions sv on sv.id=ud.version_id
+left join categories c on c.id=s.category_id
+left join rating r on r.user_id=%s and r.skill_id=s.id
+where ud.user_id=%s
+group by s.id
+order by max(ud.id) desc
+"""
+                cursor.execute(sql,(user_id,user_id))
+                return cursor.fetchall()
+          finally:
+                cursor.close()
+     
     

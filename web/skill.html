@@ -23,6 +23,7 @@
       <nav class="header-nav" aria-label="主导航">
         <a href="index.html#skills-grid-section">浏览技能</a>
         <a href="index.html#format-note">技能格式</a>
+        <a href="my.html">我的</a>
       </nav>
 
       <span class="header-spacer"></span>
@@ -80,6 +81,21 @@
               <h2>拿到手</h2>
               <button class="btn btn-primary btn-block" type="button" id="dl-latest" disabled>下载</button>
               <p class="side-note" id="dl-note">下载需要登录；zip 里是完整技能包。</p>
+            </div>
+
+            <div class="side-card" id="rating-card" hidden>
+              <h2>评分</h2>
+              <div class="rating-score">
+                <span class="rating-num" id="rate-avg">—</span>
+                <span class="rating-max">/ 9.9</span>
+                <span class="rating-count" id="rate-count">暂无评分</span>
+              </div>
+              <div class="star-picker" id="star-picker" role="radiogroup" aria-label="给这个技能打分"></div>
+              <div class="rating-actions">
+                <span class="rating-picked" id="rate-picked">选择星星打分</span>
+                <button class="btn btn-primary rating-submit" type="button" id="rate-submit" disabled>提交</button>
+              </div>
+              <p class="side-note" id="rate-note">下载过这个技能才能评分。</p>
             </div>
 
             <div class="side-card">

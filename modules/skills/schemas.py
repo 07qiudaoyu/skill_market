@@ -93,8 +93,10 @@ class Skill_Detail_Response(BaseModel):#技能详情页：只暴露已发布技�
     readme_html: str | None = None
     download_count: int
     rating_avg: float
+    rating_count: int = 0
     created_at: datetime
     owner_name: str | None = None
+
 
   
 

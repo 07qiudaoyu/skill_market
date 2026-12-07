@@ -398,6 +398,53 @@ class SkillsService:
                                      status_code=401,
                                    detail="权限不足，非管理员不可审核文件")
         return self.repository.Re_after_look_files(folder=folder,after=after)
+    #===========================评分
+    def Se_rating(self,
+                  payload:dict,
+                  skill_id:int,
+                  rate:float):
+          if payload is None:
+                     raise HTTPException(
+                     status_code=401,
+                    detail="token错误!游客不支持评分"
+                            )
+          user_id=payload["id"]
+          return self.repository.Re_rate(user_id=user_id,skill_id=skill_id,rate=rate)
+    #========================能评分的=============
+    def Se_get_user_can_rate(
+              self,
+              payload:dict
+    ):
+         if payload is None:
+                              raise HTTPException(
+                              status_code=401,
+                             detail="token错误!游客不支持评分"
+                                     )
+         user_id=payload["id"]
+         return self.repository.Re_get_user_can_rate(user_id=user_id)
+    #========================我评过分/可评分列表=============
+    def Se_get_user_rate_list(self,
+                              payload:dict):
+         if payload is None:
+                              raise HTTPException(
+                              status_code=401,
+                             detail="token错误!请先登录"
+                                     )
+         return {"message":"我的评分列表",
+                 "items":self.repository.Re_get_user_rate_list(user_id=payload["id"])}
+    #========================我下载过的skill及版本=============
+    def Se_get_user_download_list(self,
+                                  payload:dict):
+         if payload is None:
+                              raise HTTPException(
+                              status_code=401,
+                             detail="token错误!请先登录"
+                                     )
+         return {"message":"我的下载列表",
+                 "items":self.repository.Re_get_user_download_list(user_id=payload["id"])}
+         
+         
+    
     
 
 
