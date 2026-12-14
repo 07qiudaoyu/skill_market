@@ -15,7 +15,6 @@ import markdown
 import zipfile
 import io
 from starlette.datastructures import UploadFile as StarletteUploadFile
-import shutil
 import db.minio_content
 from minio.error import S3Error
 from urllib3.exceptions import HTTPError as Urllib3HTTPError
@@ -159,23 +158,9 @@ class SkillsService:
                                              slug=slug,
                                              tags=tags
                                              )
-        #这里就开始写上传的函数操作
-        file_path= Path("data") / result["storage_key"]
-        file_name=result["file_name"]
-        
-        headers={
-            "Content-Disponsition":f'attachment; filename="{file_name}"'
-        }
-        file_path.parent.mkdir(
-    parents=True,
-    exist_ok=True
-)
-        with file_path.open("wb") as buffer:
-         buffer.write(result["file_content"])
-        
         return {
         "message": "文件上传成功",
-        "file_name": file_name,
+        "file_name": result["file_name"],
         "storage_key": result["storage_key"]
     }
     #===========================================
@@ -273,10 +258,6 @@ class SkillsService:
                                                       slug=slug,
                                                       tags=tags
                                                       )
-         #3.把zip落到磁盘，下载接口才有东西可读
-         file_path=Path("data") / result["storage_key"]
-         file_path.parent.mkdir(parents=True, exist_ok=True)
-         file_path.write_bytes(result["file_content"])
          ak=r.headers.get("x-ratelimit-remaining")
          
          return {
@@ -293,11 +274,10 @@ class SkillsService:
                     detail="未找到对应slug信息"
                )
           return result1
-    #=========================返回拿到zip文件，进行解压发送文件夹到审核区域==============================
+    #=========================从MinIO取待审zip，解压到MinIO审核区 review/{review_id}/ ==============================
     def Se_move_zip(self,
         payload:dict
         ):
-        
          developer=payload["developer"]
          if developer!=1:
           raise HTTPException(
@@ -305,31 +285,62 @@ class SkillsService:
                    detail="权限不足，非管理员不可拉取待审文件"
                                        )
          result1=self.repository.Re_move_zip_1()
-        
+
          moved, skipped, failed = [], [], []
-         if result1 is None:
+         if not result1:
              return {"moved":0,"moved_ids":moved,"skipped":skipped,"failed":failed}
          for item in result1:
           review_id = f"{item['skill_id']}AS{item['version_id']}"
-          target_dir = os.path.join( "look", str(review_id))
-
+          prefix = f"review/{review_id}/"
+          uploaded = []
           try:
-               os.makedirs(target_dir)
-          except FileExistsError:
-            skipped.append(review_id)
-            continue
-          try:
-            storage_key=Path("data")/item["storage_key"]
-            with zipfile.ZipFile(storage_key, "r") as z:
-              z.extractall(target_dir)
+           existing = next(db.minio_content.client.list_objects(
+                 "skill-market",
+                 prefix,
+                 recursive=True
+           ), None)
+           if existing is not None:
+                 skipped.append(review_id)
+                 continue
 
-            self.repository.Re_move_zip_2(
+           response = db.minio_content.client.get_object(
+                 "skill-market",
+                 item["storage_key"]
+           )
+           try:
+                zip_bytes = response.read()
+           finally:
+                response.close()
+                response.release_conn()
+
+           with zipfile.ZipFile(io.BytesIO(zip_bytes), "r") as z:
+              for info in z.infolist():
+                if info.is_dir():
+                     continue
+                name = info.filename
+                if name.startswith("/") or "\\" in name or ".." in Path(name).parts:
+                     raise ValueError(f"压缩包内路径非法: {name}")
+                data = z.read(info)
+                key = prefix + name
+                db.minio_content.client.put_object(
+                     "skill-market",
+                     key,
+                     io.BytesIO(data),
+                     length=len(data)
+                )
+                uploaded.append(key)
+
+           self.repository.Re_move_zip_2(
             folder=review_id,
             owner_id=item["owner_id"],
         )
-            moved.append(review_id)
+           moved.append(review_id)
           except Exception as e:
-            shutil.rmtree(target_dir, ignore_errors=True)
+            for key in uploaded:
+                 try:
+                      db.minio_content.client.remove_object("skill-market", key)
+                 except Exception:
+                      pass
             print(f"处理 {review_id} 失败: {e}")
             failed.append({"review_id":review_id,"reason":str(e)})
          return {
@@ -337,7 +348,7 @@ class SkillsService:
              "moved_ids":moved,
              "skipped":skipped,
              "failed":failed,
-         } 
+         }
         
 
           
@@ -352,23 +363,38 @@ class SkillsService:
                            status_code=401,
                           detail="权限不足，非管理员不读取待审文件"
                        )              
-         file_path= Path("look") /folder#临时
-         if not file_path.is_dir():
-          raise HTTPException(200, "审核目录不存在")
-         result = []
-
-         for path in file_path.rglob("*"):
-          result.append({
-            "name": path.name,
-            "path": path.relative_to(file_path).as_posix(),
-            "type": "directory" if path.is_dir() else "file"
-        })
-         if not result:
+         prefix = f"review/{folder}/"
+         try:
+          objects = list(db.minio_content.client.list_objects(
+                 "skill-market",
+                 prefix,
+                 recursive=True
+          ))
+         except (S3Error, Urllib3HTTPError) as e:
+          app.core.exceptions.Ex_upload_file.Ex_storage_unavailable(
+               f"对象存储服务不可用，MinIO 列出审核文件失败：{e}")
+         names = [obj.object_name[len(prefix):] for obj in objects]
+         if not names:
               raise HTTPException(
                    status_code=404,
                     detail="没有文件移动，可能是没有待审核文件"
               )
-         return result
+         nodes = {}
+         for rel in names:
+              parts = rel.split("/")
+              for i in range(len(parts)-1):
+                   d = "/".join(parts[:i+1])
+                   nodes.setdefault(d, {
+                        "name": parts[i],
+                        "path": d,
+                        "type": "directory"
+                   })
+              nodes[rel] = {
+                   "name": parts[-1],
+                   "path": rel,
+                   "type": "file"
+              }
+         return [nodes[k] for k in sorted(nodes)]
     #=============================================
     def Se_get_all_files(self,
                          payload:dict
@@ -393,19 +419,30 @@ class SkillsService:
                      raise HTTPException(
                                               status_code=401,
                                             detail="权限不足，非管理员不可审核文件")
-         Look_dir=Path("look").resolve()
-         root=(Look_dir/folder).resolve()
-         target=(root/path).resolve()
-         if not target.is_relative_to(root):
+         if not path or path.startswith("/") or "\\" in path or ".." in Path(path).parts:
            raise HTTPException(403, "非法路径")
-         if not target.is_file():
-           raise HTTPException(404, "文件不存在")
+         key = f"review/{folder}/{path}"
          try:
-           content = target.read_text(encoding="utf-8")
+          response = db.minio_content.client.get_object("skill-market", key)
+         except S3Error as e:
+          if e.code in ("NoSuchKey","NoSuchObject"):
+                raise HTTPException(404, "文件不存在")
+          app.core.exceptions.Ex_upload_file.Ex_storage_unavailable(
+                f"对象存储读取失败（{e.code}）：{e.message}")
+         except Urllib3HTTPError as e:
+          app.core.exceptions.Ex_upload_file.Ex_storage_unavailable(
+                f"对象存储服务不可用，MinIO 读取失败：{e}")
+         try:
+           raw = response.read()
+         finally:
+           response.close()
+           response.release_conn()
+         try:
+           content = raw.decode("utf-8")
          except UnicodeDecodeError:
           raise HTTPException(415, "不支持读取该文件格式")
          return {
-        "filename": target.name,
+        "filename": Path(path).name,
         "content": content
     }
    #===========================给结果

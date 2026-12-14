@@ -5,8 +5,6 @@ from fastapi import UploadFile
 from zipfile import ZipFile
 from fastapi import HTTPException
 import pymysql
-import shutil
-import os
 from decimal import Decimal,ROUND_HALF_UP
 import db.minio_content
 from minio.error import S3Error
@@ -476,9 +474,20 @@ select folder from look_all_files where status=0
           finally:
                 cursor.close()
 #=======================read后给出审核结果=======================
+    def _get_review_text(self,folder:str,name:str)->str:
+          response=db.minio_content.client.get_object(
+                "skill-market",
+                f"review/{folder}/{name}"
+          )
+          try:
+                return response.read().decode("utf-8")
+          finally:
+                response.close()
+                response.release_conn()
     def Re_after_look_files(self,folder:str,after:bool):
           cursor=self.conn.cursor()
           skill_id,skill_versions_id=folder.split("AS")
+          storage_key=None
           if after==False:
                 #不同意的，看是不是skills发布过的，发布的就把信息返回去？
                 try:
@@ -497,26 +506,16 @@ where id=%s
 #直接删除，保留slug给他人使用
                               cursor.execute(sql2_1,(skill_id,))
                   sql2_2="""
-                  select version from skill_versions where id =%s
-
+                  select storage_key from skill_versions where id =%s
 """
                   cursor.execute(sql2_2,(skill_versions_id,))
                   one=cursor.fetchone()
-                  version=one["version"]
+                  storage_key=one["storage_key"] if one else None
                   sql2_3="""
 delete from skill_versions
 where id =%s
 """
                   cursor.execute(sql2_3,(skill_versions_id,))
-                  uuid=f"uuid-{skill_id}"
-                  zip_path=os.path.join("data","skills",uuid,version)
-                  shutil.rmtree(zip_path, ignore_errors=True)
-
-# 检查 uuid 目录下是否还有其他版本
-                  uuid_path = os.path.dirname(zip_path)
-
-                  if os.path.exists(uuid_path) and not os.listdir(uuid_path):
-                    shutil.rmtree(uuid_path)
                   
                 except Exception as e:
                       self.conn.rollback()#没上干净，就不删
@@ -539,7 +538,9 @@ select status from skills where id=%s
                  cursor.execute(sql3_2,(skill_id,))
                  result=cursor.fetchone()
                  s_status=result["status"]
-                 result_ok=update_skill.Update_skill(folder=folder)
+                 skill_json_text=self._get_review_text(folder,"skill.json")
+                 readme_text=self._get_review_text(folder,"README.md")
+                 result_ok=update_skill.Update_skill(skill_json_text, readme_text)
              
                  readme_html=result_ok["readme_html"]
                  description=result_ok["description"]
@@ -603,6 +604,13 @@ insert into skill_tags(skill_id,tag_id)values(%s,%s)
             where id=%s
             """
                  cursor.execute(sql4_2,(skill_versions_id,))
+            except HTTPException:
+                                  self.conn.rollback()
+                                  raise
+            except (S3Error, Urllib3HTTPError) as e:
+                                  self.conn.rollback()
+                                  Ex_upload_file.Ex_storage_unavailable(
+                                        f"对象存储服务不可用，读取审核文件失败：{e}")
             except Exception as e:
                                   self.conn.rollback()
                                   raise HTTPException(
@@ -622,9 +630,17 @@ where folder=%s
                                                         status_code=500,
                                                         detail=f"更新数据库失败:{e}"
                                                   )
-            
-          look_path=os.path.join("look",folder)
-          shutil.rmtree(look_path, ignore_errors=True)#提交之后再删,目录不在也不报错
+          try:
+                if not after and storage_key:
+                      db.minio_content.client.remove_object("skill-market", storage_key)
+                prefix=f"review/{folder}/"
+                names=[obj.object_name for obj in db.minio_content.client.list_objects(
+                      "skill-market", prefix, recursive=True
+                )]
+                for name in names:
+                      db.minio_content.client.remove_object("skill-market", name)
+          except (S3Error, Urllib3HTTPError) as e:
+                print(f"清理 {folder} 审核文件失败: {e}")
           cursor.close()
           return{"更新数据库成功"}
 #================================评分接口写入======================

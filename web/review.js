@@ -436,7 +436,7 @@
     state.busy = true;
     btn.disabled = true;
     btn.textContent = '拉取中…';
-    $('pull-note').textContent = '正在解压 status=0 的版本到 look/。';
+    $('pull-note').textContent = '正在把 status=0 的版本解压到 MinIO 审核区。';
 
     api(API.pull)
       .then(function (r) {
