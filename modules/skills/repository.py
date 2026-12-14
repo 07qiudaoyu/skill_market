@@ -8,6 +8,9 @@ import pymysql
 import shutil
 import os
 from decimal import Decimal,ROUND_HALF_UP
+import db.minio_content
+from minio.error import S3Error
+from urllib3.exceptions import HTTPError as Urllib3HTTPError
 MAX_file_zip=52428800#也就是50MB的内存大小，这个是为解压的文件
 class SkillsRepository:
     def __init__(self, conn):
@@ -206,13 +209,14 @@ values(%s,%s)
         summary: str,
         slug:str
         ):
+           cursor=None
            try:
             cursor=self.conn.cursor()
            #1.先对文件进行审核在搞数据库的写入
             result1=await check_file_zip.Check_file_zip(upload_zip)#处理了内存，file是否缺失等问题
            #2.处理解压后的审核工作
             file_content = result1["file_content"]
-            result2=await check_files.Check_Files(file_content=file_content,
+            await check_files.Check_Files(file_content=file_content,
                       tags=tags,
                       category=category,
                         version=version,
@@ -282,18 +286,42 @@ update skills set latest_version_id=%s where slug=%s
 #update skills set latest_version_id=%s where id=%s
 #"""
                  # cursor.execute(sql11,(new_version_id,result["id"],))
+            
+                 
+             
+            MINIO_filepath=f"skills/{uuid}/{version}/{file_name}"
+            db.minio_content.client.put_object(
+                  "skill-market",
+                  MINIO_filepath,
+                  upload_zip.file,
+                  length=-1,
+                  part_size=10 * 1024 * 1024,
+            )
             self.conn.commit()
            except HTTPException:
-               raise 
-           except Exception:
-                 self.conn.rollback()
-                 check_files.Ex_upload_file.Ex_insert_zip()
-           finally: 
-                 cursor.close()
+               self.conn.rollback()
+               raise
+           except (S3Error, Urllib3HTTPError) as e:
+               self.conn.rollback()
+               Ex_upload_file.Ex_storage_unavailable(f"对象存储服务不可用，MinIO 写入失败：{e}")
+           except pymysql.err.IntegrityError as e:
+               self.conn.rollback()
+               Ex_upload_file.Ex_db_conflict(f"数据冲突，{slug} {version} 可能已存在：{e}")
+           except pymysql.MySQLError as e:
+               self.conn.rollback()
+               Ex_upload_file.Ex_insert_zip(f"数据库写入失败：{e}")
+           except Exception as e:
+               self.conn.rollback()
+               Ex_upload_file.Ex_insert_zip(f"上传处理失败：{e}")
+           finally:
+               if cursor:
+                   cursor.close()
            return {
                         "storage_key":storage_key,
                         "file_name": file_name,
-                        "file_content":file_content
+                        "file_content":file_content,
+                        "uuid":uuid,
+                        "version":version
                  }
 
 

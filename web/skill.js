@@ -405,8 +405,13 @@
     })
       .then(function (res) {
         if (res.status === 401 || res.status === 403) throw new Error('auth');
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.blob();
+        if (res.ok) return res.blob();
+        return res.text().then(function (text) {
+          var data = null;
+          try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+          if (res.status === 500) throw new Error('后端没起或内部出错（HTTP 500）。');
+          throw new Error(apiError(data, '下载失败（HTTP ' + res.status + '）。'));
+        });
       })
       .then(function (blob) {
         var a = document.createElement('a');
@@ -424,8 +429,10 @@
           renderAuthArea();
           toast('登录已过期，请重新登录。');
           goLogin();
+        } else if (err && err.name === 'TypeError') {
+          toast('后端没起或无法连接，请先启动后端后重试。');
         } else {
-          toast('下载失败：后端未响应或文件缺失。');
+          toast('下载失败：' + escapeHtml(err.message || '后端未响应。'));
         }
       });
   }

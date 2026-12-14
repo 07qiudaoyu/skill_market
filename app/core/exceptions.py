@@ -27,6 +27,16 @@ class Ex_upload_file:
                          status_code=400,
                          detail="上传zip文件，缺少README.md"
                      )
+   def Ex_invalid_zip():
+       raise HTTPException(
+                         status_code=400,
+                         detail="上传文件不是有效的zip压缩包"
+                     )
+   def Ex_invalid_json():
+       raise HTTPException(
+                         status_code=400,
+                         detail="上传zip文件，skill.json不是合法JSON或缺少必要字段"
+                     )
    def Ex_really_zip():
        raise HTTPException(
                                 status_code=413,
@@ -57,10 +67,20 @@ class Ex_upload_file:
            status_code=400,
            detail="该slug已被其他用户使用"
        )
-   def Ex_insert_zip():
+   def Ex_insert_zip(detail="数据库写入失败"):
        raise HTTPException(
-                  status_code=404,
-                  detail="数据库添加失败"
+                  status_code=500,
+                  detail=detail
+              )
+   def Ex_db_conflict(detail="数据冲突，该版本可能已存在"):
+       raise HTTPException(
+                  status_code=409,
+                  detail=detail
+              )
+   def Ex_storage_unavailable(detail="对象存储服务不可用"):
+       raise HTTPException(
+                  status_code=503,
+                  detail=detail
               )
 class Ex_GitHUb_main:
    def Ex_GitHub_status_code(code:int):

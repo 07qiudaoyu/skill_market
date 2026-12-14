@@ -16,6 +16,10 @@ import zipfile
 import io
 from starlette.datastructures import UploadFile as StarletteUploadFile
 import shutil
+import db.minio_content
+from minio.error import S3Error
+from urllib3.exceptions import HTTPError as Urllib3HTTPError
+import app.core.exceptions
 
 
 
@@ -55,7 +59,7 @@ class SkillsService:
             detail="该技能不存在或未发布版本"
         )
         return {
-"message":"该技能所有版本及发表用户",
+"message":"该技能所有版本及发表用户",   
 "versions":result
         }
     #----------------------------------------------------
@@ -77,29 +81,45 @@ class SkillsService:
         uuid=self.repository.Re_f_skill_versions_g_uuid(skill_versions_id=skill_versions_id)
         if not uuid:
              raise HTTPException(status_code=404,detail="未找到对应uuid版本信息")
-        file_path=os.path.join("data",result["storage_key"])
-        if not os.path.isfile(file_path):
-            raise HTTPException(status_code=404,detail="未找到对应的zip文件")
-        def file_download(path,chunk_size=8192):
-            with open(path,"rb") as f:
-                while True:
-                    chunk=f.read(chunk_size)
-                    if not chunk:
-                        break
-                    yield chunk
-                    #文件写完了，我们就直接进行更新
+        file_path=result["storage_key"]
+
+        try:
+            minio_response=db.minio_content.client.get_object(
+                  "skill-market",
+                  file_path
+            )
+        except S3Error as e:
+            if e.code in ("NoSuchKey","NoSuchObject"):
+                raise HTTPException(status_code=404,detail="未找到对应的zip文件")
+            app.core.exceptions.Ex_upload_file.Ex_storage_unavailable(f"对象存储读取失败（{e.code}）：{e.message}")
+        except Urllib3HTTPError as e:
+            app.core.exceptions.Ex_upload_file.Ex_storage_unavailable(f"对象存储服务不可用，MinIO 读取失败：{e}")
+
+        def file_download(chunk_size=8192
+                          ):
             try:
-                 ak=self.repository.Re_Uerts_download(user_id,skill_versions_id)#
-                 if ak==1:
-                      print("第一次下载")
-                 else:
-                      print("非第一次下载")
-            except Exception as e:
-                 print("下载成功，数据库更新失败:",e)
-                     
-        
+                 while True:
+                  chunk = minio_response.read(chunk_size)
+                  if not chunk:
+                    break
+                  yield chunk
+
+                 try:
+                      ak=self.repository.Re_Uerts_download(user_id,skill_versions_id)#
+                      if ak==1:
+                           print("第一次下载")
+                      else:
+                           print("非第一次下载")
+                 except Exception as e:
+                      print("下载完成，下载记账失败:",e)
+            except (S3Error, Urllib3HTTPError) as e:
+                 print("传输中断，MinIO 读取失败:",e)
+            finally:
+                 minio_response.close()
+                 minio_response.release_conn()
+
         return StreamingResponse(
-            file_download(file_path),
+            file_download(),
             media_type="application/zip",
             headers={
                "Content-Disposition": f'attachment; filename="{os.path.basename(file_path)}";uuid="{uuid}"'
@@ -152,6 +172,7 @@ class SkillsService:
 )
         with file_path.open("wb") as buffer:
          buffer.write(result["file_content"])
+        
         return {
         "message": "文件上传成功",
         "file_name": file_name,
@@ -257,6 +278,7 @@ class SkillsService:
          file_path.parent.mkdir(parents=True, exist_ok=True)
          file_path.write_bytes(result["file_content"])
          ak=r.headers.get("x-ratelimit-remaining")
+         
          return {
               "message":"ok",
               "limit":ak 

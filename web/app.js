@@ -582,8 +582,13 @@
       .then(function (res) {
         // 未带 header 时 HTTPBearer 直接 403，token 无效时 header_token 返回 401
         if (res.status === 401 || res.status === 403) throw new Error('auth');
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.blob();
+        if (res.ok) return res.blob();
+        return res.text().then(function (text) {
+          var data = null;
+          try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+          if (res.status === 500) throw new Error('后端没起或内部出错（HTTP 500）。');
+          throw new Error(apiError(data, '下载失败（HTTP ' + res.status + '）。'));
+        });
       })
       .then(function (blob) {
         var a = document.createElement('a');
@@ -598,8 +603,10 @@
       .catch(function (err) {
         if (err.message === 'auth') {
           requireLogin('登录已过期或 token 无效，请重新登录。');
+        } else if (err && err.name === 'TypeError') {
+          toast('后端没起或无法连接，请先启动后端后重试。');
         } else {
-          toast('下载失败：后端未响应或文件缺失。');
+          toast('下载失败：' + escapeHtml(err.message || '后端未响应。'));
         }
       });
   }
@@ -884,7 +891,7 @@
     submitBtn.textContent = '上传中…';
 
     fetch(API.upload, { method: 'POST', headers: authHeaders(), body: fd })
-      .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, data: d, status: res.status }; }); })
+      .then(readApiResponse)
       .then(function (r) {
         if (!r.ok) {
           // 401/403 说明 header 里的 token 失效，清掉本地登录态并引导重新登录
@@ -895,7 +902,8 @@
             requireLogin('登录已过期或 token 无效，请重新登录后上传。', openUpload);
             return;
           }
-          throw new Error(apiError(r.data, '上传失败。'));
+          if (r.status === 500) throw new Error('后端没起或内部出错（HTTP 500）。');
+          throw new Error(apiError(r.data, '上传失败（HTTP ' + r.status + '）。'));
         }
         closeModal('upload-modal');
         form.reset();
@@ -906,7 +914,9 @@
         refresh();
       })
       .catch(function (err) {
-        showError('upload-error', err.message || '上传失败，后端未响应。');
+        showError('upload-error', err && err.name === 'TypeError'
+          ? '后端没起或无法连接，请先启动后端后重试。'
+          : (err.message || '上传失败，后端未响应。'));
       })
       .finally(function () {
         submitBtn.disabled = false;
@@ -955,7 +965,7 @@
       .then(function (r) {
         if (!r.ok) {
           var detail = apiError(r.data, r.status === 500
-            ? '后端处理仓库时出错（HTTP 500）。常见原因：仓库根目录缺 skill.json / SKILL.md / README.md，或 skill.json 不是合法 JSON。'
+            ? '后端没起或内部出错（HTTP 500）。'
             : '导入失败（HTTP ' + r.status + '）。');
           // 401 里只有 token 类错误才需要重新登录；地址不合规也返回 401，直接展示原因
           if (r.status === 401 && /token/i.test(String(detail))) {
@@ -978,7 +988,9 @@
         refresh();
       })
       .catch(function (err) {
-        showError('gh-error', err.message || '导入失败，后端未响应。');
+        showError('gh-error', err && err.name === 'TypeError'
+          ? '后端没起或无法连接，请先启动后端后重试。'
+          : (err.message || '导入失败，后端未响应。'));
       })
       .finally(function () {
         submitBtn.disabled = false;
