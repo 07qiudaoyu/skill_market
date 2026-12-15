@@ -11,4 +11,6 @@ requests
 markdown
 pydantic
 starlette
+minio
+urllib3
 
