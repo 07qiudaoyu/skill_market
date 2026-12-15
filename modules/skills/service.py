@@ -15,6 +15,7 @@ import markdown
 import zipfile
 import io
 from starlette.datastructures import UploadFile as StarletteUploadFile
+from starlette.concurrency import run_in_threadpool
 import shutil
 import db.minio_content
 from minio.error import S3Error
@@ -159,20 +160,15 @@ class SkillsService:
                                              slug=slug,
                                              tags=tags
                                              )
-        #这里就开始写上传的函数操作
-        file_path= Path("data") / result["storage_key"]
         file_name=result["file_name"]
-        
-        headers={
-            "Content-Disponsition":f'attachment; filename="{file_name}"'
-        }
-        file_path.parent.mkdir(
-    parents=True,
-    exist_ok=True
-)
-        with file_path.open("wb") as buffer:
-         buffer.write(result["file_content"])
-        
+        await run_in_threadpool(
+            db.minio_content.client.put_object,
+            db.minio_content.BUCKET,
+            result["storage_key"],
+            io.BytesIO(result["file_content"]),
+            len(result["file_content"]),
+        )
+
         return {
         "message": "文件上传成功",
         "file_name": file_name,
@@ -273,10 +269,13 @@ class SkillsService:
                                                       slug=slug,
                                                       tags=tags
                                                       )
-         #3.把zip落到磁盘，下载接口才有东西可读
-         file_path=Path("data") / result["storage_key"]
-         file_path.parent.mkdir(parents=True, exist_ok=True)
-         file_path.write_bytes(result["file_content"])
+         await run_in_threadpool(
+             db.minio_content.client.put_object,
+             db.minio_content.BUCKET,
+             result["storage_key"],
+             io.BytesIO(result["file_content"]),
+             len(result["file_content"]),
+         )
          ak=r.headers.get("x-ratelimit-remaining")
          
          return {
