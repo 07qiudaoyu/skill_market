@@ -9,6 +9,7 @@ from decimal import Decimal,ROUND_HALF_UP
 import db.minio_content
 from minio.error import S3Error
 from urllib3.exceptions import HTTPError as Urllib3HTTPError
+from pathlib import Path
 MAX_file_zip=52428800#也就是50MB的内存大小，这个是为解压的文件
 class SkillsRepository:
     def __init__(self, conn):
@@ -475,15 +476,7 @@ select folder from look_all_files where status=0
                 cursor.close()
 #=======================read后给出审核结果=======================
     def _get_review_text(self,folder:str,name:str)->str:
-          response=db.minio_content.client.get_object(
-                "skill-market",
-                f"review/{folder}/{name}"
-          )
-          try:
-                return response.read().decode("utf-8")
-          finally:
-                response.close()
-                response.release_conn()
+          return (Path("look") / folder / name).read_text(encoding="utf-8")
     def Re_after_look_files(self,folder:str,after:bool):
           cursor=self.conn.cursor()
           skill_id,skill_versions_id=folder.split("AS")

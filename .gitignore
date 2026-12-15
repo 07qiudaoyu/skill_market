@@ -13,6 +13,9 @@ __pycache__/
 # 环境变量
 .env
 
+# 审核临时目录
+look/
+
 # 虚拟环境
 .venv/
 venv/

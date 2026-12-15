@@ -294,64 +294,40 @@ class SkillsService:
                )
           return result1
     #=========================返回拿到zip文件，进行解压发送文件夹到审核区域==============================
-    def Se_move_zip(self,
-        payload:dict
-        ):
-        
-         developer=payload["developer"]
-         if developer!=1:
-          raise HTTPException(
-              status_code=401,
-                   detail="权限不足，非管理员不可拉取待审文件"
-                                       )
-         result1=self.repository.Re_move_zip_1()
-        
-         moved, skipped, failed = [], [], []
-         if result1 is None:
-             return {"moved":0,"moved_ids":moved,"skipped":skipped,"failed":failed}
-         for item in result1:
-          review_id = f"{item['skill_id']}AS{item['version_id']}"
-          target_dir = os.path.join( "look", str(review_id))
-          try:
-           objects=db.minio_content.client.list_objects(
-                 "skill-market",
-                 target_dir,
-                 recursive=True
-           )
-           if next(objects,None) is not None:
-                 skipped.append(review_id)
-                 continue
-          except (S3Error, Urllib3HTTPError) as e:
-                 print("拉取文件夹，MinIO 失败:",e)
-                 
-                 
+    def Se_move_zip(self, payload:dict):
+        developer=payload["developer"]
+        if developer!=1:
+            raise HTTPException(status_code=401, detail="权限不足，非管理员不可拉取待审文件")
+        result1=self.repository.Re_move_zip_1()
 
-          
-          try:
-            storage_key=item["storage_key"]
-            zip_path=Path
-            db.minio_content.client.fget_object(
-               "skill-market",
-               item["storage_key"],
-               str(zip_path)
-)
+        moved, skipped, failed = [], [], []
+        if not result1:
+            return {"moved":0,"moved_ids":moved,"skipped":skipped,"failed":failed}
 
-            
-            self.repository.Re_move_zip_2(
-            folder=review_id,
-            owner_id=item["owner_id"],
-        )
-            moved.append(review_id)
-          except Exception as e:
-            shutil.rmtree(target_dir, ignore_errors=True)
-            print(f"处理 {review_id} 失败: {e}")
-            failed.append({"review_id":review_id,"reason":str(e)})
-         return {
-             "moved":len(moved),
-             "moved_ids":moved,
-             "skipped":skipped,
-             "failed":failed,
-         } 
+        for item in result1:
+            review_id = f"{item['skill_id']}AS{item['version_id']}"
+            review_dir = Path("look") / str(review_id)
+            if review_dir.is_dir():
+                skipped.append(review_id)
+                continue
+            try:
+                review_dir.mkdir(parents=True, exist_ok=True)
+                zip_path = review_dir / "source.zip"
+                db.minio_content.client.fget_object(
+                    "skill-market",
+                    item["storage_key"],
+                    str(zip_path),
+                )
+                with zipfile.ZipFile(zip_path, "r") as z:
+                    z.extractall(review_dir)
+                zip_path.unlink()
+                self.repository.Re_move_zip_2(folder=review_id, owner_id=item["owner_id"])
+                moved.append(review_id)
+            except Exception as e:
+                shutil.rmtree(review_dir, ignore_errors=True)
+                print(f"处理 {review_id} 失败: {e}")
+                failed.append({"review_id":review_id,"reason":str(e)})
+        return {"moved":len(moved),"moved_ids":moved,"skipped":skipped,"failed":failed}
         
 
           
