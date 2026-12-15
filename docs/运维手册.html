@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>skill_market 运维手册</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --sunken:#0b0f14; --line:#30363d;
+    --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff;
+    --warn:#d29922; --ok:#3fb950; --bad:#f85149;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font:15px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    padding:0 20px 80px;
+  }
+  .wrap{max-width:980px; margin:0 auto}
+  header.top{
+    position:sticky; top:0; z-index:10; background:rgba(13,17,23,.92);
+    backdrop-filter:blur(8px); border-bottom:1px solid var(--line);
+    padding:14px 0; margin:0 -20px 22px; padding-left:20px; padding-right:20px;
+  }
+  .topbar{max-width:980px; margin:0 auto; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+  .topbar h1{font-size:17px; margin:0; letter-spacing:.3px; font-weight:600}
+  .topbar h1 small{color:var(--muted); font-weight:400; margin-left:8px; font-size:12px}
+  #q{
+    margin-left:auto; width:min(320px,100%); background:var(--panel);
+    border:1px solid var(--line); color:var(--text); border-radius:8px;
+    padding:8px 12px; font-size:14px; outline:none;
+  }
+  #q:focus{border-color:var(--accent)}
+  #count{color:var(--muted); font-size:12px; min-width:44px; text-align:right}
+  nav.chips{max-width:980px; margin:10px auto 0; display:flex; gap:8px; flex-wrap:wrap}
+  nav.chips a{
+    color:var(--muted); text-decoration:none; font-size:12px; padding:3px 10px;
+    border:1px solid var(--line); border-radius:999px;
+  }
+  nav.chips a:hover{color:var(--text); border-color:var(--accent)}
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:20px 22px; margin-bottom:18px;
+  }
+  .card h2{font-size:17px; margin:0 0 4px; display:flex; align-items:center; gap:8px}
+  .card h2 .dot{width:7px; height:7px; border-radius:50%; background:var(--accent); display:inline-block}
+  .card > p.lead{color:var(--muted); margin:4px 0 14px; font-size:13.5px}
+  h3{font-size:14px; margin:20px 0 6px; color:var(--text)}
+  p{margin:8px 0}
+  code{font-family:"SFMono-Regular",Consolas,Menlo,monospace; font-size:13px;
+    background:rgba(110,118,129,.18); padding:1px 5px; border-radius:4px}
+  pre{
+    position:relative; background:var(--sunken); border:1px solid var(--line);
+    border-radius:8px; padding:12px 14px; overflow:auto; margin:10px 0 14px;
+  }
+  pre code{background:none; padding:0; font-size:13px; line-height:1.6}
+  .copy{
+    position:absolute; top:7px; right:7px; background:var(--panel);
+    color:var(--muted); border:1px solid var(--line); border-radius:6px;
+    font-size:11px; padding:2px 8px; cursor:pointer; opacity:.75;
+  }
+  .copy:hover{color:var(--text); opacity:1}
+  table{width:100%; border-collapse:collapse; font-size:13.5px; margin:10px 0 14px}
+  th{text-align:left; color:var(--muted); font-weight:500; font-size:12px;
+    padding:6px 10px; border-bottom:1px solid var(--line)}
+  td{padding:8px 10px; border-top:1px solid rgba(48,54,61,.6); vertical-align:top}
+  tbody tr:hover{background:rgba(88,166,255,.04)}
+  .tag{display:inline-block; font-size:11px; padding:1px 7px; border-radius:999px; margin-right:6px}
+  .tag.ok{background:rgba(63,185,80,.15); color:var(--ok)}
+  .tag.warn{background:rgba(210,153,34,.15); color:var(--warn)}
+  .tag.bad{background:rgba(248,81,73,.15); color:var(--bad)}
+  .kw{color:var(--accent)}
+  .muted{color:var(--muted)}
+  ol.steps{padding-left:20px; margin:8px 0 0}
+  ol.steps li{margin:6px 0}
+  .note{
+    border-left:3px solid var(--warn); background:rgba(210,153,34,.08);
+    border-radius:0 8px 8px 0; padding:10px 14px; margin:12px 0; font-size:13.5px;
+  }
+  .note.blue{border-left-color:var(--accent); background:rgba(88,166,255,.08)}
+  footer{color:var(--muted); font-size:12px; text-align:center; margin-top:30px}
+  :target{scroll-margin-top:120px}
+  @media (max-width:640px){
+    #q{width:100%; margin-left:0}
+    .card{padding:16px}
+    body{padding:0 12px 60px}
+    header.top{margin:0 -12px 18px; padding-left:12px; padding-right:12px}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topbar">
+    <h1>skill_market 运维手册 <small>59.110.24.240 · Ubuntu 24.04 · 2C2G</small></h1>
+    <input id="q" type="search" placeholder="搜：端口 / 404 / 内存 / 审核 / 上传…" autocomplete="off">
+    <span id="count"></span>
+  </div>
+  <nav class="chips">
+    <a href="#quick">最常用</a>
+    <a href="#machine">这台机器</a>
+    <a href="#services">服务一览</a>
+    <a href="#daily">日常操作</a>
+    <a href="#trouble">出问题先查</a>
+    <a href="#deploy">更新代码</a>
+    <a href="#minio">MinIO 检查</a>
+    <a href="#review">审核台</a>
+    <a href="#code">代码地图</a>
+    <a href="#security">安全</a>
+  </nav>
+</header>
+
+<div class="wrap">
+
+  <section class="card" id="quick">
+    <h2><span class="dot"></span>最常用的五条，先背下来</h2>
+    <p class="lead">一时想不起别的，就先用这五条。</p>
+<pre><code># 更新代码并重启后端
+cd /opt/skill_market &amp;&amp; git pull &amp;&amp; systemctl restart skill-market
+
+# 三个服务活着没
+systemctl status mysql minio skill-market --no-pager
+
+# 后端最近 50 行日志（报错都在这里）
+journalctl -u skill-market -n 50 --no-pager
+
+# 看端口被谁占着
+ss -ltnp | grep -E '8000|9000|9001|3306'
+
+# 服务活着没（返回 200 就是活着）
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8000/</code></pre>
+    <div class="note blue">网站地址：<b>http://59.110.24.240:8000/</b>。是 <code>http</code>，不是 https；端口要带上。</div>
+  </section>
+
+  <section class="card" id="machine">
+    <h2><span class="dot"></span>这台机器是什么</h2>
+    <table>
+      <tr><th style="width:150px">项目</th><th>值</th></tr>
+      <tr><td>云厂商</td><td>阿里云 · 轻量应用服务器（不是 ECS）</td></tr>
+      <tr><td>实例名</td><td>Ubuntu-glow</td></tr>
+      <tr><td>地域</td><td>华北2（北京）</td></tr>
+      <tr><td>公网 IP</td><td><code>59.110.24.240</code></td></tr>
+      <tr><td>规格</td><td>2 vCPU / 2 GiB 内存 / 40 GiB 盘 / 不限流量 / 200 Mbps 峰值</td></tr>
+      <tr><td>系统</td><td>Ubuntu 24.04</td></tr>
+      <tr><td>swap</td><td>2 GiB（<code>/swapfile</code>，已写进 <code>/etc/fstab</code>）</td></tr>
+      <tr><td>项目目录</td><td><code>/opt/skill_market</code>（虚拟环境 <code>/opt/skill_market/.venv</code>）</td></tr>
+      <tr><td>到期</td><td>2027-12-15（68 元/年，记得提前续，别让它按原价续）</td></tr>
+    </table>
+  </section>
+
+  <section class="card" id="services">
+    <h2><span class="dot"></span>服务一览</h2>
+    <p class="lead">三个常驻服务，都是 systemd 管的，重启服务器会自动起来。</p>
+    <table>
+      <tr><th>服务</th><th>干什么</th><th>端口</th><th>看它 / 重启它</th></tr>
+      <tr>
+        <td><b>mysql</b></td>
+        <td>数据库 <code>skill_market</code>，用户 <code>skill</code></td>
+        <td><code>127.0.0.1:3306</code></td>
+        <td><code>systemctl status mysql</code><br><code>systemctl restart mysql</code></td>
+      </tr>
+      <tr>
+        <td><b>minio</b></td>
+        <td>对象存储，桶 <code>skill-market</code>，数据在 <code>/opt/minio-data</code></td>
+        <td>API <code>127.0.0.1:9000</code><br>控制台 <code>127.0.0.1:9001</code></td>
+        <td><code>systemctl status minio</code><br><code>systemctl restart minio</code></td>
+      </tr>
+      <tr>
+        <td><b>skill-market</b></td>
+        <td>FastAPI 后端 + 前端静态页</td>
+        <td><code>0.0.0.0:8000</code></td>
+        <td><code>systemctl status skill-market</code><br><code>systemctl restart skill-market</code></td>
+      </tr>
+    </table>
+    <div class="note">两个 127.0.0.1 是故意的：数据库和 MinIO 只给本机用，不暴露公网。别改回 <code>0.0.0.0</code> 或 <code>:9000</code>。</div>
+  </section>
+
+  <section class="card" id="daily">
+    <h2><span class="dot"></span>日常操作</h2>
+    <h3>看资源</h3>
+<pre><code>free -h          # 内存和 swap 用了多少
+df -h            # 磁盘用了多少
+systemctl status skill-market --no-pager   # 后端内存 / 运行时间</code></pre>
+    <h3>看日志</h3>
+<pre><code># 后端最近 50 行
+journalctl -u skill-market -n 50 --no-pager
+# 跟着日志滚动（Ctrl+C 退出）
+journalctl -u skill-market -f
+# MinIO
+journalctl -u minio -n 50 --no-pager</code></pre>
+    <h3>开关服务</h3>
+<pre><code>systemctl restart skill-market     # 改完代码 / 改完 .env 都要重启
+systemctl restart mysql            # 改数据库配置
+systemctl restart minio            # 改 MinIO 配置
+systemctl restart mysql minio skill-market   # 三个一起重启</code></pre>
+    <h3>看有哪些进程在听</h3>
+<pre><code>ss -ltnp | grep -E '8000|9000|9001|3306'</code></pre>
+  </section>
+
+  <section class="card" id="trouble">
+    <h2><span class="dot"></span>出问题先查</h2>
+    <p class="lead">对上现象，照最可能的那条试。</p>
+    <table>
+      <tr><th>现象</th><th>最可能是</th><th>怎么办</th></tr>
+      <tr>
+        <td>浏览器打不开 / 被拒绝</td>
+        <td>服务没起、端口没放行、地址写错</td>
+        <td>
+          <code>systemctl status skill-market --no-pager</code><br>
+          <code>ss -ltnp | grep 8000</code> 要看到 <code>0.0.0.0:8000</code><br>
+          阿里云控制台 → 防火墙 → TCP 8000 允许
+        </td>
+      </tr>
+      <tr>
+        <td><code>/docs</code> 返回 404</td>
+        <td>接口文档默认关了</td>
+        <td>这是应用返回的 404，不是坏了。要看文档，在 <code>.env</code> 加 <code>API_DOCS=true</code> 再重启</td>
+      </tr>
+      <tr>
+        <td><code>Connection refused</code></td>
+        <td>端口上没有程序在听</td>
+        <td>先看 <code>systemctl status skill-market</code>；failed 就看日志</td>
+      </tr>
+      <tr>
+        <td><code>Specified port is already in use</code></td>
+        <td>旧进程还没松开端口</td>
+        <td>Ctrl+C 后等 1~2 秒再起；<code>ss -ltnp | grep 8000</code> 找到 PID</td>
+      </tr>
+      <tr>
+        <td>审核台“审核目录不存在”</td>
+        <td>zip 没下载解压到 <code>look/</code></td>
+        <td>点一次“拉取新的待审”；还不行看 <code>Se_move_zip</code> 日志</td>
+      </tr>
+      <tr>
+        <td>上传成功但 MinIO 里没对象</td>
+        <td>代码又写回 <code>data/</code> 了</td>
+        <td>看 <code>service.py</code> 里还有没有 <code>Path("data")</code>；应为 <code>put_object</code></td>
+      </tr>
+      <tr>
+        <td>MinIO 连不上</td>
+        <td>服务停了 / 端口不对</td>
+        <td><code>systemctl status minio</code>；<code>journalctl -u minio -n 50 --no-pager</code></td>
+      </tr>
+      <tr>
+        <td>数据库连不上</td>
+        <td>mysql 没起 / 密码不对</td>
+        <td><code>systemctl status mysql</code>；核对 <code>.env</code> 里 <code>DB_USER</code> <code>DB_PASSWORD</code></td>
+      </tr>
+      <tr>
+        <td>页面能开但很卡 / 进程被杀</td>
+        <td>2G 内存不够用了</td>
+        <td><code>free -h</code> 看 <code>available</code>；2G swap 会兜底，长期紧就升配到 4G</td>
+      </tr>
+    </table>
+    <div class="note">排查顺序永远是：<b>服务活着没 → 端口对不对 → 日志里最后一行报错</b>。别一上来就改代码。</div>
+  </section>
+
+  <section class="card" id="deploy">
+    <h2><span class="dot"></span>更新代码的流程</h2>
+    <ol class="steps">
+      <li>在 Mac 上改，本地跑通</li>
+      <li>本地提交并推：<code>git add -A &amp;&amp; git commit -m "..." &amp;&amp; git push</code></li>
+      <li>服务器上拉下来、重启：</li>
+    </ol>
+<pre><code>cd /opt/skill_market
+git pull
+systemctl restart skill-market
+journalctl -u skill-market -n 30 --no-pager</code></pre>
+    <div class="note">不要直接在服务器上改代码。改了服务器、没改本地，两边会变成两份（上次审核台那个 bug 就是这么找很久的）。</div>
+    <h3>仓库</h3>
+    <p class="muted" style="margin-top:4px">GitHub：<code>07qiudaoyu/skill_market</code>，分支 <code>main</code>。</p>
+  </section>
+
+  <section class="card" id="minio">
+    <h2><span class="dot"></span>MinIO 检查</h2>
+    <h3>看桶里有什么</h3>
+<pre><code>cd /opt/skill_market &amp;&amp; source .venv/bin/activate
+python -c "
+from db.minio_content import BUCKET, client
+for o in client.list_objects(BUCKET, recursive=True):
+    print(o.object_name, o.size)
+"</code></pre>
+    <h3>打开控制台（需要一条 SSH 隧道）</h3>
+    <p>MinIO 只绑在 <code>127.0.0.1</code>，直接在浏览器打不开。在你 Mac 的终端里：</p>
+<pre><code>ssh -L 9001:127.0.0.1:9001 root@59.110.24.240</code></pre>
+    <p>保持那个窗口开着，浏览器打开 <code>http://127.0.0.1:9001</code>。账号密码在服务器 <code>/opt/skill_market/.env</code> 的 <code>MINIO_ACCESS_KEY</code> / <code>MINIO_SECRET_KEY</code>。</p>
+    <h3>对象存在哪</h3>
+    <p>磁盘上 <code>/opt/minio-data/skill-market/…</code>，是 MinIO 自己的存储格式，别手动往里塞文件。所有文件都走 API 或控制台。</p>
+    <div class="note">MinIO 社区版已停更（2026 年起只发源码，仓库也已归档）。现在这个版本是 GitHub release 上最后一批带二进制的社区版。以后要换，认 S3 兼容的对象存储，代码基本不用改。</div>
+  </section>
+
+  <section class="card" id="review">
+    <h2><span class="dot"></span>审核台怎么走</h2>
+    <ol class="steps">
+      <li>管理员点“拉取新的待审”</li>
+      <li><code>Se_move_zip</code> 从 MinIO 下载 zip 到 <code>look/{技能id}AS{版本id}/</code>，解压</li>
+      <li>审核台读 <code>look/</code> 下的文件，逐页看</li>
+      <li>通过：<code>Re_after_look_files</code> 更新 skills / skill_versions / skill_tags</li>
+      <li>拒绝：删除这个版本（以及没发布过的 skill）</li>
+    </ol>
+    <p><code>look/</code> 是临时目录，已经写进 <code>.gitignore</code>，不进仓库。</p>
+  </section>
+
+  <section class="card" id="code">
+    <h2><span class="dot"></span>代码地图</h2>
+    <table>
+      <tr><th style="width:220px">文件</th><th>管什么</th></tr>
+      <tr><td><code>app/main.py</code></td><td>FastAPI 入口；把 <code>web/</code> 挂在根路径；<code>API_DOCS</code> 开关</td></tr>
+      <tr><td><code>api/router.py</code></td><td>总路由，把各模块的路由拼起来</td></tr>
+      <tr><td><code>modules/skills/router.py</code></td><td>技能相关的接口</td></tr>
+      <tr><td><code>modules/skills/service.py</code></td><td>业务：上传、下载、GitHub 导入、审核</td></tr>
+      <tr><td><code>modules/skills/repository.py</code></td><td>所有 SQL；事务在这里</td></tr>
+      <tr><td><code>modules/auth/</code></td><td>注册、登录、鉴权</td></tr>
+      <tr><td><code>db/session.py</code></td><td>MySQL 连接（<code>create_connection</code>）</td></tr>
+      <tr><td><code>db/minio_content.py</code></td><td>MinIO 客户端和桶名（<code>client</code>、<code>BUCKET</code>）</td></tr>
+      <tr><td><code>db/dependencies.py</code></td><td><code>get_db()</code>，给接口注入数据库连接</td></tr>
+      <tr><td><code>data_tables/</code></td><td>建表脚本，每张表一个文件</td></tr>
+      <tr><td><code>web/</code></td><td>前端静态页，挂在根路径</td></tr>
+      <tr><td><code>validator/</code></td><td>zip 内容校验（skill.json / README 等）</td></tr>
+      <tr><td><code>GitHub_validator/</code></td><td>GitHub 请求校验</td></tr>
+      <tr><td><code>modules/go_mod/</code></td><td>Go CLI（skillctl）</td></tr>
+      <tr><td><code>.env</code></td><td>所有密钥、地址。不进 git</td></tr>
+    </table>
+    <p class="muted">一句话记法：<code>router</code> 接请求，<code>service</code> 做判断，<code>repository</code> 写 SQL。<code>service</code> 里不该有 SQL，SQL 不该出现在别处。</p>
+  </section>
+
+  <section class="card" id="db">
+    <h2><span class="dot"></span>数据库速查</h2>
+<pre><code>mysql -u skill -p skill_market -e "SHOW TABLES;"
+mysql -u skill -p skill_market -e "select id,name,status from skills limit 10;"
+mysql -u skill -p skill_market -e "select folder,status from look_all_files;"</code></pre>
+    <p>密码在 <code>/opt/skill_market/.env</code> 的 <code>DB_PASSWORD</code>。九个表：<code>users</code> 相关的 <code>join_and_enter</code>、<code>categories</code>、<code>tags</code>、<code>skills</code>、<code>skill_versions</code>、<code>skill_tags</code>、<code>rating</code>、<code>users_download</code>、<code>look_all_files</code>。</p>
+    <h3>备份</h3>
+<pre><code>mysqldump -u skill -p skill_market &gt; /tmp/skill_market_$(date +%F).sql</code></pre>
+  </section>
+
+  <section class="card" id="security">
+    <h2><span class="dot"></span>安全上的几件事</h2>
+    <ul style="padding-left:20px">
+      <li><code>/opt/skill_market/.env</code> 里有数据库密码、MinIO 密钥、JWT 密钥、GitHub token。它在 <code>.gitignore</code> 里，别手动提交。</li>
+      <li>MinIO 的 9000 / 9001 只绑 <code>127.0.0.1</code>，别暴露到公网。</li>
+      <li>阿里云防火墙只开了 22、8000（还有 ICMP）。8080 之类用不上的别开。</li>
+      <li>现在只能用 <code>http://IP:8000</code> 访问。想绑域名，国内服务器要先做 ICP 备案。</li>
+      <li>密码都记在 <code>.env</code> 里，不要记在这个 html 里，也不要留在聊天记录之后就不管。</li>
+    </ul>
+  </section>
+
+  <footer>skill_market 运维手册 · 打开这个文件就能查，不联网也能用</footer>
+</div>
+
+<script>
+(function(){
+  // 复制按钮
+  document.querySelectorAll('pre').forEach(function(pre){
+    var btn = document.createElement('button');
+    btn.className = 'copy';
+    btn.type = 'button';
+    btn.textContent = '复制';
+    btn.addEventListener('click', function(){
+      var text = pre.querySelector('code') ? pre.querySelector('code').innerText : pre.innerText;
+      function done(){ btn.textContent = '已复制'; setTimeout(function(){ btn.textContent = '复制'; }, 1200); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+      } else { fallback(text, done); }
+    });
+    pre.style.paddingRight = '64px';
+    pre.appendChild(btn);
+  });
+  function fallback(text, cb){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch(e) {}
+    ta.remove();
+    cb();
+  }
+  // 搜索过滤
+  var q = document.getElementById('q');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('section.card'));
+  var count = document.getElementById('count');
+  function apply(){
+    var v = (q.value || '').trim().toLowerCase();
+    var n = 0;
+    cards.forEach(function(c){
+      var hit = !v || c.innerText.toLowerCase().indexOf(v) !== -1;
+      c.style.display = hit ? '' : 'none';
+      if (hit) n++;
+    });
+    count.textContent = n + ' 条';
+  }
+  q.addEventListener('input', apply);
+  q.addEventListener('keydown', function(e){ if (e.key === 'Escape') { q.value = ''; apply(); } });
+  apply();
+})();
+</script>
+</body>
+</html>
