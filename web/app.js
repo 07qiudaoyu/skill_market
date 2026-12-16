@@ -768,22 +768,8 @@
       });
   }
 
-  /* ---------- 上传：枚举下拉 + 标签多选 + slug 对照表 ---------- */
+  /* ---------- 上传：spec 对照表 ---------- */
   function renderUploadEnums() {
-    var cat = $('up-category');
-    cat.innerHTML = enums.categories.map(function (c) {
-      return '<option value="' + escapeHtml(c.slug) + '">' + escapeHtml(c.name) + '</option>';
-    }).join('');
-
-    // 标签多选面板：名称给用户看，slug 一并展示供对照 skill.json
-    $('up-tags-panel').innerHTML = enums.tags.map(function (t) {
-      return '<label class="tag-option">' +
-        '<input type="checkbox" value="' + escapeHtml(t.slug) + '">' +
-        '<span class="tag-option-name">' + escapeHtml(t.name) + '</span>' +
-        '<span class="tag-option-slug">' + escapeHtml(t.slug) + '</span>' +
-        '</label>';
-    }).join('');
-
     // slug↔name 对照表（为上传者打包 skill.json 服务；zip 与 GitHub 两个表单共用）
     var catRows = enums.categories.map(function (c) {
       return '<tr><td>' + escapeHtml(c.name) + '</td><td><code>' + escapeHtml(c.slug) + '</code></td></tr>';
@@ -799,7 +785,6 @@
       var el = $(id);
       if (el) el.innerHTML = tagRows;
     });
-    syncTagsToggle();
   }
 
   function toggleSpecBox(toggleId, bodyId) {
@@ -807,29 +792,6 @@
     var willOpen = body.hidden;
     body.hidden = !willOpen;
     $(toggleId).setAttribute('aria-expanded', String(willOpen));
-  }
-
-  function selectedTagSlugs() {
-    return Array.prototype.slice
-      .call(document.querySelectorAll('#up-tags-panel input:checked'))
-      .map(function (i) { return i.value; });
-  }
-
-  function syncTagsToggle() {
-    var slugs = selectedTagSlugs();
-    var names = slugs.map(function (s) { return enums.tagNameBySlug[s] || s; });
-    var label;
-    if (!slugs.length) label = '选择标签';
-    else if (slugs.length <= 2) label = names.join('、');
-    else label = '已选 ' + slugs.length + ' 项';
-    $('up-tags-toggle').textContent = label;
-  }
-
-  function toggleTagsPanel(open) {
-    var panel = $('up-tags-panel');
-    var willOpen = open != null ? open : panel.hidden;
-    panel.hidden = !willOpen;
-    $('up-tags-toggle').setAttribute('aria-expanded', String(willOpen));
   }
 
   /* ---------- 发布方式：上传 zip / 从 GitHub 导入 ---------- */
@@ -845,7 +807,6 @@
     $('upload-title').textContent = isGh ? '从 GitHub 导入' : '上传技能';
     $('upload-error').hidden = true;
     $('gh-error').hidden = true;
-    toggleTagsPanel(false);
   }
 
   function openUpload() {
@@ -869,22 +830,14 @@
       return;
     }
 
-    var tagSlugs = selectedTagSlugs();
-    if (!tagSlugs.length) {
-      showError('upload-error', '至少选择一个标签。');
+    var form = $('upload-form');
+    var zipInput = $('up-zip');
+    if (!zipInput.files.length) {
+      showError('upload-error', '请选择 zip 文件。');
       return;
     }
-
-    var form = $('upload-form');
     var fd = new FormData();
-    fd.append('name', $('up-name').value.trim());
-    fd.append('slug', $('up-slug').value.trim());
-    fd.append('version', $('up-version').value.trim());
-    fd.append('category', $('up-category').value);           // slug
-    tagSlugs.forEach(function (s) { fd.append('tags', s); }); // list[str]：重复字段
-    fd.append('summary', $('up-summary').value.trim());
-    fd.append('readme_html', $('up-readme').value);
-    fd.append('upload_zip', $('up-zip').files[0]);
+    fd.append('upload_zip', zipInput.files[0]);
 
     var submitBtn = $('upload-submit');
     submitBtn.disabled = true;
@@ -907,7 +860,6 @@
         }
         closeModal('upload-modal');
         form.reset();
-        syncTagsToggle();
         toast('上传成功，审核通过：<code>' + escapeHtml(r.data.file_name || '') + '</code>');
         versionsCache = {};
         state.liveLocked = false;
@@ -1021,13 +973,6 @@
       refresh();
     });
 
-    /* 标签多选面板 */
-    $('up-tags-toggle').addEventListener('click', function (e) {
-      e.stopPropagation();
-      toggleTagsPanel();
-    });
-    $('up-tags-panel').addEventListener('change', syncTagsToggle);
-
     /* 上传规范折叠 */
     $('spec-toggle').addEventListener('click', function () { toggleSpecBox('spec-toggle', 'spec-body'); });
     $('gh-spec-toggle').addEventListener('click', function () { toggleSpecBox('gh-spec-toggle', 'gh-spec-body'); });
@@ -1037,9 +982,6 @@
     $('mode-tab-gh').addEventListener('click', function () { switchUploadMode('gh'); });
 
     document.addEventListener('click', function (e) {
-      // 点击面板外关闭标签面板
-      if (!e.target.closest('#tags-widget')) toggleTagsPanel(false);
-
       // 卡片标签 → 按slug筛选
       var chip = e.target.closest('.card-tag');
       if (chip) {
@@ -1110,7 +1052,6 @@
         closeModal('auth-modal');
         closeModal('upload-modal');
         closeModal('cli-drawer');
-        toggleTagsPanel(false);
       }
     });
   }

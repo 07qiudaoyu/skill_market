@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, status
 from .schemas import SkillSearchResponse,Find_ZIP_Response,Sc_Upload_Zip_response,Skill_Detail_Response
 from .service import SkillsService
 from .dependencies import get_skill_service
-from fastapi import File, Form, UploadFile
+from fastapi import File, UploadFile
 from app.core.middleware import header_token
 
 router = APIRouter(
@@ -78,27 +78,12 @@ def DOWNLOAD_ZIP(
     status_code=status.HTTP_200_OK
 )
 async def Ro_Upload_Zip(
-    name: str = Form(...),
-    version: str = Form(...),
-   payload:dict =Depends(header_token),
-    category: str= Form(...),
-    tags: list[str] = Form(...),
-    readme_html: str = Form(...),
-    summary: str = Form(...),
-    slug: str = Form(...),
-    
+    payload:dict =Depends(header_token),
     upload_zip: UploadFile = File(...),
     service:SkillsService=Depends(get_skill_service)
 ):
     return await service.SE_Upload_Zip(
-        name=name,
-        version=version,
         payload=payload,
-        category=category,
-        tags=tags,
-        readme_html=readme_html,
-        summary=summary,
-        slug=slug,
         upload_zip=upload_zip
     )
 #=========================================

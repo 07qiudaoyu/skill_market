@@ -23,6 +23,52 @@ from urllib3.exceptions import HTTPError as Urllib3HTTPError
 import app.core.exceptions
 
 
+def _parse_skill_zip(zip_bytes: bytes) -> dict:
+    try:
+        with zipfile.ZipFile(io.BytesIO(zip_bytes)) as z:
+            names = {n.removeprefix("./"): n for n in z.namelist()}
+            if "skill.json" not in names:
+                app.core.exceptions.Ex_upload_file.Ex_lack_json()
+            if "README.md" not in names:
+                app.core.exceptions.Ex_upload_file.Ex_lack_read()
+            try:
+                data = json.loads(z.read(names["skill.json"]))
+            except (json.JSONDecodeError, UnicodeDecodeError):
+                app.core.exceptions.Ex_upload_file.Ex_invalid_json()
+            try:
+                readme_text = z.read(names["README.md"]).decode("utf-8")
+            except UnicodeDecodeError:
+                raise HTTPException(status_code=400, detail="上传zip文件，README.md必须为UTF-8编码")
+    except zipfile.BadZipFile:
+        app.core.exceptions.Ex_upload_file.Ex_invalid_zip()
+
+    if not isinstance(data, dict):
+        app.core.exceptions.Ex_upload_file.Ex_invalid_json()
+    slug = data.get("name")
+    version = data.get("version")
+    category = data.get("category")
+    tags = data.get("tags")
+    summary = data.get("description")
+    display_name = data.get("displayName") or slug
+    if not isinstance(slug, str) or not re.fullmatch(r"[a-z0-9-]+", slug) \
+            or not isinstance(version, str) or not version \
+            or not isinstance(category, str) or not category \
+            or not isinstance(summary, str) or not summary \
+            or not isinstance(display_name, str) \
+            or not isinstance(tags, list) or not tags \
+            or not all(isinstance(t, str) and t for t in tags):
+        app.core.exceptions.Ex_upload_file.Ex_invalid_json()
+    return {
+        "slug": slug,
+        "version": version,
+        "category": category,
+        "tags": tags,
+        "summary": summary,
+        "name": display_name,
+        "readme_html": markdown.markdown(readme_text),
+    }
+
+
 
 class SkillsService:
     def __init__(self, repository: SkillsRepository):
@@ -129,14 +175,7 @@ class SkillsService:
     #==========================================================
     async def SE_Upload_Zip(self,
                     upload_zip: UploadFile,
-                    name: str,
-                    version: str,
-                    payload:dict,
-                    category: str,
-                    tags: list[str],
-                    readme_html: str,
-                    summary: str,
-                    slug: str
+                    payload:dict
         ):
         #解码
         result1=payload
@@ -146,19 +185,21 @@ class SkillsService:
                         detail="token错误!"
                     )
         user_id=result1["id"]
-        #将str变为list
-    
-        #读取上传文件内容，计算大小
-        
-        result=await self.repository.Re_Upload_Zip(upload_zip=upload_zip,
-                                             name=name,
-                                             version=version,
+        zip_bytes=await upload_zip.read()
+        meta=_parse_skill_zip(zip_bytes)
+        upload=StarletteUploadFile(
+            filename=upload_zip.filename or f"{meta['slug']}.zip",
+            file=io.BytesIO(zip_bytes)
+        )
+        result=await self.repository.Re_Upload_Zip(upload_zip=upload,
+                                             name=meta["name"],
+                                             version=meta["version"],
                                              owner_id=user_id,
-                                             category=category,
-                                             readme_html=readme_html,
-                                             summary=summary,
-                                             slug=slug,
-                                             tags=tags
+                                             category=meta["category"],
+                                             readme_html=meta["readme_html"],
+                                             summary=meta["summary"],
+                                             slug=meta["slug"],
+                                             tags=meta["tags"]
                                              )
         file_name=result["file_name"]
         await run_in_threadpool(
@@ -238,8 +279,6 @@ class SkillsService:
          check_up=StarletteUploadFile(filename="check.zip",file=io.BytesIO(zip_bytes))
          await check_file_zip.Check_file_zip(check_up)
          #从skill.json拿元数据
-         src=zipfile.ZipFile(io.BytesIO(zip_bytes))
-         data=json.loads(src.read("skill.json"))
          result1=payload
          if result1 is None:
                              raise HTTPException(
@@ -247,27 +286,20 @@ class SkillsService:
                                  detail="token错误!"
                              )
          user_id=result1["id"]
-         slug=data["name"]
-         version =data["version"]
-         category= data["category"]
-         tags= data["tags"]
-         summary=data["description"]
-         readme_html=markdown.markdown(src.read("README.md").decode("utf-8"))
-
+         meta=_parse_skill_zip(zip_bytes)
          upload=StarletteUploadFile(
-              filename=f"{slug}.zip",
+              filename=f"{meta['slug']}.zip",
               file=io.BytesIO(zip_bytes)
          )
-         name=data.get("displayName") or slug
          result=await self.repository.Re_Upload_Zip(upload_zip=upload,
-                                                      name=name,
-                                                      version=version,
+                                                      name=meta["name"],
+                                                      version=meta["version"],
                                                       owner_id=user_id,
-                                                      category=category,
-                                                      readme_html=readme_html,
-                                                      summary=summary,
-                                                      slug=slug,
-                                                      tags=tags
+                                                      category=meta["category"],
+                                                      readme_html=meta["readme_html"],
+                                                      summary=meta["summary"],
+                                                      slug=meta["slug"],
+                                                      tags=meta["tags"]
                                                       )
          await run_in_threadpool(
              db.minio_content.client.put_object,
