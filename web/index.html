@@ -23,6 +23,7 @@
       <nav class="header-nav" aria-label="主导航">
         <a href="#skills-grid-section">浏览技能</a>
         <a href="#format-note">技能格式</a>
+        <button type="button" class="header-nav-btn" data-open-cli>CLI 工具</button>
       </nav>
 
       <form class="header-search" role="search" id="search-form">
@@ -152,7 +153,8 @@
 ✓ 已习得 — 你的 agent 现在会发邮件了</pre>
       <p class="footer-meta">
         Skill Market · 前端由 FastAPI 托管于 <code>/</code>，接口在 <code>/api/v1</code> ·
-        数据源：<span id="footer-source">示例数据</span>
+        数据源：<span id="footer-source">示例数据</span> ·
+        <button type="button" class="footer-link-btn" data-open-cli>安装 CLI 工具</button>
       </p>
     </div>
   </footer>
@@ -355,6 +357,85 @@
         <p class="form-hint">成功后立即出现在技能列表里；同一个仓库再次导入会按版本走。</p>
       </form>
     </div>
+  </div>
+
+  <!-- ========== CLI 工具侧边抽屉 ========== -->
+  <div class="side-drawer" id="cli-drawer" hidden>
+    <div class="side-drawer-backdrop" data-close-cli></div>
+    <aside class="side-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="cli-drawer-title">
+      <header class="side-drawer-head">
+        <div>
+          <h2 id="cli-drawer-title">命令行工具 skillctl</h2>
+          <p>登录一次，就能在终端搜索、安装、升级市场里的技能。</p>
+        </div>
+        <button class="modal-close" type="button" data-close-cli aria-label="关闭">×</button>
+      </header>
+
+      <div class="side-drawer-body">
+        <section class="cli-block">
+          <h3><span class="cli-step-no">01</span>下载并安装</h3>
+          <p class="cli-intro">所有系统共用一个下载地址，只需替换文件名里的 <code>darwin/linux/windows</code> 与 <code>arm64/amd64</code>。</p>
+
+          <details class="cli-os" open>
+            <summary>macOS</summary>
+            <p class="cli-arch">Apple Silicon（M 系列）</p>
+            <pre class="cli-code">curl -LO https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.0.0/skillctl-1.0.0-darwin-arm64
+chmod +x skillctl-1.0.0-darwin-arm64
+sudo mv skillctl-1.0.0-darwin-arm64 /usr/local/bin/skillctl
+skillctl version</pre>
+            <p class="cli-arch">Intel</p>
+            <pre class="cli-code">curl -LO https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.0.0/skillctl-1.0.0-darwin-amd64
+chmod +x skillctl-1.0.0-darwin-amd64
+sudo mv skillctl-1.0.0-darwin-amd64 /usr/local/bin/skillctl
+skillctl version</pre>
+          </details>
+
+          <details class="cli-os">
+            <summary>Linux</summary>
+            <p class="cli-arch">x64</p>
+            <pre class="cli-code">curl -LO https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.0.0/skillctl-1.0.0-linux-amd64
+chmod +x skillctl-1.0.0-linux-amd64
+sudo mv skillctl-1.0.0-linux-amd64 /usr/local/bin/skillctl
+skillctl version</pre>
+            <p class="cli-arch">arm64</p>
+            <pre class="cli-code">curl -LO https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.0.0/skillctl-1.0.0-linux-arm64
+chmod +x skillctl-1.0.0-linux-arm64
+sudo mv skillctl-1.0.0-linux-arm64 /usr/local/bin/skillctl
+skillctl version</pre>
+          </details>
+
+          <details class="cli-os">
+            <summary>Windows（PowerShell）</summary>
+            <p class="cli-arch">x64</p>
+            <pre class="cli-code">curl.exe -LO https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.0.0/skillctl-1.0.0-windows-amd64.exe
+Move-Item skillctl-1.0.0-windows-amd64.exe skillctl.exe
+.\skillctl.exe version</pre>
+            <p class="cli-arch">arm64</p>
+            <pre class="cli-code">curl.exe -LO https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.0.0/skillctl-1.0.0-windows-arm64.exe
+Move-Item skillctl-1.0.0-windows-arm64.exe skillctl.exe
+.\skillctl.exe version</pre>
+            <p class="cli-hint">把 <code>skillctl.exe</code> 所在目录加入 PATH 后，可直接用 <code>skillctl</code> 命令。</p>
+          </details>
+        </section>
+
+        <section class="cli-block">
+          <h3><span class="cli-step-no">02</span>清理旧版本</h3>
+          <p class="cli-intro">以前装过旧版本才需要执行，删掉旧路径并刷新 shell 缓存。</p>
+          <pre class="cli-code">rm ~/.local/bin/skillctl
+hash -r
+which skillctl</pre>
+          <p class="cli-hint">确认 <code>which skillctl</code> 指向 <code>/usr/local/bin/skillctl</code>。</p>
+        </section>
+
+        <section class="cli-block">
+          <h3><span class="cli-step-no">03</span>登录并安装技能</h3>
+          <pre class="cli-code">skillctl auth login --email you@example.com --password 你的密码
+skillctl skill search email
+skillctl skill install how-use-to-skillctl --target qoder</pre>
+          <p class="cli-hint">卸载用 <code>skillctl skill uninstall &lt;slug&gt;</code>，升级用 <code>skillctl skill upgrade &lt;slug&gt;</code>。</p>
+        </section>
+      </div>
+    </aside>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

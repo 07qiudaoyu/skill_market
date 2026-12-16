@@ -155,13 +155,21 @@ code { font-family: var(--font-mono); font-size: 0.85em; color: var(--muted); }
   color: var(--muted);
 }
 
-.header-nav { display: flex; gap: 20px; }
-.header-nav a {
+.header-nav { display: flex; gap: 20px; align-items: center; }
+.header-nav a,
+.header-nav-btn {
   color: var(--muted);
   font-size: 0.92rem;
   padding: 4px 2px;
 }
-.header-nav a:hover { color: var(--text); text-decoration: none; }
+.header-nav-btn {
+  font-family: var(--font-body);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.header-nav a:hover,
+.header-nav-btn:hover { color: var(--text); text-decoration: none; }
 
 .header-search {
   flex: 1;
@@ -641,6 +649,124 @@ code { font-family: var(--font-mono); font-size: 0.85em; color: var(--muted); }
   color: var(--text);
 }
 
+/* ---------- CLI 工具侧边抽屉 ---------- */
+.side-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  justify-content: flex-end;
+}
+.side-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 10, 12, 0.72);
+  animation: drawer-fade 0.18s ease;
+}
+.side-drawer-panel {
+  position: relative;
+  width: min(460px, 100%);
+  height: 100%;
+  background: var(--panel);
+  border-left: 1px solid rgba(226, 234, 236, 0.12);
+  box-shadow: -18px 0 44px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  animation: drawer-in 0.22s ease;
+}
+.side-drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 26px 26px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.side-drawer-head h2 {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.side-drawer-head p { color: var(--muted); font-size: 0.86rem; }
+.side-drawer-head .modal-close { position: static; flex-shrink: 0; }
+.side-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 26px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.cli-block h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.cli-step-no {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+}
+.cli-intro { color: var(--muted); font-size: 0.8rem; margin-bottom: 12px; line-height: 1.6; }
+.cli-os {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px 12px;
+  margin-bottom: 10px;
+}
+.cli-os summary {
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+  padding: 4px 0;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cli-os summary::-webkit-details-marker { display: none; }
+.cli-os summary::after { content: "▾"; color: var(--muted); font-size: 0.8rem; }
+.cli-os[open] summary::after { content: "▴"; }
+.cli-os summary:hover { color: var(--accent); }
+.cli-arch {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin: 10px 0 6px;
+  letter-spacing: 0.04em;
+}
+.cli-code {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.75;
+  background: var(--well);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  color: var(--text);
+  white-space: pre;
+}
+.cli-block > .cli-code { margin-top: 4px; }
+.cli-hint { color: var(--muted); font-size: 0.76rem; line-height: 1.6; margin-top: 8px; }
+.cli-os .cli-hint { margin-top: 10px; }
+
+@keyframes drawer-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes drawer-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 /* ============================================================
    页脚
    ============================================================ */
@@ -679,6 +805,16 @@ code { font-family: var(--font-mono); font-size: 0.85em; color: var(--muted); }
   border-top: 1px solid var(--line);
   padding-top: 20px;
 }
+.footer-link-btn {
+  font-family: var(--font-mono);
+  font-size: inherit;
+  color: var(--accent);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.footer-link-btn:hover { text-decoration: underline; }
 
 /* ============================================================
    弹窗（登录 / 注册 / 上传）

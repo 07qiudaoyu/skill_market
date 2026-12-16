@@ -1091,6 +1091,10 @@
       // 弹窗关闭
       if (e.target.closest('[data-close-auth]')) { closeModal('auth-modal'); return; }
       if (e.target.closest('[data-close-upload]')) { closeModal('upload-modal'); return; }
+
+      // CLI 工具侧边抽屉
+      if (e.target.closest('[data-open-cli]')) { openModal('cli-drawer'); return; }
+      if (e.target.closest('[data-close-cli]')) { closeModal('cli-drawer'); return; }
     });
 
     $('tab-login').addEventListener('click', function () { switchAuthTab('login'); });
@@ -1105,6 +1109,7 @@
       if (e.key === 'Escape') {
         closeModal('auth-modal');
         closeModal('upload-modal');
+        closeModal('cli-drawer');
         toggleTagsPanel(false);
       }
     });
