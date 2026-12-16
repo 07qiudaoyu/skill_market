@@ -6,6 +6,44 @@ Skill Market 的命令行客户端：搜索技能、装进 agent 会读的目录
 
 ---
 
+## 下载安装
+
+从 [Releases](https://github.com/07qiudaoyu/skill_market/releases/latest) 下载对应平台的二进制。不需要装 Go，默认后端已经指向 `http://59.110.24.240:8000`。
+
+macOS（Apple Silicon）：
+
+```bash
+curl -LO https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.0.0/skillctl-1.0.0-darwin-arm64
+chmod +x skillctl-1.0.0-darwin-arm64
+sudo mv skillctl-1.0.0-darwin-arm64 /usr/local/bin/skillctl
+```
+
+Linux x86_64：
+
+```bash
+curl -LO https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.0.0/skillctl-1.0.0-linux-amd64
+chmod +x skillctl-1.0.0-linux-amd64
+sudo mv skillctl-1.0.0-linux-amd64 /usr/local/bin/skillctl
+```
+
+Windows 下载 `.exe` 直接运行。
+
+装完跑 `skillctl version`，看 `server` 那行是不是 `http://59.110.24.240:8000`。
+macOS 如果提示"无法验证开发者"：
+
+```bash
+xattr -d com.apple.quarantine /usr/local/bin/skillctl
+```
+
+核对下载文件：
+
+```bash
+curl -LO https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.0.0/checksums.txt
+shasum -a 256 -c checksums.txt
+```
+
+---
+
 ## 30 秒上手
 
 ```bash
