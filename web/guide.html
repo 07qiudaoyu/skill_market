@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>新手指南 · 技能市后花园</title>
+  <meta name="description" content="7 站上手技能市：认识 Skill、分清下载方式、安装 skillctl、登录并装第一个技能。">
+  <style>
+    :root {
+      --cream:      #FFF4E0;
+      --cream-2:    #FBE9CC;
+      --paper:      #FFFBF2;
+      --ink:        #3B2A1E;
+      --ink-soft:   #7A6250;
+      --terra:      #E2603F;
+      --terra-soft: #F6D2C7;
+      --sun:        #F2B544;
+      --leaf:       #6B9B5A;
+      --leaf-soft:  #DDEBD3;
+      --pink:       #F4B4A6;
+      --cocoa:      #3B2A1E;
+      --line:       rgba(59, 42, 30, 0.18);
+      --font-display: "Kaiti SC", "STKaiti", "Songti SC", "STSong", serif;
+      --font-body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-body);
+      color: var(--ink);
+      line-height: 1.7;
+      background:
+        radial-gradient(900px 520px at 88% -8%, rgba(242, 181, 68, 0.35), transparent 65%),
+        radial-gradient(720px 480px at -6% 100%, rgba(107, 155, 90, 0.22), transparent 62%),
+        radial-gradient(520px 420px at 12% 8%, rgba(244, 180, 166, 0.28), transparent 70%),
+        var(--cream);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    button { font-family: inherit; }
+
+    /* ---------- 四角花草门框 ---------- */
+    .garden-frame {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .garden-frame svg { position: absolute; overflow: visible; }
+    .corner-tl { top: -6px; left: -10px; width: 230px; height: 230px; }
+    .corner-tr { top: -6px; right: -10px; width: 230px; height: 230px; transform: scaleX(-1); }
+    .corner-bl { bottom: -8px; left: -10px; width: 220px; height: 220px; transform: scaleY(-1); }
+    .corner-br { bottom: -8px; right: -10px; width: 220px; height: 220px; transform: scale(-1); }
+    .top-vine {
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(900px, 78vw);
+      height: 64px;
+    }
+
+    /* ---------- 头部 ---------- */
+    .guide-header {
+      position: relative;
+      z-index: 3;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 26px 32px 18px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--paper);
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 16px;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 3px 0 rgba(59, 42, 30, 0.1);
+      transition: transform 0.15s ease;
+    }
+    .back-btn:hover { transform: translateY(-2px); }
+    .brand-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .seal {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--terra);
+      color: var(--cream);
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      transform: rotate(-4deg);
+      box-shadow: 0 3px 0 rgba(59, 42, 30, 0.16);
+    }
+
+    .vine-progress {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--paper);
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 16px;
+    }
+    .vine-progress .label {
+      font-size: 0.74rem;
+      font-family: var(--font-mono);
+      color: var(--ink-soft);
+    }
+    .vine-track { display: flex; align-items: center; gap: 8px; }
+    .vine-track span {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink-soft);
+      background: transparent;
+      position: relative;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+    .vine-track span::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: -9px;
+      width: 8px;
+      height: 2px;
+      background: var(--line);
+    }
+    .vine-track span:first-child::before { display: none; }
+    .vine-track span.done { background: var(--leaf); border-color: var(--leaf); }
+    .vine-track span.active { background: var(--sun); border-color: var(--ink); transform: scale(1.25); }
+
+    /* ---------- 主体布局 ---------- */
+    .guide-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 22px 32px 72px;
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 34px;
+      align-items: start;
+    }
+
+    /* ---------- 左侧小径 ---------- */
+    .path-rail {
+      position: sticky;
+      top: 24px;
+      padding: 26px 16px 20px;
+      background: rgba(255, 251, 242, 0.86);
+      border: 1.5px solid var(--line);
+      border-radius: 24px;
+      box-shadow: 0 6px 0 rgba(59, 42, 30, 0.07);
+    }
+    .rail-title {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      color: var(--ink-soft);
+      margin-bottom: 16px;
+      padding-left: 6px;
+    }
+    .rail-list { position: relative; display: flex; flex-direction: column; gap: 8px; }
+    .rail-list::before {
+      content: "";
+      position: absolute;
+      top: 18px;
+      bottom: 18px;
+      left: 25px;
+      width: 2px;
+      background-image: linear-gradient(var(--line) 55%, transparent 0);
+      background-size: 2px 10px;
+    }
+    .stop {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 14px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 0.84rem;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+    }
+    .stop:hover { background: var(--cream-2); color: var(--ink); }
+    .stop .bud {
+      position: relative;
+      z-index: 1;
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 2px solid var(--ink-soft);
+      background: var(--paper);
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--ink-soft);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .stop .stop-name { line-height: 1.3; }
+    .stop.is-active {
+      background: var(--terra-soft);
+      border-color: rgba(226, 96, 63, 0.45);
+      color: var(--ink);
+      font-weight: 600;
+      transform: rotate(-1deg);
+    }
+    .stop.is-active .bud {
+      background: var(--terra);
+      border-color: var(--ink);
+      color: var(--cream);
+      transform: scale(1.08);
+      box-shadow: 0 3px 0 rgba(59, 42, 30, 0.16);
+    }
+    .stop.is-done {
+      color: #42633a;
+    }
+    .stop.is-done .bud {
+      background: var(--leaf-soft);
+      border-color: var(--leaf);
+      color: #42633a;
+    }
+    .stop.is-done .bud::after {
+      content: "✓";
+      position: absolute;
+      right: -5px;
+      top: -5px;
+      width: 14px;
+      height: 14px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--terra);
+      color: var(--cream);
+      font-size: 0.56rem;
+    }
+
+    /* ---------- 右侧门票卡 ---------- */
+    .ticket-card {
+      position: relative;
+      background: var(--paper);
+      border: 2px dashed rgba(59, 42, 30, 0.28);
+      border-radius: 28px;
+      padding: 36px 38px 26px;
+      box-shadow:
+        0 10px 0 rgba(59, 42, 30, 0.08),
+        0 24px 50px -28px rgba(59, 42, 30, 0.35);
+    }
+    .ticket-card::before,
+    .ticket-card::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--cream);
+      border: 2px dashed rgba(59, 42, 30, 0.24);
+      transform: translateY(-50%);
+    }
+    .ticket-card::before { left: -15px; clip-path: inset(0 0 0 50%); }
+    .ticket-card::after { right: -15px; clip-path: inset(0 50% 0 0); }
+
+    .tape {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      width: 120px;
+      height: 26px;
+      background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0 10px, transparent 10px 20px),
+        var(--sun);
+      opacity: 0.9;
+      transform: translateX(-50%) rotate(-2deg);
+      border-radius: 3px;
+      box-shadow: 0 2px 4px rgba(59, 42, 30, 0.12);
+    }
+
+    .stamp {
+      position: absolute;
+      top: 24px;
+      right: 26px;
+      width: 76px;
+      height: 76px;
+      border: 2.5px solid var(--terra);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-size: 0.82rem;
+      color: var(--terra);
+      opacity: 0.72;
+      transform: rotate(12deg) scale(1);
+      outline: 1.5px solid var(--terra);
+      outline-offset: 3px;
+      pointer-events: none;
+      animation: stamp-in 0.32s cubic-bezier(0.2, 1.4, 0.4, 1);
+      z-index: 2;
+    }
+    @keyframes stamp-in {
+      0% { transform: rotate(12deg) scale(1.7); opacity: 0; }
+      100% { transform: rotate(12deg) scale(1); opacity: 0.72; }
+    }
+
+    .chapter { display: none; animation: chapter-in 0.28s ease; }
+    .chapter.is-active { display: block; }
+    @keyframes chapter-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ticket-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .ticket-meta .tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--leaf-soft);
+      color: #42633a;
+      border: 1px solid rgba(107, 155, 90, 0.4);
+    }
+    .ticket-meta .tag.warm {
+      background: var(--terra-soft);
+      color: #8f3a24;
+      border-color: rgba(226, 96, 63, 0.35);
+    }
+    .ticket-meta .meta-note {
+      font-size: 0.76rem;
+      color: var(--ink-soft);
+    }
+
+    .stage-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+    .big-num {
+      font-family: var(--font-display);
+      font-size: clamp(4rem, 8vw, 5.8rem);
+      line-height: 0.85;
+      font-weight: 700;
+      color: transparent;
+      -webkit-text-stroke: 2.5px var(--terra);
+      opacity: 0.85;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .title-block { flex: 1; padding-top: 4px; min-width: 0; }
+    .title-block h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.45rem, 2.8vw, 2rem);
+      line-height: 1.25;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .title-block p {
+      font-size: 0.94rem;
+      color: var(--ink-soft);
+      max-width: 56ch;
+    }
+
+    /* ---------- 通用内容组件 ---------- */
+    .code-card {
+      position: relative;
+      background: var(--cocoa);
+      border-radius: 18px;
+      padding: 18px 62px 16px 18px;
+      color: #F7E7CE;
+      box-shadow: 0 5px 0 rgba(59, 42, 30, 0.18);
+      margin-bottom: 14px;
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .code-head i { width: 10px; height: 10px; border-radius: 50%; background: var(--terra); opacity: 0.85; }
+    .code-head i:nth-child(2) { background: var(--sun); }
+    .code-head i:nth-child(3) { background: var(--leaf); }
+    .code-head span {
+      margin-left: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.08em;
+      opacity: 0.6;
+    }
+    .code-card pre {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      line-height: 1.85;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin: 0;
+    }
+    .code-card .copy-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--cocoa);
+      background: var(--sun);
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      cursor: pointer;
+      transform: rotate(2deg);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .code-card .copy-btn:hover { transform: rotate(0deg) translateY(-1px); }
+    .code-card .copy-btn.is-copied { background: var(--leaf-soft); }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--ink-soft);
+      margin-top: 6px;
+    }
+    .hint code, .inline-code {
+      font-family: var(--font-mono);
+      font-size: 0.78em;
+      background: var(--cream-2);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 1px 6px;
+      color: #7a3d28;
+    }
+
+    .note-card {
+      background: var(--leaf-soft);
+      border: 1.5px dashed rgba(107, 155, 90, 0.6);
+      border-radius: 18px;
+      padding: 16px 18px;
+      font-size: 0.85rem;
+      color: #3f5c35;
+    }
+    .note-card strong { color: #2f4827; }
+
+    .warn-card {
+      background: var(--terra-soft);
+      border: 1.5px dashed rgba(226, 96, 63, 0.55);
+      border-radius: 18px;
+      padding: 16px 18px;
+      font-size: 0.85rem;
+      color: #7c3522;
+    }
+
+    .ch-body { margin-bottom: 24px; }
+
+    /* 01 三件套 */
+    .file-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .file-card {
+      border-radius: 18px;
+      padding: 20px 18px 16px;
+      border: 1.5px solid var(--line);
+      background: var(--paper);
+      box-shadow: 0 4px 0 rgba(59, 42, 30, 0.07);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s ease;
+    }
+    .file-card:nth-child(1) { background: #EEF5E8; transform: rotate(-1deg); }
+    .file-card:nth-child(2) { background: #FDEEE8; transform: rotate(1deg); }
+    .file-card:nth-child(3) { background: #FFF1CF; transform: rotate(-0.6deg); }
+    .file-card:hover { transform: rotate(0deg) translateY(-4px); }
+    .file-card .file-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--cream);
+      background: var(--leaf);
+    }
+    .file-card:nth-child(2) .file-icon { background: var(--pink); color: #6d3124; }
+    .file-card:nth-child(3) .file-icon { background: var(--sun); color: var(--ink); }
+    .file-card .file-name {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+    .file-card p { font-size: 0.82rem; color: var(--ink-soft); line-height: 1.6; }
+
+    /* 02 两条路 */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .path-card {
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      background: var(--paper);
+      box-shadow: 0 4px 0 rgba(59, 42, 30, 0.07);
+    }
+    .path-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .path-card .flow-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--cream-2);
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+    .path-card .flow-arrow {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--ink-soft);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .path-card.is-cli { border-color: rgba(107, 155, 90, 0.6); }
+    .path-card.is-cli .flow-step { background: var(--leaf-soft); }
+
+    /* 03 OS tabs */
+    .os-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .os-tab {
+      border: 1.5px solid var(--line);
+      background: var(--paper);
+      color: var(--ink-soft);
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .os-tab:hover { color: var(--ink); transform: translateY(-1px); }
+    .os-tab.is-active {
+      background: var(--terra);
+      border-color: var(--ink);
+      color: var(--cream);
+      box-shadow: 0 3px 0 rgba(59, 42, 30, 0.16);
+      transform: rotate(-1deg);
+    }
+    .os-panel { display: none; }
+    .os-panel.is-active { display: block; }
+    .code-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      color: var(--ink-soft);
+      margin: 10px 0 5px 4px;
+    }
+
+    /* 04 步骤列表 */
+    .steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+      counter-reset: step;
+    }
+    .steps li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.88rem;
+      padding: 10px 14px;
+      background: var(--cream-2);
+      border-radius: 12px;
+    }
+    .steps li::before {
+      counter-increment: step;
+      content: counter(step);
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--terra);
+      color: var(--cream);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      margin-top: 2px;
+    }
+
+    /* 05/06 气泡 */
+    .bubble-row { display: flex; align-items: flex-start; gap: 12px; margin-top: 14px; }
+    .bubble-avatar {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--sun);
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-weight: 700;
+      transform: rotate(-6deg);
+      box-shadow: 0 3px 0 rgba(59, 42, 30, 0.15);
+    }
+    .bubble {
+      position: relative;
+      background: var(--terra-soft);
+      border: 1.5px solid rgba(226, 96, 63, 0.4);
+      border-radius: 4px 18px 18px 18px;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      color: #5e2a1d;
+    }
+    .bubble::before {
+      content: "";
+      position: absolute;
+      left: -8px;
+      top: 0;
+      width: 14px;
+      height: 14px;
+      background: var(--terra-soft);
+      border-left: 1.5px solid rgba(226, 96, 63, 0.4);
+      border-top: 1.5px solid rgba(226, 96, 63, 0.4);
+      transform: skewX(-18deg);
+    }
+
+    .feature-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .feature-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: var(--paper);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.84rem;
+    }
+    .feature-item .dot {
+      width: 10px;
+      height: 10px;
+      margin-top: 6px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--leaf);
+    }
+    .feature-item:nth-child(2n) .dot { background: var(--sun); }
+    .feature-item:nth-child(3n) .dot { background: var(--terra); }
+
+    /* 07 三张便签 */
+    .sticky-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .sticky {
+      border-radius: 4px 4px 14px 14px;
+      padding: 18px 16px 14px;
+      background: #FFF1CF;
+      border: 1.5px solid rgba(242, 181, 68, 0.55);
+      box-shadow: 0 4px 0 rgba(59, 42, 30, 0.08);
+      transform: rotate(-1deg);
+      font-size: 0.82rem;
+    }
+    .sticky:nth-child(2) { background: #EEF5E8; border-color: rgba(107, 155, 90, 0.5); transform: rotate(1deg); }
+    .sticky:nth-child(3) { background: #FDEEE8; border-color: rgba(244, 180, 166, 0.75); transform: rotate(-0.5deg); }
+    .sticky .sticky-no {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--terra);
+      margin-bottom: 6px;
+    }
+    .sticky strong { display: block; margin-bottom: 4px; color: var(--ink); }
+    .sticky code {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      background: rgba(255, 251, 242, 0.75);
+      border-radius: 5px;
+      padding: 1px 5px;
+      color: #6a3a24;
+      overflow-wrap: break-word;
+      word-break: normal;
+    }
+
+    /* 底部翻页 */
+    .ticket-foot {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-top: 20px;
+      border-top: 1.5px dashed rgba(59, 42, 30, 0.2);
+    }
+    .dots { display: flex; gap: 6px; margin: 0 auto; }
+    .dots span { width: 8px; height: 8px; border-radius: 50%; background: rgba(59, 42, 30, 0.18); }
+    .dots span.done { background: var(--leaf); }
+    .dots span.on { background: var(--terra); transform: scale(1.25); }
+    .btn-ghost, .btn-primary, .btn-warm {
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      font-weight: 600;
+      border-radius: 999px;
+      padding: 10px 20px;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-ghost { background: transparent; border-color: var(--line); color: var(--ink-soft); }
+    .btn-ghost:hover:not(:disabled) { color: var(--ink); transform: translateY(-1px); }
+    .btn-ghost:disabled { opacity: 0.35; cursor: default; }
+    .btn-primary {
+      background: var(--terra);
+      color: var(--cream);
+      box-shadow: 0 4px 0 rgba(59, 42, 30, 0.16);
+      transform: rotate(-0.5deg);
+    }
+    .btn-primary:hover { transform: rotate(0deg) translateY(-2px); }
+
+    .finish-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 18px;
+    }
+
+    @keyframes sway {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+    .corner-tl, .corner-tr, .corner-bl, .corner-br {
+      transform-origin: top center;
+      animation: sway 6s ease-in-out infinite;
+    }
+    .corner-tr { animation-delay: -2s; }
+    .corner-bl { animation-delay: -4s; }
+    .corner-br { animation-delay: -1s; }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width: 860px) {
+      .guide-header { flex-wrap: wrap; padding: 18px 18px 12px; }
+      .vine-progress { order: 3; width: 100%; margin-left: 0; justify-content: space-between; }
+      .guide-shell {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 14px 16px 48px;
+        gap: 18px;
+      }
+      .path-rail { position: static; padding: 12px; overflow-x: auto; min-width: 0; }
+      .ticket-card, .ch-body, .stage-head, .title-block { min-width: 0; max-width: 100%; }
+      .rail-title { display: none; }
+      .rail-list { flex-direction: row; gap: 8px; min-width: max-content; }
+      .rail-list::before { display: none; }
+      .stop { width: auto; padding: 4px 6px; }
+      .stop .stop-name { display: none; }
+      .ticket-card { padding: 26px 20px 22px; }
+      .stage-head { flex-direction: column; gap: 8px; }
+      .file-cards, .compare-grid, .sticky-row, .feature-list { grid-template-columns: 1fr; }
+      .stamp { top: 16px; right: 14px; width: 58px; height: 58px; font-size: 0.68rem; }
+      .corner-tl, .corner-tr { width: 150px; height: 150px; }
+      .corner-bl, .corner-br { width: 130px; height: 130px; }
+      .ticket-foot { flex-wrap: wrap; }
+      .dots { order: 3; width: 100%; justify-content: center; margin-top: 4px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001s !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 四角花草门框 -->
+  <div class="garden-frame" aria-hidden="true">
+    <svg class="corner-tl" viewBox="0 0 230 230" fill="none">
+      <path d="M6 6 C58 26 88 62 104 112" stroke="#6B9B5A" stroke-width="5" stroke-linecap="round"/>
+      <path d="M40 28 C30 10 42 2 58 10 C56 28 46 34 40 28Z" fill="#9DBF8E"/>
+      <path d="M74 60 C92 44 110 50 108 68 C92 76 78 72 74 60Z" fill="#6B9B5A"/>
+      <path d="M60 72 C44 66 38 80 48 92 C62 88 66 78 60 72Z" fill="#DDEBD3" stroke="#6B9B5A" stroke-width="2"/>
+      <path d="M96 96 C78 92 74 108 86 118 C100 112 102 102 96 96Z" fill="#6B9B5A"/>
+      <circle cx="108" cy="116" r="13" fill="#F2B544"/>
+      <circle cx="108" cy="116" r="6" fill="#E2603F"/>
+      <path d="M138 70 C148 54 160 48 172 48" stroke="#6B9B5A" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="172" cy="48" r="10" fill="#F4B4A6"/>
+      <circle cx="172" cy="48" r="4" fill="#F2B544"/>
+      <circle cx="152" cy="104" r="5" fill="#F4B4A6"/>
+      <circle cx="74" cy="148" r="4" fill="#F2B544"/>
+    </svg>
+    <svg class="corner-tr" viewBox="0 0 230 230" fill="none">
+      <path d="M6 6 C58 26 88 62 104 112" stroke="#6B9B5A" stroke-width="5" stroke-linecap="round"/>
+      <path d="M40 28 C30 10 42 2 58 10 C56 28 46 34 40 28Z" fill="#9DBF8E"/>
+      <path d="M74 60 C92 44 110 50 108 68 C92 76 78 72 74 60Z" fill="#6B9B5A"/>
+      <path d="M60 72 C44 66 38 80 48 92 C62 88 66 78 60 72Z" fill="#DDEBD3" stroke="#6B9B5A" stroke-width="2"/>
+      <path d="M96 96 C78 92 74 108 86 118 C100 112 102 102 96 96Z" fill="#6B9B5A"/>
+      <circle cx="108" cy="116" r="13" fill="#F2B544"/>
+      <circle cx="108" cy="116" r="6" fill="#E2603F"/>
+    </svg>
+    <svg class="corner-bl" viewBox="0 0 220 220" fill="none">
+      <path d="M8 8 C48 40 70 82 78 134" stroke="#6B9B5A" stroke-width="5" stroke-linecap="round"/>
+      <path d="M34 38 C20 28 24 12 42 14 C48 28 42 38 34 38Z" fill="#9DBF8E"/>
+      <path d="M60 80 C44 76 42 94 54 102 C66 94 68 84 60 80Z" fill="#6B9B5A"/>
+      <circle cx="80" cy="136" r="14" fill="#F4B4A6"/>
+      <circle cx="80" cy="136" r="6" fill="#E2603F"/>
+      <circle cx="112" cy="72" r="6" fill="#F2B544"/>
+      <circle cx="42" cy="112" r="4" fill="#F4B4A6"/>
+    </svg>
+    <svg class="corner-br" viewBox="0 0 220 220" fill="none">
+      <path d="M8 8 C48 40 70 82 78 134" stroke="#6B9B5A" stroke-width="5" stroke-linecap="round"/>
+      <path d="M34 38 C20 28 24 12 42 14 C48 28 42 38 34 38Z" fill="#9DBF8E"/>
+      <path d="M60 80 C44 76 42 94 54 102 C66 94 68 84 60 80Z" fill="#6B9B5A"/>
+      <circle cx="80" cy="136" r="14" fill="#F2B544"/>
+      <circle cx="80" cy="136" r="6" fill="#E2603F"/>
+    </svg>
+    <svg class="top-vine" viewBox="0 0 900 64" fill="none" preserveAspectRatio="none">
+      <path d="M0 16 C150 46 260 10 420 26 C560 40 700 8 900 24" stroke="#6B9B5A" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+      <ellipse cx="170" cy="30" rx="13" ry="7" fill="#9DBF8E" transform="rotate(-24 170 30)"/>
+      <ellipse cx="410" cy="24" rx="12" ry="6" fill="#6B9B5A" transform="rotate(18 410 24)" opacity="0.8"/>
+      <ellipse cx="690" cy="22" rx="13" ry="7" fill="#9DBF8E" transform="rotate(-18 690 22)"/>
+      <circle cx="286" cy="22" r="6" fill="#F4B4A6"/>
+      <circle cx="566" cy="26" r="6" fill="#F2B544"/>
+    </svg>
+  </div>
+
+  <!-- 头部 -->
+  <header class="guide-header">
+    <a class="back-btn" href="/">← 回到技能市</a>
+    <div class="brand-chip">
+      <span class="seal">技</span>
+      <span>后花园 · 新手启程</span>
+    </div>
+    <div class="vine-progress">
+      <span class="label" id="progress-label">已逛 0 / 7 站</span>
+      <div class="vine-track" id="vine-track" aria-hidden="true"></div>
+    </div>
+  </header>
+
+  <main class="guide-shell">
+
+    <!-- 左侧小径 -->
+    <aside class="path-rail" aria-label="教程路线">
+      <div class="rail-title">ROUTE / 01—07</div>
+      <div class="rail-list">
+        <button class="stop" type="button" data-go="1"><span class="bud">01</span><span class="stop-name">什么是 Skill</span></button>
+        <button class="stop" type="button" data-go="2"><span class="bud">02</span><span class="stop-name">两条拿货路</span></button>
+        <button class="stop" type="button" data-go="3"><span class="bud">03</span><span class="stop-name">领 CLI 工具</span></button>
+        <button class="stop" type="button" data-go="4"><span class="bud">04</span><span class="stop-name">终端开张</span></button>
+        <button class="stop" type="button" data-go="5"><span class="bud">05</span><span class="stop-name">雇个领路人</span></button>
+        <button class="stop" type="button" data-go="6"><span class="bud">06</span><span class="stop-name">拜师发布</span></button>
+        <button class="stop" type="button" data-go="7"><span class="bud">07</span><span class="stop-name">避坑指南</span></button>
+      </div>
+    </aside>
+
+    <!-- 右侧门票卡 -->
+    <section class="ticket-card">
+      <div class="tape" aria-hidden="true"></div>
+      <div class="stamp" id="ticket-stamp" aria-hidden="true">已通关</div>
+
+      <!-- 第 1 站 -->
+      <article class="chapter" data-chapter="1">
+        <div class="ticket-meta">
+          <span class="tag">第 1 站 · 认识手艺</span>
+          <span class="meta-note">先弄明白 Skill 到底是什么</span>
+        </div>
+        <div class="stage-head">
+          <div class="big-num">01</div>
+          <div class="title-block">
+            <h1>Skill 不是插件，是一本给 agent 的操作手册</h1>
+            <p>一个 Skill 就是一个 zip 包，根目录固定三个文件。agent 读完 SKILL.md，就知道什么时候用它、每一步怎么做。</p>
+          </div>
+        </div>
+        <div class="ch-body">
+          <div class="file-cards">
+            <div class="file-card">
+              <div class="file-icon">指</div>
+              <div class="file-name">SKILL.md</div>
+              <p>写给你的 agent：什么时候用、步骤、规则和例子。这才是它真正执行的指令。</p>
+            </div>
+            <div class="file-card">
+              <div class="file-icon">读</div>
+              <div class="file-name">README.md</div>
+              <p>写给人看的说明：这个技能做什么、装完怎么触发、有什么例子。</p>
+            </div>
+            <div class="file-card">
+              <div class="file-icon">档</div>
+              <div class="file-name">skill.json</div>
+              <p>市场用的元数据：名字、版本、分类、标签、简介，上传时自动读取。</p>
+            </div>
+          </div>
+          <div class="note-card">
+            <strong>一句话记住：</strong>Skill 本质是文本指令（可以附带示例代码），不是安装程序。装好放进 agent 的技能目录，它下次启动就能自己发现。
+          </div>
+        </div>
+      </article>
+
+      <!-- 第 2 站 -->
+      <article class="chapter" data-chapter="2">
+        <div class="ticket-meta">
+          <span class="tag">第 2 站 · 两条拿货路</span>
+          <span class="meta-note">核心区别：文件落到哪儿</span>
+        </div>
+        <div class="stage-head">
+          <div class="big-num">02</div>
+          <div class="title-block">
+            <h1>前端下载 vs CLI 下载，东西落到哪儿？</h1>
+            <p>两条路都能拿到技能包，但一个停在你的下载文件夹，一个会直接替你装进 agent。</p>
+          </div>
+        </div>
+        <div class="ch-body">
+          <div class="compare-grid">
+            <div class="path-card">
+              <h3>浏览器下载（前端）</h3>
+              <div class="flow-step">点下载，拿到 zip</div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-step">落在下载文件夹（如 ~/Downloads）</div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-step">需要自己解压、手动放进 agent 目录</div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-step">升级 / 卸载都靠自己手动处理</div>
+            </div>
+            <div class="path-card is-cli">
+              <h3>CLI 下载（skillctl）</h3>
+              <div class="flow-step">一条命令安装</div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-step">先下到 ~/.skillctl/cache，装完自动删除</div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-step">自动复制到 ~/.qoder/skills/&lt;slug&gt;/ 等目录</div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-step">记录到 registry.json，可一条命令升级 / 卸载</div>
+            </div>
+          </div>
+          <div class="note-card">
+            <strong>适合场景：</strong>想先看看 zip 里有什么，或者手动分发，用前端下载；日常使用、管理版本，用 CLI 更省事。
+          </div>
+        </div>
+      </article>
+
+      <!-- 第 3 站 -->
+      <article class="chapter" data-chapter="3">
+        <div class="ticket-meta">
+          <span class="tag warm">第 3 站 · 领工具</span>
+          <span class="meta-note">所有系统共用一个下载地址</span>
+        </div>
+        <div class="stage-head">
+          <div class="big-num">03</div>
+          <div class="title-block">
+            <h1>先把 skillctl 领回家</h1>
+            <p>选你的系统，复制命令到终端跑完。装好后 <code class="inline-code">skillctl version</code> 能看到版本号、后端地址和登录状态就对了。</p>
+          </div>
+        </div>
+        <div class="ch-body">
+          <div class="os-tabs" role="tablist" aria-label="选择系统">
+            <button class="os-tab is-active" type="button" data-os="mac">macOS</button>
+            <button class="os-tab" type="button" data-os="linux">Linux</button>
+            <button class="os-tab" type="button" data-os="win">Windows</button>
+          </div>
+
+          <div class="os-panel is-active" data-os-panel="mac">
+            <div class="code-label">Apple Silicon（M 系列）</div>
+            <div class="code-card">
+              <div class="code-head"><i></i><i></i><i></i><span>终端 · zsh</span></div>
+              <pre>curl -LO https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.0.0/skillctl-1.0.0-darwin-arm64
+chmod +x skillctl-1.0.0-darwin-arm64
+sudo mv skillctl-1.0.0-darwin-arm64 /usr/local/bin/skillctl
+skillctl version</pre>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <div class="code-label">Intel Mac</div>
+            <div class="code-card">
+              <div class="code-head"><i></i><i></i><i></i><span>终端 · zsh</span></div>
+              <pre>curl -LO https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.0.0/skillctl-1.0.0-darwin-amd64
+chmod +x skillctl-1.0.0-darwin-amd64
+sudo mv skillctl-1.0.0-darwin-amd64 /usr/local/bin/skillctl
+skillctl version</pre>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+          </div>
+
+          <div class="os-panel" data-os-panel="linux">
+            <div class="code-label">x64</div>
+            <div class="code-card">
+              <div class="code-head"><i></i><i></i><i></i><span>终端 · bash</span></div>
+              <pre>curl -LO https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.0.0/skillctl-1.0.0-linux-amd64
+chmod +x skillctl-1.0.0-linux-amd64
+sudo mv skillctl-1.0.0-linux-amd64 /usr/local/bin/skillctl
+skillctl version</pre>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <div class="code-label">arm64</div>
+            <div class="code-card">
+              <div class="code-head"><i></i><i></i><i></i><span>终端 · bash</span></div>
+              <pre>curl -LO https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.0.0/skillctl-1.0.0-linux-arm64
+chmod +x skillctl-1.0.0-linux-arm64
+sudo mv skillctl-1.0.0-linux-arm64 /usr/local/bin/skillctl
+skillctl version</pre>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+          </div>
+
+          <div class="os-panel" data-os-panel="win">
+            <div class="code-label">x64（PowerShell）</div>
+            <div class="code-card">
+              <div class="code-head"><i></i><i></i><i></i><span>PowerShell</span></div>
+              <pre>curl.exe -LO https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.0.0/skillctl-1.0.0-windows-amd64.exe
+Move-Item skillctl-1.0.0-windows-amd64.exe skillctl.exe
+.\skillctl.exe version</pre>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <div class="code-label">arm64（PowerShell）</div>
+            <div class="code-card">
+              <div class="code-head"><i></i><i></i><i></i><span>PowerShell</span></div>
+              <pre>curl.exe -LO https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.0.0/skillctl-1.0.0-windows-arm64.exe
+Move-Item skillctl-1.0.0-windows-arm64.exe skillctl.exe
+.\skillctl.exe version</pre>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            <p class="hint">把 <code>skillctl.exe</code> 所在目录加入 PATH 后，可直接用 <code>skillctl</code> 命令。</p>
+          </div>
+
+          <div class="note-card" style="margin-top:14px;">
+            <strong>以前装过旧版本？</strong> 先清掉旧路径再装：
+            <div class="code-card" style="margin-top:10px;">
+              <div class="code-head"><i></i><i></i><i></i><span>清理旧版本</span></div>
+              <pre>rm ~/.local/bin/skillctl
+hash -r
+which skillctl</pre>
+              <button class="copy-btn" type="button">复制</button>
+            </div>
+            确认 <code>which skillctl</code> 指向 <code>/usr/local/bin/skillctl</code>。
+          </div>
+        </div>
+      </article>
+
+      <!-- 第 4 站 -->
+      <article class="chapter" data-chapter="4">
+        <div class="ticket-meta">
+          <span class="tag">第 4 站 · 终端开张</span>
+          <span class="meta-note">注册 → 登录 → 搜索 → 安装</span>
+        </div>
+        <div class="stage-head">
+          <div class="big-num">04</div>
+          <div class="title-block">
+            <h1>注册登录，逛市场，装第一个技能</h1>
+            <p>在终端里把这几条跑一遍，技能市就算正式开张了。登录 token 会住进 <code class="inline-code">~/.skillctl/config.json</code>，之后不用再输密码。</p>
+          </div>
+        </div>
+        <div class="ch-body">
+          <ol class="steps">
+            <li><span><strong>注册或登录：</strong>没有账号先 register（成功会顺手登录），有账号直接 login。</span></li>
+            <li><span><strong>逛市场：</strong><code>skillctl skill list</code> 看全部，<code>skillctl skill search 关键词</code> 按关键词找。</span></li>
+            <li><span><strong>装到 agent：</strong>用 <code>--target</code> 指定 <code>qoder</code>、<code>claude-code</code>、<code>cursor</code>、<code>codex</code> 或 <code>global</code>。</span></li>
+          </ol>
+          <div class="code-card">
+            <div class="code-head"><i></i><i></i><i></i><span>终端 · 四步上手</span></div>
+            <pre># 注册（已有账号直接 login）
+skillctl auth register --email you@example.com --name 小明 --password '你的密码'
+skillctl auth login --email you@example.com --password '你的密码'
+
+# 逛逛市场
+skillctl skill list
+skillctl skill search 关键词
+
+# 安装到指定 agent
+skillctl skill install how-use-to-skillctl --target qoder
+
+# 看看本机装了什么
+skillctl skill list --installed</pre>
+            <button class="copy-btn" type="button">复制</button>
+          </div>
+          <div class="note-card">
+            <strong>记一下支持的 target：</strong><code>qoder</code>、<code>claude-code</code>、<code>cursor</code>、<code>codex</code>、<code>global</code>。不传 <code>--target</code> 时，skillctl 会自动检测你机器上已装的 agent。
+          </div>
+        </div>
+      </article>
+
+      <!-- 第 5 站 -->
+      <article class="chapter" data-chapter="5">
+        <div class="ticket-meta">
+          <span class="tag">第 5 站 · 雇个领路人</span>
+          <span class="meta-note">让 agent 自己会用 skillctl</span>
+        </div>
+        <div class="stage-head">
+          <div class="big-num">05</div>
+          <div class="title-block">
+            <h1>装上 how-use-to-skillctl，让 agent 自己逛市场</h1>
+            <p>这个技能是给 agent 看的 skillctl 使用说明书：装好之后，它就能听你一句话去搜索、安装、升级、卸载技能。</p>
+          </div>
+        </div>
+        <div class="ch-body">
+          <div class="feature-list">
+            <div class="feature-item"><span class="dot"></span><span>教 agent 用 skillctl 搜索、安装、升级、卸载技能</span></div>
+            <div class="feature-item"><span class="dot"></span><span>所有命令带 <code>--json</code>，方便读取结果和报错</span></div>
+            <div class="feature-item"><span class="dot"></span><span>报错时先读信息，拿不准就停下交给你决定</span></div>
+            <div class="feature-item"><span class="dot"></span><span>禁止改动 config.json、registry.json 和技能文件</span></div>
+          </div>
+          <div class="code-card">
+            <div class="code-head"><i></i><i></i><i></i><span>先把它装上</span></div>
+            <pre>skillctl skill install how-use-to-skillctl --target qoder</pre>
+            <button class="copy-btn" type="button">复制</button>
+          </div>
+          <div class="bubble-row">
+            <div class="bubble-avatar">你</div>
+            <div class="bubble">装好后可以直接对 agent 说：「帮我搜一下有没有适合写周报的技能，装到 qoder。」</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 第 6 站 -->
+      <article class="chapter" data-chapter="6">
+        <div class="ticket-meta">
+          <span class="tag warm">第 6 站 · 拜师发布</span>
+          <span class="meta-note">把自己的 skill 送到市场</span>
+        </div>
+        <div class="stage-head">
+          <div class="big-num">06</div>
+          <div class="title-block">
+            <h1>用 skill-publish-guide 发布你的第一份 skill</h1>
+            <p>这个技能负责把你的想法做成符合市场规范的技能包，并替你提交：生成三件套 → 选择上传方式 → 等审核。</p>
+          </div>
+        </div>
+        <div class="ch-body">
+          <div class="feature-list">
+            <div class="feature-item"><span class="dot"></span><span>按规范生成 skill.json、SKILL.md、README.md 三件套</span></div>
+            <div class="feature-item"><span class="dot"></span><span>附上当前分类表和标签表，元数据直接选</span></div>
+            <div class="feature-item"><span class="dot"></span><span>优先走 GitHub 导入；连不上就改用本地 zip 上传</span></div>
+            <div class="feature-item"><span class="dot"></span><span>上传前会先问你：zip 和仓库要不要保留</span></div>
+          </div>
+          <div class="code-card">
+            <div class="code-head"><i></i><i></i><i></i><span>安装发布向导</span></div>
+            <pre>skillctl skill install skill-publish-guide --target qoder</pre>
+            <button class="copy-btn" type="button">复制</button>
+          </div>
+          <div class="bubble-row">
+            <div class="bubble-avatar">你</div>
+            <div class="bubble">对 agent 说：「帮我做一个 skill，功能是……，然后提交到 Skill Market。」</div>
+          </div>
+          <p class="hint" style="margin-top:12px;">提交成功后新版本会先进入<strong>待审核</strong>状态，管理员在审核台通过后才公开可见。</p>
+        </div>
+      </article>
+
+      <!-- 第 7 站 -->
+      <article class="chapter" data-chapter="7">
+        <div class="ticket-meta">
+          <span class="tag">第 7 站 · 避坑指南</span>
+          <span class="meta-note">最后一步，别卡在门口</span>
+        </div>
+        <div class="stage-head">
+          <div class="big-num">07</div>
+          <div class="title-block">
+            <h1>前端下载的 zip，agent 怎么吃到？</h1>
+            <p>前端下载只会把 zip 存进浏览器下载目录，不会自动解压，也不会帮你装进 agent。想让它生效，手动走这三步：</p>
+          </div>
+        </div>
+        <div class="ch-body">
+          <div class="sticky-row">
+            <div class="sticky">
+              <div class="sticky-no">01</div>
+              <strong>解压 zip</strong>
+              确认根目录直接有 <code>SKILL.md</code>、<code>README.md</code>、<code>skill.json</code>，不要多套一层文件夹。
+            </div>
+            <div class="sticky">
+              <div class="sticky-no">02</div>
+              <strong>放进 agent 技能目录</strong>
+              例如 Qoder：<code>~/.qoder/skills/&lt;slug&gt;/</code>，整个文件夹放进去。
+            </div>
+            <div class="sticky">
+              <div class="sticky-no">03</div>
+              <strong>重新打开 agent</strong>
+              agent 启动时会自动发现技能目录里的 <code>SKILL.md</code>，照着它干活。
+            </div>
+          </div>
+          <div class="warn-card">
+            <strong>不想手动搬文件？</strong> 直接用 <code>skillctl skill install &lt;slug&gt; --target qoder</code>，下载、放置、记录版本一步到位，还能随时升级和卸载。
+          </div>
+          <div class="finish-row">
+            <a class="btn-primary" href="/">回到技能市逛逛 →</a>
+            <button class="btn-ghost" type="button" data-go-first>从头再逛一遍</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 底部翻页 -->
+      <div class="ticket-foot">
+        <button class="btn-ghost" type="button" id="prev-btn">上一站</button>
+        <div class="dots" id="foot-dots" aria-hidden="true"></div>
+        <button class="btn-primary" type="button" id="next-btn">下一站 →</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var total = 7;
+      var seen = {};
+      var current = 1;
+
+      try { seen = JSON.parse(localStorage.getItem('skm_guide_seen') || '{}') || {}; } catch (e) { seen = {}; }
+      try {
+        var last = Number(localStorage.getItem('skm_guide_last') || 1);
+        if (last >= 1 && last <= total) current = last;
+      } catch (e) {}
+
+      var chapters = Array.prototype.slice.call(document.querySelectorAll('.chapter'));
+      var stops = Array.prototype.slice.call(document.querySelectorAll('.path-rail .stop'));
+      var vineTrack = document.getElementById('vine-track');
+      var footDots = document.getElementById('foot-dots');
+      var progressLabel = document.getElementById('progress-label');
+      var stamp = document.getElementById('ticket-stamp');
+      var prevBtn = document.getElementById('prev-btn');
+      var nextBtn = document.getElementById('next-btn');
+
+      var dotsHtml = '';
+      for (var i = 1; i <= total; i++) dotsHtml += '<span></span>';
+      vineTrack.innerHTML = dotsHtml;
+      footDots.innerHTML = dotsHtml;
+
+      function saveSeen() {
+        try { localStorage.setItem('skm_guide_seen', JSON.stringify(seen)); } catch (e) {}
+      }
+
+      function render() {
+        chapters.forEach(function (ch) {
+          ch.classList.toggle('is-active', Number(ch.dataset.chapter) === current);
+        });
+        stops.forEach(function (st) {
+          var n = Number(st.dataset.go);
+          st.classList.toggle('is-active', n === current);
+          st.classList.toggle('is-done', !!seen[n] && n !== current);
+        });
+        Array.prototype.forEach.call(vineTrack.children, function (dot, i) {
+          var n = i + 1;
+          dot.classList.toggle('active', n === current);
+          dot.classList.toggle('done', !!seen[n] && n !== current);
+        });
+        Array.prototype.forEach.call(footDots.children, function (dot, i) {
+          var n = i + 1;
+          dot.classList.toggle('on', n === current);
+          dot.classList.toggle('done', !!seen[n] && n !== current);
+        });
+        var seenCount = 0;
+        for (var n = 1; n <= total; n++) if (seen[n]) seenCount++;
+        progressLabel.textContent = '已逛 ' + seenCount + ' / ' + total + ' 站';
+        prevBtn.disabled = current === 1;
+        nextBtn.textContent = current === total ? '回到第 1 站 ↺' : '下一站 →';
+        // 重放印章动画
+        stamp.style.animation = 'none';
+        void stamp.offsetWidth;
+        stamp.style.animation = '';
+      }
+
+      function go(n, updateHash) {
+        n = Math.min(total, Math.max(1, Number(n) || 1));
+        current = n;
+        seen[n] = 1;
+        saveSeen();
+        try { localStorage.setItem('skm_guide_last', String(n)); } catch (e) {}
+        if (updateHash) history.replaceState(null, '', '#ch-' + n);
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // 左侧小径
+      stops.forEach(function (st) {
+        st.addEventListener('click', function () { go(Number(st.dataset.go), true); });
+      });
+
+      // 上一站 / 下一站
+      prevBtn.addEventListener('click', function () { go(current - 1, true); });
+      nextBtn.addEventListener('click', function () {
+        go(current === total ? 1 : current + 1, true);
+      });
+
+      // 第 7 站里的「从头再逛」
+      Array.prototype.forEach.call(document.querySelectorAll('[data-go-first]'), function (btn) {
+        btn.addEventListener('click', function () { go(1, true); });
+      });
+
+      // 系统切换
+      var osTabs = Array.prototype.slice.call(document.querySelectorAll('.os-tab'));
+      var osPanels = Array.prototype.slice.call(document.querySelectorAll('.os-panel'));
+      osTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var os = tab.dataset.os;
+          osTabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+          osPanels.forEach(function (p) { p.classList.toggle('is-active', p.dataset.osPanel === os); });
+        });
+      });
+
+      // 一键复制
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text);
+        }
+        return new Promise(function (resolve, reject) {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy') ? resolve() : reject();
+          } catch (e) {
+            reject(e);
+          } finally {
+            document.body.removeChild(ta);
+          }
+        });
+      }
+      Array.prototype.forEach.call(document.querySelectorAll('.copy-btn'), function (btn) {
+        btn.addEventListener('click', function () {
+          var card = btn.closest('.code-card');
+          var pre = card && card.querySelector('pre');
+          if (!pre) return;
+          copyText(pre.innerText).then(function () {
+            btn.textContent = '已复制';
+            btn.classList.add('is-copied');
+            setTimeout(function () {
+              btn.textContent = '复制';
+              btn.classList.remove('is-copied');
+            }, 1500);
+          }).catch(function () {});
+        });
+      });
+
+      // 键盘左右切换
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft') go(current - 1, true);
+        if (e.key === 'ArrowRight') go(current + 1, true);
+      });
+
+      // 支持 hash 直达 #ch-3
+      var m = /^#ch-(\d+)$/.exec(location.hash || '');
+      if (m) {
+        var h = Number(m[1]);
+        if (h >= 1 && h <= total) current = h;
+      }
+
+      go(current, false);
+    })();
+  </script>
+</body>
+</html>

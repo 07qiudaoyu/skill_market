@@ -1,118 +1,248 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>技能市 — 给 agent 的技能市场</title>
-  <meta name="description" content="搜技能，看指令原文，下载 zip。agent 读完指令，就能用它。">
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skill 市场 · 07 秋刀鱼</title>
+  <meta name="description" content="07秋刀鱼 Skill 市场 —— 发现、安装、分享 Skill，像逛早市一样简单。" />
+  <link rel="stylesheet" href="landing.css" />
 </head>
 <body>
 
-  <!-- ========== 页头 ========== -->
-  <header class="site-header">
-    <div class="shell header-inner">
-      <a class="brand" href="#" aria-label="技能市 首页">
-        <span class="brand-seal" aria-hidden="true">技</span>
-        <span class="brand-text">
-          <strong>技能市</strong>
-          <small>SKILL&nbsp;MARKET</small>
-        </span>
+  <!-- 07秋刀鱼 Logo 图形（symbol，页面多处复用） -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="markBg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#FFA54D"/>
+        <stop offset=".55" stop-color="#FF7E4D"/>
+        <stop offset="1" stop-color="#FF5E62"/>
+      </linearGradient>
+      <!-- 核心图形：落日 + 秋刀鱼 + 07，圆章面与方形标共用 -->
+      <symbol id="core" viewBox="0 0 120 120">
+        <circle cx="62" cy="54" r="33" fill="#FFF4E2"/>
+        <circle cx="62" cy="54" r="40" fill="none" stroke="rgba(255,244,226,.4)" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round"/>
+        <g transform="translate(58 60) rotate(-30) scale(.86)">
+          <path d="M33 0 L52 -15 C48 -6 47 -1 48 0 C47 1 48 6 52 15 Z" fill="#21344A"/>
+          <path d="M-50 0 C-38 -9 -22 -13 -4 -13 C12 -13 26 -8 36 -4 L36 4 C26 8 12 13 -4 13 C-22 13 -38 9 -50 0 Z" fill="#21344A"/>
+          <path d="M-42 4 C-28 10 -8 11 14 9 C24 8 30 6 34 4 C30 8 22 10 12 11 C-10 13 -30 10 -42 4 Z" fill="#CFE0EE"/>
+          <path d="M-10 5 L0 16 L-16 10 Z" fill="#FFB347"/>
+          <circle cx="-39" cy="-2" r="2.8" fill="#FFF4E2"/>
+          <circle cx="-39.8" cy="-2" r="1.3" fill="#21344A"/>
+        </g>
+        <rect x="74" y="80" width="32" height="19" rx="9.5" fill="#21344A"/>
+        <text x="90" y="94" text-anchor="middle" font-size="12.5" font-weight="800" fill="#FFF4E2" font-family="Arial, Helvetica, sans-serif" letter-spacing=".5">07</text>
+      </symbol>
+      <!-- 圆角方形徽章（导航 / 品牌组合 / 页脚用） -->
+      <symbol id="mark" viewBox="0 0 120 120">
+        <rect x="4" y="4" width="112" height="112" rx="30" fill="url(#markBg)"/>
+        <rect x="4" y="4" width="112" height="112" rx="30" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2"/>
+        <use href="#core"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ==================== 顶部导航 ==================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#home">
+        <svg width="30" height="30" viewBox="0 0 120 120"><use href="#mark"/></svg>
+        <span>07秋刀鱼</span>
+        <i class="brand-sep"></i>
+        <em>Skill 市场</em>
       </a>
-
-      <nav class="header-nav" aria-label="主导航">
-        <a href="#skills-grid-section">浏览技能</a>
-        <a href="#format-note">技能格式</a>
-        <button type="button" class="header-nav-btn" data-open-cli>CLI 工具</button>
+      <nav>
+        <a href="#why">市集介绍</a>
+        <a href="#skills">热门 Skill</a>
+        <a href="#how">怎么玩</a>
+        <a href="#creator">创作者</a>
+        <a href="guide.html" class="nav-guide">新手指南</a>
       </nav>
-
-      <form class="header-search" role="search" id="search-form">
-        <label class="visually-hidden" for="search-input">搜索技能</label>
-        <input
-          type="search"
-          id="search-input"
-          placeholder="搜索技能、标签…"
-          autocomplete="off"
-        >
-      </form>
-
-      <div class="auth-area" id="auth-area"></div>
-
-      <button class="btn btn-primary upload-btn" id="upload-btn" type="button">上传技能</button>
+      <div class="topbar-right">
+        <form class="topbar-search" role="search" id="search-form">
+          <label class="visually-hidden" for="search-input">搜索技能</label>
+          <input type="search" id="search-input" placeholder="搜索技能…" autocomplete="off" title="按 ⌘K / Ctrl+K 快速聚焦" />
+        </form>
+        <div class="auth-area" id="auth-area"></div>
+        <button class="topbar-cta topbar-upload" id="upload-btn" type="button">上传技能</button>
+      </div>
     </div>
   </header>
 
   <main>
-    <!-- ========== Hero ========== -->
-    <section class="hero">
-      <div class="shell hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow">SKILL.MD · 给 agent 的指令包</p>
-          <h1 class="hero-title">给 agent 的技能市场</h1>
-          <p class="hero-lede">
-            搜技能，看指令原文，下载 zip。agent 读完指令，就能用它。
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#skills-grid-section">浏览技能</a>
-            <a class="btn btn-ghost" href="#format-note">看看指令长相</a>
+    <!-- ==================== 首屏 ==================== -->
+    <section class="hero" id="home">
+      <!-- 背景光晕与花草装饰 -->
+      <div class="blob b1"></div>
+      <div class="blob b2"></div>
+      <div class="blob b3"></div>
+
+      <div class="deco d1">
+        <svg width="86" height="86" viewBox="0 0 86 86" fill="none">
+          <g transform="translate(43 43)">
+            <ellipse cx="0" cy="-22" rx="11" ry="18" fill="#ffb37a" opacity=".85"/>
+            <ellipse cx="0" cy="22" rx="11" ry="18" fill="#ffb37a" opacity=".85"/>
+            <ellipse cx="-22" cy="0" rx="18" ry="11" fill="#ffc98a" opacity=".85"/>
+            <ellipse cx="22" cy="0" rx="18" ry="11" fill="#ffc98a" opacity=".85"/>
+            <circle r="10" fill="#ff8a3d"/>
+          </g>
+        </svg>
+      </div>
+      <div class="deco d2">
+        <svg width="74" height="74" viewBox="0 0 74 74" fill="none">
+          <g transform="translate(37 37)">
+            <circle cx="0" cy="-16" r="12" fill="#ff9aa8" opacity=".8"/>
+            <circle cx="15" cy="5" r="12" fill="#ffb3bc" opacity=".8"/>
+            <circle cx="-15" cy="5" r="12" fill="#ffc2c9" opacity=".8"/>
+            <circle r="8" fill="#ffd76e"/>
+          </g>
+        </svg>
+      </div>
+      <div class="deco d3">
+        <svg width="64" height="92" viewBox="0 0 64 92" fill="none">
+          <path d="M32 90 C32 62 32 44 32 28" stroke="#c98a5a" stroke-width="3" stroke-linecap="round"/>
+          <path d="M32 58 C20 54 14 46 14 38 C24 38 30 46 32 56" fill="#a8c98a"/>
+          <path d="M32 48 C44 44 50 36 50 28 C40 28 34 36 32 46" fill="#bfd99a"/>
+          <circle cx="32" cy="20" r="14" fill="#ffb86b"/>
+          <circle cx="32" cy="20" r="6" fill="#ff8a3d"/>
+        </svg>
+      </div>
+      <div class="deco d4">
+        <svg width="76" height="70" viewBox="0 0 76 70" fill="none">
+          <path d="M8 60 Q22 40 40 52 T72 44" stroke="#8fbf7a" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <ellipse cx="22" cy="38" rx="8" ry="12" fill="#ffd07a" transform="rotate(-24 22 38)"/>
+          <ellipse cx="50" cy="42" rx="8" ry="12" fill="#ff9db0" transform="rotate(20 50 42)"/>
+        </svg>
+      </div>
+      <div class="deco d5">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <path d="M20 2 L24 15 L38 20 L24 25 L20 38 L16 25 L2 20 L16 15 Z" fill="#ffc24b" opacity=".85"/>
+        </svg>
+      </div>
+      <div class="deco d6">
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+          <path d="M17 1 L20 13 L33 17 L20 21 L17 33 L14 21 L1 17 L14 13 Z" fill="#ff9db0" opacity=".85"/>
+        </svg>
+      </div>
+
+      <!-- 3D 玻璃球舞台 -->
+      <div class="stage" id="stage">
+        <div class="shadow"></div>
+
+        <div class="scene" id="scene">
+          <!-- 环绕光环（球体后方） -->
+          <div class="rings-wrap">
+            <div class="rings">
+              <div class="ring r1"><i class="bead"></i></div>
+              <div class="ring r2"><i class="bead"></i></div>
+              <div class="ring r3"><i class="bead"></i></div>
+              <div class="ring r4"><i class="bead"></i></div>
+            </div>
           </div>
-          <p class="hero-stats" id="hero-stats" aria-live="polite">
-            <span>— 个技能</span><span class="sep" aria-hidden="true">·</span>
-            <span>— 个版本</span><span class="sep" aria-hidden="true">·</span>
-            <span>— 个分类</span>
-          </p>
+
+          <!-- 透明玻璃球 + 球内 3D Logo -->
+          <div class="orb">
+            <div class="orb-shell back"></div>
+            <div class="orb-core" id="coin">
+              <div class="coin-face front"><svg viewBox="0 0 120 120"><use href="#core"/></svg></div>
+              <div class="coin-face back"><svg viewBox="0 0 120 120"><use href="#core"/></svg></div>
+            </div>
+            <div class="orb-shell front"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 首屏文案 -->
+      <div class="eyebrow"><i></i> SKILL MARKET · 07 秋刀鱼的技能市集</div>
+      <h1 class="hero-title">Skill <em>市场</em></h1>
+      <p class="lead">把好手艺，装进你的 AI。<br />发现、安装、分享 <b>Skill</b> —— 像逛早市一样简单。</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#skills">
+          逛逛市场
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <button class="btn btn-ghost" type="button" data-open-upload>提交 Skill</button>
+        <a class="btn btn-ghost" href="guide.html">新手启程 · 7 站上手</a>
+      </div>
+      <div class="stats" aria-live="polite">
+        <div class="stat"><b id="stat-skills">—</b><span>上架 Skill</span></div>
+        <div class="stat"><b id="stat-cats">—</b><span>技能分类</span></div>
+        <div class="stat"><b id="stat-tags">—</b><span>技能标签</span></div>
+      </div>
+      <div class="scroll-hint">向下逛逛</div>
+    </section>
+
+    <!-- ==================== 市集卖点 ==================== -->
+    <section class="section" id="why">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">WHY SKILL MARKET</span>
+          <h2>这不只是个下载站，<em>是个市集</em></h2>
+          <p>每份 Skill 都是一道拿手菜：有人调好味，你端上桌就能用。</p>
         </div>
 
-        <!-- 签名元素：正在被读取的指令卡 -->
-        <div class="hero-card-wrap" aria-hidden="true">
-          <article class="md-card">
-            <header class="md-card-head">
-              <span class="md-path">auto-email-sender / SKILL.md</span>
-              <span class="md-status" id="md-status">读取中<span class="caret"></span></span>
-            </header>
-            <pre class="md-body" id="md-body"></pre>
-            <footer class="md-card-foot">
-              <span class="md-foot-state" id="md-foot-state">▍正在读第 1 行…</span>
-            </footer>
-          </article>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="feature-icon fi-1">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 L6 13.5 h5 L10 22 L18.5 10.5 h-5.5 Z"/></svg>
+            </div>
+            <h3>装一个，多一手</h3>
+            <p>点一下安装，Skill 就住进你的 AI 助手。不用配环境，不用写胶水代码。</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon fi-2">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="3.5"/><path d="M8 20l-2-3"/><path d="M8 9h8M8 12.5h5"/></svg>
+            </div>
+            <h3>人话写的说明书</h3>
+            <p>每份 Skill 都把输入、输出和踩过的坑讲明白，看完就敢用、就知道怎么改。</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon fi-3">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5 4 4 0 0 1 17.5 18"/><path d="M12 12v8M9 15l3-3 3 3"/></svg>
+            </div>
+            <h3>两种方式上架</h3>
+            <p>打包成 zip 直接上传，或贴个 GitHub 仓库地址自动搬运，审核通过就出现在市集里。</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon fi-4">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 2.8v5.4c0 4.6-3.2 7.3-7.5 9.3-4.3-2-7.5-4.7-7.5-9.3V5.8z"/><path d="M8.7 11.8l2.3 2.3 4.3-4.6"/></svg>
+            </div>
+            <h3>先审后上架</h3>
+            <p>每份 Skill 都要过安全体检，不夹带私货、不乱要权限，逛得放心。</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ========== 工具条：分类/标签 下拉（显示中文 name，提交 slug） ========== -->
-    <section class="toolbar" aria-label="筛选与排序">
-      <div class="shell toolbar-inner">
-        <div class="toolbar-row">
-          <div class="filter-selects">
-            <label class="visually-hidden" for="filter-category">按分类筛选</label>
-            <select id="filter-category" class="filter-select"></select>
-            <label class="visually-hidden" for="filter-tag">按标签筛选</label>
-            <select id="filter-tag" class="filter-select"></select>
-          </div>
-          <div class="toolbar-right">
-            <span class="active-filter" id="active-filter" hidden></span>
-            <span class="source-badge" id="source-badge" title="页面数据来源">示例数据</span>
-            <label class="sort-label" for="sort-select">排序</label>
-            <select id="sort-select" class="sort-select">
-              <option value="newest">最新</option>
-              <option value="downloads">下载最多</option>
-              <option value="rating">评分最高</option>
-            </select>
-          </div>
+    <!-- ==================== 热门 Skill ==================== -->
+    <section class="section" id="skills">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">HOT SKILLS</span>
+          <h2>本周<em>最抢手</em>的几道菜</h2>
+          <p>都是街坊邻居交口称赞的 Skill，点开卡片就能看详情、下 zip。</p>
         </div>
-      </div>
-    </section>
 
-    <!-- ========== 技能陈列 ========== -->
-    <section class="grid-section" id="skills-grid-section" aria-label="技能列表">
-      <div class="shell">
-        <div class="grid-section-head">
-          <h2>在售的手艺</h2>
-          <p class="grid-section-note" id="grid-count"></p>
+        <div class="filters" id="filter-chips" role="tablist" aria-label="按分类筛选">
+          <button type="button" class="chip active" data-cat="all">全部</button>
         </div>
+
+        <div class="market-tools" aria-label="筛选与排序">
+          <label class="visually-hidden" for="filter-tag">按标签筛选</label>
+          <select id="filter-tag" class="select-warm"></select>
+          <span class="active-filter" id="active-filter" hidden></span>
+          <span class="source-badge" id="source-badge" title="页面数据来源">示例数据</span>
+          <label class="sort-label" for="sort-select">排序</label>
+          <select id="sort-select" class="select-warm">
+            <option value="newest">最新</option>
+            <option value="downloads">下载最多</option>
+            <option value="rating">评分最高</option>
+          </select>
+        </div>
+
+        <p class="grid-count" id="grid-count"></p>
 
         <div class="skill-grid" id="skill-grid">
-          <!-- 技能卡由 JS 渲染 -->
+          <!-- 技能卡由 app.js 渲染 -->
         </div>
 
         <div class="empty-state" id="empty-state" hidden>
@@ -126,8 +256,8 @@
           <div class="format-note-copy">
             <h3>一份技能，就是一个 zip</h3>
             <p>
-              解压到你的 agent 目录，它会自己找到 SKILL.md 并读完全部指令 ——
-              就像上面那张卡正在发生的事。README.md 留给人读，SKILL.md 留给 agent 读。
+              zip 里三件套：README.md 留给人读，SKILL.md 留给 agent 读，skill.json 写着名称、版本、分类和标签。
+              上传后先过审核，通过就摆上货架。
             </p>
           </div>
           <pre class="format-note-tree" aria-label="技能包目录结构">skill.zip
@@ -137,25 +267,109 @@
         </aside>
       </div>
     </section>
-  </main>
 
-  <!-- ========== 页脚 ========== -->
-  <footer class="site-footer">
-    <div class="shell footer-inner">
-      <div class="footer-brand">
-        <span class="brand-seal brand-seal--footer" aria-hidden="true">技</span>
-        <div>
-          <strong>技能市</strong>
-          <p>给 agent 的技能市场</p>
+    <!-- ==================== 怎么玩 ==================== -->
+    <section class="section" id="how">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">HOW IT WORKS</span>
+          <h2>三步<em>上桌</em>，开火就用</h2>
+          <p>从看到它到用它干活，比点一份外卖还快。</p>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <span class="step-num">01</span>
+            <h3>逛市集</h3>
+            <p>按分类、热度或朋友推荐，慢慢逛，找到对味的那一个 Skill。</p>
+          </div>
+          <div class="step">
+            <span class="step-num">02</span>
+            <h3>点安装</h3>
+            <p>网页直接下 zip，或者用命令行 skillctl 一键装进你的 AI 助手，不用配环境。</p>
+          </div>
+          <div class="step">
+            <span class="step-num">03</span>
+            <h3>开火</h3>
+            <p>在对话框里 @ 它，把活儿丢过去，坐等出锅——不合适还能接着调。</p>
+          </div>
+        </div>
+
+        <div class="how-actions">
+          <button class="btn btn-primary btn-sm" type="button" data-open-cli>
+            安装 CLI 工具
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <a class="btn btn-ghost btn-sm" href="guide.html">新手指南 · 7 站上手</a>
         </div>
       </div>
-      <pre class="footer-cli" aria-hidden="true">$ skill get auto-email-sender
-✓ 已习得 — 你的 agent 现在会发邮件了</pre>
-      <p class="footer-meta">
-        Skill Market · 前端由 FastAPI 托管于 <code>/</code>，接口在 <code>/api/v1</code> ·
-        数据源：<span id="footer-source">示例数据</span> ·
-        <button type="button" class="footer-link-btn" data-open-cli>安装 CLI 工具</button>
-      </p>
+    </section>
+
+    <!-- ==================== 创作者招募 ==================== -->
+    <section class="section" id="creator">
+      <div class="container">
+        <div class="cta-band">
+          <div class="cta-text">
+            <h2>你也有拿手菜？<br />来市集摆个摊。</h2>
+            <p>把你的工作流包成 Skill，写好人话说明书，审核通过就能上架。支持上传 zip 或直接从 GitHub 仓库导入，下载和评分都会记在详情页上。</p>
+            <button class="btn btn-light" type="button" data-open-upload>
+              成为 Skill 创作者
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <div class="cta-art" aria-hidden="true">
+            <svg width="170" height="170" viewBox="0 0 170 170" fill="none">
+              <circle cx="85" cy="85" r="78" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-dasharray="4 8"/>
+              <g transform="translate(85 85)">
+                <ellipse cx="0" cy="-38" rx="17" ry="28" fill="rgba(255,255,255,.85)"/>
+                <ellipse cx="0" cy="38" rx="17" ry="28" fill="rgba(255,255,255,.85)"/>
+                <ellipse cx="-38" cy="0" rx="28" ry="17" fill="rgba(255,255,255,.85)"/>
+                <ellipse cx="38" cy="0" rx="28" ry="17" fill="rgba(255,255,255,.85)"/>
+                <ellipse cx="-27" cy="-27" rx="24" ry="14" fill="rgba(255,255,255,.5)" transform="rotate(-45 -27 -27)"/>
+                <ellipse cx="27" cy="27" rx="24" ry="14" fill="rgba(255,255,255,.5)" transform="rotate(-45 27 27)"/>
+                <ellipse cx="27" cy="-27" rx="24" ry="14" fill="rgba(255,255,255,.5)" transform="rotate(45 27 -27)"/>
+                <ellipse cx="-27" cy="27" rx="24" ry="14" fill="rgba(255,255,255,.5)" transform="rotate(45 -27 27)"/>
+                <circle r="17" fill="#fff8ef"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 页脚 ==================== -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <svg viewBox="0 0 120 120"><use href="#mark"/></svg>
+        <div>
+          <div class="footer-name">07 秋刀鱼 · Skill 市场</div>
+          <div class="footer-slogan">AUTUMN SAURY —— 把秋天游成一把刀，也把好手艺送上桌。</div>
+        </div>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <h4>市集</h4>
+          <a href="#skills">热门 Skill</a>
+          <a href="#why">市集介绍</a>
+          <a href="#format-note">技能格式</a>
+        </div>
+        <div>
+          <h4>创作</h4>
+          <button type="button" class="footer-link" data-open-upload>提交 Skill</button>
+          <a href="guide.html">新手指南</a>
+          <button type="button" class="footer-link" data-open-cli>CLI 工具</button>
+        </div>
+        <div>
+          <h4>我的</h4>
+          <a href="my.html">我的下载与评分</a>
+          <a href="#home">回到首页</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-copy">
+      © 2026 07秋刀鱼 Skill 市场 · 数据源：<span id="footer-source">示例数据</span> · 前端由 FastAPI 托管于 <code>/</code>，接口在 <code>/api/v1</code>
     </div>
   </footer>
 
@@ -164,7 +378,7 @@
     <div class="modal-backdrop" data-close-auth></div>
     <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="auth-title">
       <button class="modal-close" type="button" data-close-auth aria-label="关闭">×</button>
-      <h2 class="modal-title" id="auth-title">登录技能市</h2>
+      <h2 class="modal-title" id="auth-title">登录 Skill 市场</h2>
 
       <div class="auth-tabs" role="tablist">
         <button type="button" class="auth-tab is-active" id="tab-login" role="tab" aria-selected="true">登录</button>
@@ -397,6 +611,36 @@ skillctl skill install how-use-to-skillctl --target qoder</pre>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+  <script>
+    // 生成币缘厚度：25 片圆片沿 Z 轴堆叠
+    const coin = document.getElementById('coin');
+    for (let z = -12; z <= 12; z++) {
+      const slice = document.createElement('span');
+      slice.className = 'coin-edge';
+      slice.style.transform = `translateZ(${z}px)`;
+      coin.appendChild(slice);
+    }
+
+    // 鼠标移动：3D 舞台轻微倾斜，增加立体感
+    const scene = document.getElementById('scene');
+    const stage = document.getElementById('stage');
+    let targetX = 0, targetY = 0, curX = 0, curY = 0;
+
+    window.addEventListener('pointermove', (e) => {
+      const rect = stage.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      targetY = ((e.clientX - cx) / window.innerWidth) * 16;
+      targetX = -((e.clientY - cy) / window.innerHeight) * 12;
+    });
+
+    (function loop() {
+      curX += (targetX - curX) * 0.08;
+      curY += (targetY - curY) * 0.08;
+      scene.style.transform = `rotateX(${curX}deg) rotateY(${curY}deg)`;
+      requestAnimationFrame(loop);
+    })();
+  </script>
   <script src="app.js"></script>
 </body>
 </html>

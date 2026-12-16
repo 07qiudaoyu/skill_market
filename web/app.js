@@ -1,10 +1,9 @@
 /* ============================================================
-   技能市 · 前端逻辑
+   07秋刀鱼 Skill 市场 · 首页逻辑
    - 数据优先来自 FastAPI（同源 /api/v1/*），后端不可用时
      自动降级到仓库内真实样例数据
    - 分类/标签：从 All_categories / All_Tags 拉取，
      界面显示中文 name，提交给后端的是 slug
-   - 上传：审核机制（表单值需与 zip 内 skill.json 一致）
    - 鉴权：上传/下载统一用请求头 Authorization: Bearer <token>；
      不调用 /auth/user_data，登录态由 localStorage + JWT exp 本地判定
    ============================================================ */
@@ -107,25 +106,12 @@
     ]
   };
 
-  /* ---------- hero 指令卡：真实的 auto-email-sender SKILL.md ---------- */
-  var HERO_LINES = [
-    { text: '---', meta: true },
-    { text: 'name: auto-email-sender', meta: true },
-    { text: 'description: 根据模板自动发送邮件', meta: true },
-    { text: 'license: MIT', meta: true },
-    { text: '---', meta: true },
-    { text: '# Auto Email Sender' },
-    { text: '1. 读取邮件模板和收件人列表。' },
-    { text: '2. 通过 SMTP 连接发送邮件。' },
-    { text: '3. 支持附件发送。' },
-    { text: '4. 记录发送日志。' }
-  ];
-
   var state = {
     q: '',
     category: 'all',   // 存 slug，'all' 表示全部
     tag: '',           // 存 slug，'' 表示全部
-    sort: 'newest',
+    sort: 'downloads', // 与「最抢手」标题一致；下拉仍可切回最新/评分
+    total: 0,          // 最近一次 search 返回的总数（live 时用于首屏统计）
     source: 'seed',    // 'seed' | 'live'
     liveLocked: false,
     openDrawers: {},
@@ -308,6 +294,7 @@
     return fetchJson(API.search + '?' + params.toString())
       .then(function (data) {
         if (!data || !Array.isArray(data.items)) throw new Error('bad payload');
+        state.total = typeof data.total === 'number' ? data.total : data.items.length;
         return data.items;
       });
   }
@@ -343,14 +330,18 @@
     return list;
   }
 
-  /* ---------- 渲染：筛选下拉（显示 name，提交 slug） ---------- */
+  /* ---------- 渲染：分类 chips + 标签下拉（显示 name，提交 slug） ---------- */
   function renderFilterSelects() {
-    var cat = $('filter-category');
-    cat.innerHTML = '<option value="all">全部分类</option>' +
-      enums.categories.map(function (c) {
-        return '<option value="' + escapeHtml(c.slug) + '">' + escapeHtml(c.name) + '</option>';
-      }).join('');
-    cat.value = state.category;
+    var chips = $('filter-chips');
+    if (chips) {
+      chips.innerHTML =
+        '<button type="button" class="chip' + (state.category === 'all' ? ' active' : '') + '" data-cat="all">全部</button>' +
+        enums.categories.map(function (c) {
+          return '<button type="button" class="chip' + (state.category === c.slug ? ' active' : '') +
+            '" data-cat="' + escapeHtml(c.slug) + '" role="tab" aria-selected="' +
+            (state.category === c.slug) + '">' + escapeHtml(c.name) + '</button>';
+        }).join('');
+    }
 
     var tag = $('filter-tag');
     tag.innerHTML = '<option value="">全部标签</option>' +
@@ -378,22 +369,59 @@
     el.hidden = false;
   }
 
-  function renderStats(items) {
-    var el = $('hero-stats');
-    if (state.source === 'live') {
-      el.innerHTML = '<span>' + items.length + ' 个技能 · 后端在线</span>';
-    } else {
-      var versionCount = SEED.skills.reduce(function (n, s) {
-        return n + (s.versions ? s.versions.length : 1);
-      }, 0);
-      el.innerHTML =
-        '<span>' + SEED.skills.length + ' 个技能</span><span class="sep" aria-hidden="true">·</span>' +
-        '<span>' + versionCount + ' 个版本</span><span class="sep" aria-hidden="true">·</span>' +
-        '<span>' + enums.categories.length + ' 个分类</span>';
+  var lastStats = {};
+  function prefersReducedMotion() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function animateStat(id, value) {
+    var el = $(id);
+    if (!el || lastStats[id] === value) return;
+    lastStats[id] = value;
+    var from = parseInt(String(el.textContent).replace(/[^\d]/g, ''), 10) || 0;
+    if (prefersReducedMotion() || from === value) { el.textContent = value; return; }
+    var start = performance.now();
+    var dur = 520;
+    function step(now) {
+      var t = Math.min(1, (now - start) / dur);
+      var eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = Math.round(from + (value - from) * eased);
+      if (t < 1) requestAnimationFrame(step);
     }
-    $('source-badge').textContent = state.source === 'live' ? '后端在线' : '示例数据';
-    $('source-badge').classList.toggle('is-live', state.source === 'live');
-    $('footer-source').textContent = state.source === 'live' ? '后端 API' : '示例数据';
+    requestAnimationFrame(step);
+    setTimeout(function () { el.textContent = value; }, dur + 120);
+  }
+
+  function renderStats(items) {
+    var live = state.source === 'live';
+    var skillCount = live ? (state.total || items.length) : SEED.skills.length;
+    animateStat('stat-skills', skillCount);
+    animateStat('stat-cats', enums.categories.length);
+    animateStat('stat-tags', enums.tags.length);
+    $('source-badge').textContent = live ? '后端在线' : '示例数据';
+    $('source-badge').classList.toggle('is-live', live);
+    $('footer-source').textContent = live ? '后端 API' : '示例数据';
+  }
+
+  /* 卡片图标：按分类给一份瓦片渐变 + 小图形 */
+  var CAT_ICONS = {
+    'web-dev': ['si-1', '<path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/>'],
+    'data-ai': ['si-2', '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>'],
+    'automation': ['si-4', '<path d="M13 2 L6 13.5 h5 L10 22 L18.5 10.5 h-5.5 Z"/>'],
+    'productivity': ['si-3', '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/>'],
+    'devops': ['si-6', '<path d="M12 3l7.5 2.8v5.4c0 4.6-3.2 7.3-7.5 9.3-4.3-2-7.5-4.7-7.5-9.3V5.8z"/><path d="M8.7 11.8l2.3 2.3 4.3-4.6"/>']
+  };
+  var DEFAULT_ICON = ['si-5', '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>'];
+
+  function catSlugOf(s) {
+    return s.category_slug || enums.catSlugByName[s.category_name] || '';
+  }
+
+  function skillIconHtml(s) {
+    var pair = CAT_ICONS[catSlugOf(s)] || DEFAULT_ICON;
+    return '<div class="skill-icon ' + pair[0] + '">' +
+      '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+      pair[1] + '</svg></div>';
   }
 
   /* 卡片标签：live 数据里是 name，种子数据里是 slug，统一换算 */
@@ -408,12 +436,9 @@
     var versions = s.versions || versionsCache[s.public_id] || [];
     var latest = versions.slice().sort(semverDesc)[0];
     var verLabel = latest ? latest.version : '';
-    var excerpt = s.excerpt
-      ? '<div class="card-excerpt">' + escapeHtml(s.excerpt) + '</div>'
-      : '';
     var tags = (s.tags || []).map(tagChip).join('');
     var rating = s.rating_avg != null
-      ? '<span class="rating">' + Number(s.rating_avg).toFixed(1) + '</span>'
+      ? '<span class="skill-rating">★ ' + Number(s.rating_avg).toFixed(1) + '</span>'
       : '';
     var drawer = state.openDrawers[s.public_id]
       ? '<div class="version-drawer" data-drawer="' + escapeHtml(s.public_id) + '">' +
@@ -422,28 +447,27 @@
 
     var detailHref = 'skill.html?public_id=' + encodeURIComponent(s.public_id);
     return (
-      '<article class="skill-card" data-public-id="' + escapeHtml(s.public_id) + '">' +
-        '<div class="card-top">' +
-          '<span class="card-slug">' + escapeHtml(s.slug) + '</span>' +
-          (verLabel ? '<span class="card-version">v' + escapeHtml(verLabel) + '</span>' : '') +
+      '<article class="skill-card" data-public-id="' + escapeHtml(s.public_id) +
+        '" data-cat="' + escapeHtml(catSlugOf(s)) + '">' +
+        '<div class="skill-top">' +
+          skillIconHtml(s) +
+          (verLabel ? '<span class="card-version skill-price free">v' + escapeHtml(verLabel) + '</span>' : '') +
         '</div>' +
-        '<h3 class="card-name"><a href="' + detailHref + '">' +
-          escapeHtml(s.display_name) + '</a></h3>' +
-        '<p class="card-summary">' + escapeHtml(s.summary) + '</p>' +
-        excerpt +
-        '<div class="card-tags">' + tags + '</div>' +
-        '<div class="card-meta">' +
-          (s.category_name ? '<span>' + escapeHtml(s.category_name) + '</span>' : '') +
+        '<h3><a href="' + detailHref + '">' + escapeHtml(s.display_name) + '</a></h3>' +
+        '<p>' + escapeHtml(s.summary) + '</p>' +
+        (tags ? '<div class="skill-tags">' + tags + '</div>' : '') +
+        '<div class="skill-meta">' +
+          (s.category_name ? '<span class="skill-cat">' + escapeHtml(s.category_name) + '</span>' : '') +
           rating +
-          '<span>↓ ' + (s.download_count != null ? s.download_count : '—') + '</span>' +
-          '<span>' + escapeHtml(formatDate(s.created_at)) + '</span>' +
+          '<span class="skill-date">' + escapeHtml(formatDate(s.created_at)) + '</span>' +
+          '<span class="skill-installs">↓ ' + (s.download_count != null ? s.download_count : '—') + ' 下载</span>' +
         '</div>' +
         '<div class="card-actions">' +
-          '<button type="button" class="btn btn-primary" data-dl="' + escapeHtml(s.public_id) + '">' +
+          '<button type="button" class="btn btn-primary btn-sm" data-dl="' + escapeHtml(s.public_id) + '">' +
             (verLabel ? '下载 v' + escapeHtml(verLabel) : '下载最新版') + '</button>' +
-          '<button type="button" class="versions-toggle" data-ver="' + escapeHtml(s.public_id) + '">' +
+          '<button type="button" class="versions-toggle btn btn-ghost btn-sm" data-ver="' + escapeHtml(s.public_id) + '">' +
             '全部版本' + (versions.length ? '（' + versions.length + '）' : '') + '</button>' +
-          '<a class="card-detail" href="' + detailHref + '">详情</a>' +
+          '<a class="card-detail" href="' + detailHref + '">详情 →</a>' +
         '</div>' +
         drawer +
       '</article>'
@@ -455,9 +479,8 @@
     var grid = $('skill-grid');
     $('empty-state').hidden = items.length > 0;
     grid.innerHTML = items.map(cardHtml).join('');
-    $('grid-count').textContent = items.length
-      ? '共 ' + items.length + ' 件 · 更新于 ' + new Date().toISOString().slice(0, 10)
-      : '';
+    var total = state.source === 'live' && state.total ? state.total : items.length;
+    $('grid-count').textContent = items.length ? '共 ' + total + ' 件手艺' : '';
     renderStats(items);
     renderActiveFilter();
 
@@ -477,11 +500,11 @@
           var card = document.querySelector(
             '.skill-card[data-public-id="' + CSS.escape(s.public_id) + '"]');
           if (!card) return;
-          var top = card.querySelector('.card-top');
+          var top = card.querySelector('.skill-top');
           if (top && !top.querySelector('.card-version')) {
             var latest = versions.slice().sort(semverDesc)[0];
             var pill = document.createElement('span');
-            pill.className = 'card-version';
+            pill.className = 'card-version skill-price free';
             pill.textContent = 'v' + latest.version;
             top.appendChild(pill);
           }
@@ -629,58 +652,18 @@
       });
   }
 
-  /* ---------- hero 指令卡动画 ---------- */
-  function playMdCard() {
-    var body = $('md-body');
-    var status = $('md-status');
-    var footState = $('md-foot-state');
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    body.innerHTML = HERO_LINES.map(function (l) {
-      return '<span class="md-line' + (l.meta ? ' is-meta' : '') + '">' +
-        escapeHtml(l.text) + '</span>';
-    }).join('');
-
-    var lines = body.querySelectorAll('.md-line');
-
-    function finish() {
-      for (var i = 0; i < lines.length; i++) {
-        lines[i].classList.remove('is-reading');
-        lines[i].classList.add('is-read');
-      }
-      status.textContent = '已习得 ✓';
-      footState.classList.add('is-done');
-      footState.textContent = '✓ 已习得 — agent 现在会发邮件了';
-    }
-
-    if (reduce) { finish(); return; }
-
-    var i = 0;
-    var timer = setInterval(function () {
-      if (i > 0) lines[i - 1].classList.replace('is-reading', 'is-read');
-      if (i >= lines.length) {
-        clearInterval(timer);
-        finish();
-        return;
-      }
-      lines[i].classList.add('is-reading');
-      footState.textContent = '▍正在读第 ' + (i + 1) + ' 行…';
-      i++;
-    }, 420);
-  }
-
   /* ---------- 登录区 ---------- */
   function renderAuthArea() {
     var area = $('auth-area');
     var name = getName();
-    var myLink = '<a class="my-link" href="my.html">我的</a>';
+    var myLink = '<a class="top-link" href="my.html">我的</a>';
     if (name) {
-      area.innerHTML = (isAdmin() ? '<a class="admin-link" href="review.html">审核台</a>' : '') +
+      area.innerHTML = (isAdmin() ? '<a class="top-link admin-link" href="review.html">审核台</a>' : '') +
         myLink +
         '<span class="auth-name" title="已登录">' + escapeHtml(name) + '</span>' +
         '<button type="button" class="auth-logout" id="logout-btn">退出</button>';
     } else {
-      area.innerHTML = myLink + '<button type="button" class="btn btn-ghost" id="login-btn">登录</button>';
+      area.innerHTML = myLink + '<button type="button" class="btn btn-ghost btn-sm" id="login-btn">登录</button>';
     }
   }
 
@@ -950,17 +933,52 @@
       });
   }
 
+  /* ---------- 进场动效与导航高亮 ---------- */
+  function setupReveal() {
+    if (!('IntersectionObserver' in window) || prefersReducedMotion()) return;
+    var els = document.querySelectorAll('.section-head, .feature-card, .step, .cta-band, .format-note');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add('in-view');
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    els.forEach(function (el) {
+      el.classList.add('reveal');
+      io.observe(el);
+    });
+  }
+
+  function setupNavSpy() {
+    if (!('IntersectionObserver' in window)) return;
+    var links = {};
+    document.querySelectorAll('.topbar nav a[href^="#"]').forEach(function (a) {
+      links[a.getAttribute('href').slice(1)] = a;
+    });
+    var sections = ['why', 'skills', 'how', 'creator']
+      .map(function (id) { return $(id); })
+      .filter(Boolean);
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        Object.keys(links).forEach(function (id) {
+          links[id].classList.toggle('is-current', id === en.target.id);
+        });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    sections.forEach(function (s) { io.observe(s); });
+  }
+
   /* ---------- 事件 ---------- */
   function bindEvents() {
     $('search-form').addEventListener('submit', function (e) {
       e.preventDefault();
-      state.q = $('search-input').value;
+      state.q = $('search-input').value.trim();
       refresh();
-    });
-
-    $('filter-category').addEventListener('change', function (e) {
-      state.category = e.target.value;
-      refresh();
+      var target = $('skills');
+      if (target) target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
     });
 
     $('filter-tag').addEventListener('change', function (e) {
@@ -982,6 +1000,15 @@
     $('mode-tab-gh').addEventListener('click', function () { switchUploadMode('gh'); });
 
     document.addEventListener('click', function (e) {
+      // 分类 chip → 按 slug 筛选
+      var catChip = e.target.closest('.chip[data-cat]');
+      if (catChip) {
+        state.category = catChip.dataset.cat;
+        renderFilterSelects();
+        refresh();
+        return;
+      }
+
       // 卡片标签 → 按slug筛选
       var chip = e.target.closest('.card-tag');
       if (chip) {
@@ -1015,6 +1042,14 @@
       var dlid = e.target.closest('[data-dlid]');
       if (dlid) { downloadZip(dlid.dataset.dlid, dlid.dataset.fname); return; }
 
+      // 点击卡片空白处 → 进详情页
+      var cardEl = e.target.closest('.skill-card');
+      if (cardEl && !e.target.closest('a, button')) {
+        var cardLink = cardEl.querySelector('h3 a');
+        if (cardLink) location.href = cardLink.getAttribute('href');
+        return;
+      }
+
       // 登录 / 退出
       if (e.target.closest('#login-btn')) {
         switchAuthTab('login');
@@ -1028,7 +1063,7 @@
         toast('已退出登录。');
         return;
       }
-      if (e.target.closest('#upload-btn')) { openUpload(); return; }
+      if (e.target.closest('#upload-btn') || e.target.closest('[data-open-upload]')) { openUpload(); return; }
 
       // 弹窗关闭
       if (e.target.closest('[data-close-auth]')) { closeModal('auth-modal'); return; }
@@ -1052,6 +1087,14 @@
         closeModal('auth-modal');
         closeModal('upload-modal');
         closeModal('cli-drawer');
+      }
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && (e.key === 'k' || e.key === 'K')) {
+        var input = $('search-input');
+        if (input) {
+          e.preventDefault();
+          input.focus();
+          input.select();
+        }
       }
     });
   }
@@ -1081,8 +1124,10 @@
       if (nextUrl) toast('登录后会自动回到刚才那一页。');
     }
 
-    playMdCard();
     bindEvents();
+    $('sort-select').value = state.sort;
+    setupReveal();
+    setupNavSpy();
     loadEnums().then(function () {
       // 深链里的 slug 不存在时退回全部，避免下拉空着
       if (state.category !== 'all' && !enums.catNameBySlug[state.category]) state.category = 'all';
