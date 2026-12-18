@@ -1,0 +1,212 @@
+/* ============================================================
+   技能详情（skill.html）专属样式
+   公共暖色组件在 warm-detail.css；依赖 landing.css
+   ============================================================ */
+
+.detail-summary {
+  margin-top: 12px;
+  max-width: 62ch;
+  font-size: 15px;
+  line-height: 1.8;
+  color: #8a624c;
+  letter-spacing: .02em;
+}
+
+.detail-meta .meta-cat {
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 138, 61, .35);
+  background: rgba(255, 255, 255, .65);
+  color: #c25a2a;
+  text-decoration: none;
+  transition: background .2s, border-color .2s;
+}
+.detail-meta .meta-cat:hover {
+  background: #fff;
+  border-color: rgba(255, 138, 61, .7);
+}
+.detail-meta .meta-rating::before { content: "★ "; color: #ff8a3d; }
+
+/* ---------- 预览 / 原文切换 ---------- */
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 138, 61, .13);
+  flex: none;
+}
+.seg button {
+  border: none;
+  background: transparent;
+  padding: 6px 15px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: #a05a3a;
+  cursor: pointer;
+  transition: background .18s, color .18s, box-shadow .18s;
+}
+.seg button:hover { color: #c2472b; }
+.seg button.is-active {
+  background: #fffaf3;
+  color: #c2472b;
+  box-shadow: 0 5px 12px -8px rgba(160, 70, 30, .55);
+}
+
+/* ---------- README 原文 ---------- */
+.readme-raw {
+  margin: 0;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: #fff1e2;
+  border: 1.5px solid rgba(255, 138, 61, .2);
+  color: #5b3a27;
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.75;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ---------- 评分 ---------- */
+.rating-score {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.rating-num {
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1;
+  color: #c2472b;
+  letter-spacing: .01em;
+}
+.rating-max {
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: #a3745a;
+}
+.rating-count {
+  margin-left: auto;
+  font-size: 12.5px;
+  color: #a3745a;
+}
+.star-picker {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin: 14px 0 12px;
+}
+.star-picker .star {
+  flex: none;
+  padding: 2px 0;
+  border: none;
+  background: none;
+  font-size: 19px;
+  line-height: 1;
+  color: #e4c6b2;
+  cursor: pointer;
+  transition: color .12s ease, transform .12s ease;
+}
+.star-picker .star:hover { transform: translateY(-1px); color: #ff6b57; }
+.star-picker .star.is-on { color: #ff8a3d; }
+.star-picker .star:focus-visible {
+  outline: 1.5px solid rgba(255, 138, 61, .6);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.rating-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rating-picked {
+  font-size: 12.5px;
+  color: #8a624c;
+  line-height: 1.5;
+}
+.rating-submit {
+  flex: none;
+  padding: 9px 20px;
+  font-size: 13px;
+  letter-spacing: .04em;
+}
+.rating-submit:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ---------- 标签 ---------- */
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.tag-row a {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 138, 61, .13);
+  color: #a05a3a;
+  font-size: 12.5px;
+  text-decoration: none;
+  transition: background .2s, color .2s;
+}
+.tag-row a:hover {
+  background: rgba(255, 138, 61, .24);
+  color: #c2472b;
+}
+
+/* ---------- 版本列表 ---------- */
+.version-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.version-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(255, 138, 61, .18);
+}
+.version-item:first-child { border-top: none; padding-top: 0; }
+.version-item:last-child { padding-bottom: 0; }
+.version-item .v-ver {
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.version-item .v-dir {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #a3745a;
+}
+.version-item.is-latest .v-ver { color: #c2472b; }
+.dl-link {
+  flex: none;
+  padding: 4px 13px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 138, 61, .4);
+  background: rgba(255, 255, 255, .65);
+  color: #c25a2a;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  cursor: pointer;
+  transition: background .18s, border-color .18s, color .18s;
+}
+.dl-link:hover {
+  background: #fff;
+  border-color: rgba(255, 138, 61, .8);
+  color: #c2472b;
+}

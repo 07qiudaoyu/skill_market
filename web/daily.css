@@ -1,0 +1,191 @@
+/* ============================================================
+   每日一报（daily.html / daily-detail.html）专属样式
+   公共暖色组件在 warm-detail.css；依赖 landing.css
+   ============================================================ */
+
+/* ============================================================
+   列表页
+   ============================================================ */
+.daily-head { margin-bottom: 30px; }
+.daily-head .eyebrow { margin-top: 0; margin-bottom: 16px; }
+.daily-title {
+  font-size: clamp(34px, 5vw, 52px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: .03em;
+  color: var(--ink);
+}
+.daily-lede {
+  margin-top: 12px;
+  max-width: 44em;
+  font-size: 15.5px;
+  line-height: 1.8;
+  color: var(--ink-soft);
+  letter-spacing: .02em;
+}
+
+.daily-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.daily-item {
+  background: rgba(255, 255, 255, .68);
+  border: 1px solid rgba(255, 255, 255, .95);
+  border-radius: 24px;
+  box-shadow: 0 18px 40px -28px rgba(180, 90, 50, .42);
+  transition: transform .22s ease, box-shadow .22s ease;
+}
+.daily-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 24px 44px -24px rgba(180, 90, 50, .52);
+}
+.daily-item-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px 28px;
+  color: inherit;
+  text-decoration: none;
+}
+.daily-item-main { min-width: 0; }
+.daily-date {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(255, 138, 61, .14);
+  color: #c25a2a;
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+.daily-item-title {
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: .02em;
+  color: var(--ink);
+  transition: color .2s;
+}
+.daily-item-link:hover .daily-item-title { color: #d0562c; }
+
+.daily-item-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+  text-align: right;
+}
+.daily-like-count {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(255, 138, 61, .14);
+  color: #c2472b;
+  font-size: 13px;
+  font-weight: 700;
+}
+.daily-like-count::before { content: "♥ "; color: #ff6b57; }
+.daily-top-likers {
+  max-width: 18em;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #a3745a;
+  overflow-wrap: anywhere;
+}
+
+.empty-state.daily-empty-panel {
+  padding: 48px 24px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, .55);
+  border: 1.5px dashed rgba(255, 138, 61, .35);
+}
+
+/* ============================================================
+   详情页
+   ============================================================ */
+.detail-meta .daily-meta-likes::before { content: "♥ "; color: #ff6b57; }
+.daily-edit-btn { padding: 9px 18px; font-size: 13px; }
+
+/* ---------- 点赞侧栏 ---------- */
+.daily-like-btn {
+  gap: 8px;
+  padding: 13px 20px;
+  font-size: 15px;
+  letter-spacing: .04em;
+}
+.daily-like-btn .like-heart { font-size: 15px; line-height: 1; }
+.daily-like-btn .like-count {
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: .9;
+}
+.daily-like-btn.is-liked {
+  background: #fff1e2;
+  color: #c2472b;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 138, 61, .5);
+}
+.daily-like-btn.is-liked:hover {
+  box-shadow: inset 0 0 0 1.5px rgba(255, 138, 61, .7), 0 10px 22px -14px rgba(230, 100, 60, .5);
+}
+.daily-like-btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.daily-likers {
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #8a624c;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 开发者编辑区 ---------- */
+.daily-editor textarea {
+  width: 100%;
+  min-height: 320px;
+  padding: 16px 18px;
+  border: 1.5px solid rgba(255, 138, 61, .35);
+  border-radius: 16px;
+  background: #fffdf9;
+  color: var(--ink);
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.75;
+  resize: vertical;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.daily-editor textarea:focus {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(255, 138, 61, .18);
+}
+.daily-editor textarea::placeholder { color: #b98d74; }
+.daily-editor .form-error { margin-bottom: 12px; }
+.daily-editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.daily-editor-actions .btn { padding: 11px 26px; font-size: 14px; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 640px) {
+  .daily-item-link { flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px; }
+  .daily-item-side {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    text-align: left;
+  }
+  .daily-top-likers { max-width: none; }
+}

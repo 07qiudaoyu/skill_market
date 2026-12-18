@@ -1,16 +1,23 @@
-#“所有请求都会经过的门卫”
-from fastapi.security import HTTPBearer
-from fastapi.security import HTTPAuthorizationCredentials
-from fastapi import Depends
+from typing import Optional
+
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+
 from app.core.security import check_token
-from fastapi import HTTPException
-Token=HTTPBearer()#拿到token
+
+Token = HTTPBearer(auto_error=False)
+
+
 async def header_token(
-credentials:HTTPAuthorizationCredentials = Depends(Token)#单从后端里面拿，不走前端
-        
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(Token)
 ):
-    token=credentials.credentials#拿到前端的token
-    payload=check_token(token)
+    if credentials is None:
+        raise HTTPException(
+            status_code=401,
+            detail="未登录，缺少token"
+        )
+    token = credentials.credentials
+    payload = check_token(token)
     if not payload:
         raise HTTPException(
             status_code=401,

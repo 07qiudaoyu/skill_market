@@ -105,7 +105,7 @@
       area.innerHTML = '<span class="auth-name" title="已登录">' + escapeHtml(name) + '</span>' +
         '<button type="button" class="auth-logout" id="logout-btn">退出</button>';
     } else {
-      area.innerHTML = '<button type="button" class="btn btn-ghost" id="login-btn">登录</button>';
+      area.innerHTML = '<button type="button" class="btn btn-ghost btn-sm" id="login-btn">登录</button>';
     }
   }
 
