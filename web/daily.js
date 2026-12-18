@@ -1,17 +1,22 @@
 /* ============================================================
    每日一报 · 列表
-   - GET /api/v1/daily_reports/list（Authorization: Bearer）
+   - GET  /api/v1/daily_reports/list（Authorization: Bearer）
+   - POST /api/v1/daily_reports/create   仅开发者（JWT developer=1）
    - 游客直接踢回首页登录，next 回跳到本页
    - 点一条进 daily-detail.html?id=
    ============================================================ */
 (function () {
   'use strict';
 
-  var API = '/api/v1/daily_reports/list';
+  var API = {
+    list: '/api/v1/daily_reports/list',
+    create: '/api/v1/daily_reports/create'
+  };
   var LS_TOKEN = 'skm_token';
   var LS_NAME = 'skm_name';
 
   var $ = function (id) { return document.getElementById(id); };
+  var creating = false;
 
   function escapeHtml(s) {
     return String(s == null ? '' : s)
@@ -37,12 +42,23 @@
 
   function getToken() { return localStorage.getItem(LS_TOKEN) || ''; }
 
-  function isTokenExpired(token) {
+  function decodeJwt(token) {
     try {
       var part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-      var payload = JSON.parse(decodeURIComponent(escape(atob(part))));
-      return typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now();
-    } catch (e) { return true; }
+      while (part.length % 4) part += '=';
+      return JSON.parse(decodeURIComponent(escape(atob(part))));
+    } catch (e) { return null; }
+  }
+
+  function isTokenExpired(token) {
+    var payload = decodeJwt(token);
+    return !payload || (typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now());
+  }
+
+  /* 只用来决定是否显示「发布日报」入口，权限仍以后端 403 为准 */
+  function isDeveloper() {
+    var payload = decodeJwt(getToken());
+    return !!payload && Number(payload.developer) === 1;
   }
 
   function clearSession() {
@@ -53,6 +69,11 @@
   function goLogin() {
     var next = location.pathname + location.search;
     location.replace('index.html?login=1&next=' + encodeURIComponent(next));
+  }
+
+  function authFailed() {
+    clearSession();
+    goLogin();
   }
 
   var toastTimer = null;
@@ -116,7 +137,7 @@
     }
 
     showState('loading');
-    fetch(API, { headers: { Authorization: 'Bearer ' + token } })
+    fetch(API.list, { headers: { Authorization: 'Bearer ' + token } })
       .then(readApiResponse)
       .then(function (r) {
         if (r.status === 401 || r.status === 403) {
@@ -134,6 +155,86 @@
       });
   }
 
+  /* ---------- 发布日报（仅开发者） ---------- */
+  function todayStr() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+
+  function showCreateError(message) {
+    $('create-error').textContent = message;
+    $('create-error').hidden = false;
+  }
+
+  function resetCreateButton() {
+    $('create-submit').disabled = false;
+    $('create-submit').textContent = '发布';
+  }
+
+  function openCreate() {
+    if (!isDeveloper()) return;
+    $('create-form').reset();
+    $('create-error').hidden = true;
+    $('create-date').value = todayStr();
+    resetCreateButton();
+    $('create-modal').hidden = false;
+    $('create-title-input').focus();
+  }
+
+  function closeCreate() {
+    if (creating) return;
+    $('create-modal').hidden = true;
+  }
+
+  function submitCreate(e) {
+    e.preventDefault();
+    if (creating) return;
+    var reportDate = $('create-date').value;
+    var title = $('create-title-input').value.trim();
+    var content = $('create-content').value;
+    if (!reportDate) { showCreateError('请选择日期。'); return; }
+    if (!title) { showCreateError('标题不能为空。'); return; }
+    if (title.length > 100) { showCreateError('标题不能超过 100 个字。'); return; }
+    if (!content.trim()) { showCreateError('正文不能为空。'); return; }
+
+    creating = true;
+    $('create-error').hidden = true;
+    $('create-submit').disabled = true;
+    $('create-submit').textContent = '发布中…';
+
+    fetch(API.create, {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + getToken(),
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ report_date: reportDate, title: title, content: content })
+    })
+      .then(readApiResponse)
+      .then(function (r) {
+        if (r.status === 401) { authFailed(); return; }
+        if (!r.ok) {
+          creating = false;
+          resetCreateButton();
+          showCreateError(apiError(r.data, r.status === 409 ? '该日期的日报已存在。' : '发布没成功，稍后再试。'));
+          return;
+        }
+        creating = false;
+        $('create-modal').hidden = true;
+        toast('日报发布成功');
+        load();
+      })
+      .catch(function (err) {
+        creating = false;
+        resetCreateButton();
+        showCreateError(err && err.name !== 'TypeError' && err.message
+          ? err.message
+          : '后端没有响应，稍后再试。');
+      });
+  }
+
   function bindEvents() {
     document.addEventListener('click', function (e) {
       if (e.target.closest('#daily-retry')) { load(); return; }
@@ -142,13 +243,22 @@
         clearSession();
         toast('已退出登录，请重新登录。');
         goLogin();
+        return;
       }
+      if (e.target.closest('#create-open')) { openCreate(); return; }
+      if (e.target.closest('[data-close-create]')) closeCreate();
+    });
+
+    $('create-form').addEventListener('submit', submitCreate);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !$('create-modal').hidden) closeCreate();
     });
   }
 
   function init() {
     renderAuthArea();
     bindEvents();
+    $('create-open').hidden = !isDeveloper();
     load();
   }
 

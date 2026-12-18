@@ -77,7 +77,10 @@
     <div id="daily-content" hidden>
       <header class="daily-head">
         <p class="eyebrow"><i aria-hidden="true"></i>DAILY REPORT · 每日一报</p>
-        <h1 class="daily-title">每日一报</h1>
+        <div class="daily-title-row">
+          <h1 class="daily-title">每日一报</h1>
+          <button class="btn btn-primary daily-create-btn" id="create-open" type="button" hidden>发布日报</button>
+        </div>
         <p class="daily-lede">每天一篇 Markdown，讲透一个 AI 小主题。点开就能读，读完顺手点个赞。</p>
       </header>
 
@@ -90,6 +93,38 @@
     </div>
 
   </main>
+
+  <div class="modal" id="create-modal" hidden>
+    <div class="modal-backdrop" data-close-create></div>
+    <div class="modal-panel modal-panel--wide" role="dialog" aria-modal="true" aria-labelledby="create-modal-title">
+      <button class="modal-close" type="button" data-close-create aria-label="关闭">×</button>
+      <h2 class="modal-title" id="create-modal-title">发布新日报</h2>
+      <form class="create-form" id="create-form" novalidate>
+        <p class="form-error" id="create-error" hidden></p>
+        <div class="create-fields">
+          <div class="form-field">
+            <label for="create-date">日期</label>
+            <input type="date" id="create-date" required>
+          </div>
+          <div class="form-field">
+            <label for="create-title-input">标题</label>
+            <input type="text" id="create-title-input" required maxlength="100"
+                   autocomplete="off" placeholder="今天聊点什么？">
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="create-content">正文（Markdown）</label>
+          <textarea id="create-content" rows="14" required spellcheck="false"
+                    placeholder="# 今天的主题&#10;&#10;正文用 Markdown 写……"></textarea>
+        </div>
+        <div class="create-actions">
+          <button class="btn btn-primary" id="create-submit" type="submit">发布</button>
+          <button class="btn btn-ghost" type="button" data-close-create>取消</button>
+        </div>
+        <p class="form-hint">发布后所有人可见，同一天只能有一篇日报。</p>
+      </form>
+    </div>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 

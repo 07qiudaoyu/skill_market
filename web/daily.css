@@ -8,6 +8,19 @@
    ============================================================ */
 .daily-head { margin-bottom: 30px; }
 .daily-head .eyebrow { margin-top: 0; margin-bottom: 16px; }
+.daily-title-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.daily-create-btn {
+  flex: none;
+  padding: 11px 24px;
+  font-size: 14px;
+  letter-spacing: .04em;
+}
 .daily-title {
   font-size: clamp(34px, 5vw, 52px);
   font-weight: 900;
@@ -177,8 +190,50 @@
 }
 .daily-editor-actions .btn { padding: 11px 26px; font-size: 14px; }
 
+/* ---------- 发布日报弹窗 ---------- */
+.create-form { display: flex; flex-direction: column; gap: 14px; }
+.create-fields {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 14px;
+}
+#create-form input[type="date"],
+#create-form textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid rgba(255, 138, 61, .35);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+#create-form input[type="date"]:focus,
+#create-form textarea:focus {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(255, 138, 61, .18);
+}
+#create-form textarea {
+  min-height: 280px;
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.75;
+  resize: vertical;
+}
+#create-form textarea::placeholder { color: #b98d74; }
+.create-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.create-actions .btn { padding: 11px 26px; font-size: 14px; }
+.create-actions .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
 /* ---------- 响应式 ---------- */
 @media (max-width: 640px) {
+  .create-fields { grid-template-columns: 1fr; }
   .daily-item-link { flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px; }
   .daily-item-side {
     flex-direction: row;
