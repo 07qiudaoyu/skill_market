@@ -1,6 +1,6 @@
 
-from datetime import datetime
-from pydantic import BaseModel
+from datetime import date, datetime
+from pydantic import BaseModel, Field
 from enum import Enum
 from fastapi import UploadFile
 class SkillSearchParams(BaseModel):
@@ -98,5 +98,35 @@ class Skill_Detail_Response(BaseModel):#技能详情页：只暴露已发布技�
     owner_name: str | None = None
 
 
-  
+#----------------------------------------------
+class SkillRecommendRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
 
+
+class SkillRecommendItem(BaseModel):
+    public_id: str
+    slug: str
+    display_name: str
+    summary: str
+    reason: str
+
+
+class SkillRecommendUsage(BaseModel):
+    limit: int
+    used: int
+    remaining: int
+    reset_date: date
+
+
+class SkillRecommendResponse(BaseModel):
+    message: str
+    items: list[SkillRecommendItem]
+    usage: SkillRecommendUsage
+
+
+class SkillRecommendUsageResponse(BaseModel):
+    message: str
+    usage: SkillRecommendUsage
+
+
+  

@@ -1,4 +1,5 @@
 from datetime import date
+from typing import Optional
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -41,6 +42,18 @@ class DailyReportListItem(BaseModel):
 class DailyReportListResponse(BaseModel):
     message: str
     items: list[DailyReportListItem]
+
+
+class DailyReportPreviewItem(BaseModel):
+    id: int
+    report_date: date
+    title: str
+    excerpt: str
+
+
+class DailyReportPreviewResponse(BaseModel):
+    message: str
+    item: Optional[DailyReportPreviewItem] = None
 
 
 class DailyReportDetailResponse(BaseModel):

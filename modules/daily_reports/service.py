@@ -1,4 +1,5 @@
 import os
+import re
 import tempfile
 from datetime import datetime
 
@@ -9,6 +10,46 @@ from urllib3.exceptions import HTTPError as Urllib3HTTPError
 
 import db.minio_content
 from .repository import DailyReportRepository
+
+
+def _markdown_excerpt(content: str, title: str = "", limit: int = 120) -> str:
+    text = content.replace("\r\n", "\n").replace("\r", "\n")
+    if text.startswith("---\n"):
+        end = text.find("\n---", 4)
+        if end != -1:
+            text = text[end + 4:]
+    raw_lines = text.split("\n")
+    if title:
+        for idx, line in enumerate(raw_lines):
+            stripped = line.strip()
+            if not stripped:
+                continue
+            heading = re.match(r"^#{1,6}\s+(.*)$", stripped)
+            if heading and heading.group(1).strip() == title.strip():
+                raw_lines.pop(idx)
+            break
+    text = re.sub(r"```.*?```", " ", "\n".join(raw_lines), flags=re.S)
+    text = re.sub(r"`([^`]*)`", r"\1", text)
+    text = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", text)
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"<[^>]+>", " ", text)
+    lines = []
+    for line in text.split("\n"):
+        line = line.strip()
+        if not line or re.fullmatch(r"[-*_]{3,}", line):
+            continue
+        if "-" in line and re.fullmatch(r"\|?[\s:\-|]+\|?", line):
+            continue
+        line = re.sub(r"^#{1,6}\s*", "", line)
+        line = re.sub(r"^>\s*", "", line)
+        line = re.sub(r"^([-*+]|\d+\.)\s+", "", line)
+        line = re.sub(r"\[[ xX]\]\s*", "", line)
+        lines.append(line.replace("|", " "))
+    plain = re.sub(r"\*\*|__|\*|_|~~", "", " ".join(lines))
+    plain = re.sub(r"\s+", " ", plain).strip()
+    if len(plain) > limit:
+        plain = plain[:limit].rstrip() + "…"
+    return plain
 
 
 class DailyReportService:
@@ -89,6 +130,21 @@ class DailyReportService:
                 "top_likers": first_likers.get(r["id"], []),
             })
         return {"message": "日报列表查询成功", "items": items}
+
+    def latest_preview(self):
+        report = self.repository.get_latest_report()
+        if not report:
+            return {"message": "暂无日报", "item": None}
+        content = self._download_markdown(report["object_key"])
+        return {
+            "message": "最新日报预览查询成功",
+            "item": {
+                "id": report["id"],
+                "report_date": report["report_date"],
+                "title": report["title"],
+                "excerpt": _markdown_excerpt(content, title=report["title"]),
+            },
+        }
 
     def get_detail(self, report_id: int, payload: dict):
         report = self.repository.get_report(report_id)

@@ -63,11 +63,89 @@
           <label class="visually-hidden" for="search-input">搜索技能</label>
           <input type="search" id="search-input" placeholder="搜索技能…" autocomplete="off" title="按 ⌘K / Ctrl+K 快速聚焦" />
         </form>
+        <div class="why-wrap" id="why-wrap">
+          <button type="button" class="why-trigger" id="why-trigger"
+                  aria-haspopup="dialog" aria-expanded="false" aria-controls="why-panel"
+                  aria-label="市集有什么？" title="市集有什么？">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 1.6 L14.7 9.3 L22.4 12 L14.7 14.7 L12 22.4 L9.3 14.7 L1.6 12 L9.3 9.3 Z"/>
+            </svg>
+          </button>
+          <svg class="why-doodle" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path class="why-doodle-star s1" d="M52 1.5 l3.6 8.1 L63.7 13.2 l-8.1 3.6 L52 24.9 l-3.6-8.1 L40.3 13.2 l8.1-3.6 Z"/>
+            <path class="why-doodle-star s2" d="M10.5 38.5 l3 6.8 L20.3 48.3 l-6.8 3 L10.5 58.1 l-3-6.8 L.7 48.3 l6.8-3 Z"/>
+            <path class="why-doodle-swash" d="M8 55 C22 63 46 63 58 53"/>
+          </svg>
+        </div>
         <div class="auth-area" id="auth-area"></div>
         <button class="topbar-cta topbar-upload" id="upload-btn" type="button">上传技能</button>
       </div>
     </div>
   </header>
+
+  <!-- 市集亮点浮层 -->
+  <div class="why-panel" id="why-panel" role="dialog" aria-label="市集有什么？" hidden>
+    <div class="why-head">
+      <span class="why-kicker">WHY SKILL MARKET</span>
+      <h2>也许你正需要</h2>
+      <p class="why-sub">找技能、装技能、读日报、发布作品——都在这一个地方。</p>
+      <button type="button" class="why-close" data-close-why aria-label="关闭">×</button>
+    </div>
+    <div class="why-grid">
+      <article class="why-card">
+        <span class="why-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="3"/>
+            <path d="M7 9h6M7 13h10M7 16.5h7"/>
+          </svg>
+        </span>
+        <div>
+          <h3>每日一报</h3>
+          <p>每天一篇 AI 小主题，登录后可读全文、点赞追更；首页入口一眼就能看到。</p>
+        </div>
+      </article>
+      <article class="why-card">
+        <span class="why-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10.5" cy="10.5" r="6"/>
+            <path d="M15 15l5 5M10.5 7.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/>
+          </svg>
+        </span>
+        <div>
+          <h3>AI 搜索</h3>
+          <p>一句话说清需求，AI 从市集里帮你挑合适的 Skill 并给出理由；每月 20 次机会，每月 1 日重置。</p>
+        </div>
+      </article>
+      <article class="why-card">
+        <span class="why-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 15V5M8 9l4-4 4 4"/>
+            <path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/>
+          </svg>
+        </span>
+        <div>
+          <h3>GitHub 上传</h3>
+          <p>贴个 GitHub 仓库地址自动导入上架，不用手动打包；也支持直接上传 zip，审核通过就出现在市集。</p>
+        </div>
+      </article>
+      <article class="why-card">
+        <span class="why-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="3"/>
+            <path d="M7 9l3 3-3 3M13 15h4"/>
+          </svg>
+        </span>
+        <div>
+          <h3>CLI 工具</h3>
+          <p>用 skillctl 一行命令管理技能：list、search、install、upgrade、uninstall，支持 JSON 输出，方便接入脚本或 agent。</p>
+        </div>
+      </article>
+    </div>
+    <div class="why-foot">
+      <a class="why-link" href="guide.html">新手指南 · 7 站上手 →</a>
+      <button class="why-link" type="button" data-open-cli>安装 CLI 工具 →</button>
+    </div>
+  </div>
 
   <main>
     <!-- ==================== 首屏 ==================== -->
@@ -163,6 +241,34 @@
         </a>
         <button class="btn btn-ghost" type="button" data-open-upload>提交 Skill</button>
         <a class="btn btn-ghost" href="guide.html">新手启程 · 7 站上手</a>
+      </div>
+      <div class="hero-tools">
+        <div class="ai-pick-quick" id="ai-pick">
+          <div class="ai-pick-quick-head">
+            <span class="ai-pick-quick-tag">AI PICK · 不知道装哪个？</span>
+            <span class="ai-pick-quota" id="ai-pick-quota">每月 20 次</span>
+            <button type="button" class="ai-pick-example-link"
+                    data-ai-example="我想开发一个 skill market，要用到哪些 skill">试试：我想开发一个 skill market，要用到哪些 skill</button>
+          </div>
+          <form class="ai-pick-form" id="ai-pick-form" novalidate>
+            <label class="visually-hidden" for="ai-pick-input">描述你的需求</label>
+            <input class="ai-pick-input" id="ai-pick-input" type="text" maxlength="500" autocomplete="off"
+                   placeholder="一句话描述需求，比如：我想开发一个 skill market…">
+            <button class="btn btn-primary ai-pick-submit" id="ai-pick-submit" type="submit">AI 帮我选</button>
+          </form>
+        </div>
+        <a class="daily-promo" href="daily.html" id="daily-promo" aria-label="每日一报：每天一篇 AI 小主题，读完顺手点个赞">
+          <img class="daily-promo-art" src="assets/daily-report.png" alt="" width="68" height="68">
+          <span class="daily-promo-text">
+            <span class="daily-promo-head">
+              <span class="daily-promo-tag">DAILY REPORT · 每日一报</span>
+              <span class="daily-promo-date" id="daily-promo-date"></span>
+            </span>
+            <strong class="daily-promo-title" id="daily-promo-title">每天一篇 AI 小主题，读完顺手点个赞</strong>
+            <span class="daily-promo-excerpt" id="daily-promo-excerpt" hidden></span>
+          </span>
+          <span class="daily-promo-cta">读今天这篇 →</span>
+        </a>
       </div>
       <div class="stats" aria-live="polite">
         <div class="stat"><b id="stat-skills">—</b><span>上架 Skill</span></div>
@@ -609,6 +715,36 @@ skillctl skill install how-use-to-skillctl --target qoder</pre>
         </section>
       </div>
     </aside>
+  </div>
+
+  <!-- ========== AI 帮你挑 Skill 结果窗 ========== -->
+  <div class="modal" id="ai-pick-modal" hidden>
+    <div class="modal-backdrop" data-close-ai></div>
+    <div class="modal-panel modal-panel--wide" role="dialog" aria-modal="true" aria-labelledby="ai-pick-modal-title">
+      <button class="modal-close" type="button" data-close-ai aria-label="关闭">×</button>
+      <h2 class="modal-title" id="ai-pick-modal-title">AI 帮你挑 Skill</h2>
+      <p class="ai-pick-question" id="ai-pick-question"></p>
+      <p class="ai-pick-usage-note" id="ai-pick-usage-note"></p>
+
+      <p class="form-error ai-pick-error" id="ai-pick-error" hidden></p>
+
+      <div class="ai-pick-loading" id="ai-pick-loading" hidden role="status">
+        <i class="ai-pick-spinner" aria-hidden="true"></i>
+        <span>AI 正在翻市集、挑技能，最多等半分钟…</span>
+      </div>
+
+      <div class="ai-pick-results" id="ai-pick-results" hidden aria-live="polite">
+        <p class="ai-pick-message" id="ai-pick-message"></p>
+        <div class="ai-pick-list" id="ai-pick-list"></div>
+      </div>
+
+      <div class="ai-pick-modal-foot" aria-label="换个问法">
+        <span>换个问法试试</span>
+        <button type="button" class="ai-pick-example" data-ai-example="我想开发一个 skill market，要用到哪些 skill">我想开发一个 skill market，要用到哪些 skill</button>
+        <button type="button" class="ai-pick-example" data-ai-example="帮我把仓库打包成规范的 Skill 并发布">帮我把仓库打包成规范的 Skill 并发布</button>
+        <button type="button" class="ai-pick-example" data-ai-example="怎么用命令行管理市集里的 Skill">怎么用命令行管理市集里的 Skill</button>
+      </div>
+    </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

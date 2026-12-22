@@ -19,7 +19,10 @@
     upload:         '/api/v1/skills/upload_zip',
     github:         '/api/v1/skills/GitHub_post',
     allTags:        '/api/v1/skills/All_Tags',
-    allCategories:  '/api/v1/skills/All_categories'
+    allCategories:  '/api/v1/skills/All_categories',
+    dailyPreview:   '/api/v1/daily_reports/preview_latest',
+    recommend:      '/api/v1/skills/recommend',
+    recommendUsage: '/api/v1/skills/recommend_usage'
   };
 
   var LS_TOKEN = 'skm_token';
@@ -242,6 +245,206 @@
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
     });
+  }
+
+  /* ---------- 首屏每日一报入口：游客可见最新一报开头 ---------- */
+  function loadDailyPromo() {
+    if (!$('daily-promo')) return;
+    fetchJson(API.dailyPreview).then(function (data) {
+      var item = data && data.item;
+      if (!item) return;
+      if (item.report_date) $('daily-promo-date').textContent = item.report_date;
+      if (item.title) $('daily-promo-title').textContent = item.title;
+      if (item.excerpt) {
+        var excerpt = $('daily-promo-excerpt');
+        excerpt.textContent = item.excerpt;
+        excerpt.hidden = false;
+      }
+    }).catch(function () { /* 接口不可用时保留默认文案 */ });
+  }
+
+  /* ---------- AI 帮你挑 Skill（POST /skills/recommend，需登录） ---------- */
+  var aiPickLoading = false;
+  var aiPickReqId = 0;
+  var AI_PICK_DEFAULT_LIMIT = 20;
+  var aiPickUsage = { limit: AI_PICK_DEFAULT_LIMIT, used: 0, remaining: AI_PICK_DEFAULT_LIMIT, resetDate: '' };
+  var aiPickUsageKnown = false;
+  var aiPickUsageVersion = 0;
+
+  function formatAiPickReset(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    if (!m) return '';
+    return Number(m[2]) + ' 月 ' + Number(m[3]) + ' 日重置';
+  }
+
+  function renderAiPickUsage() {
+    var token = getToken();
+    var loggedIn = !!token && !isTokenExpired(token);
+    if (!loggedIn) aiPickUsageKnown = false;
+    var quota = $('ai-pick-quota');
+    if (quota) {
+      quota.textContent = loggedIn && aiPickUsageKnown
+        ? '本月剩 ' + aiPickUsage.remaining + '/' + aiPickUsage.limit + ' 次'
+        : '每月 ' + aiPickUsage.limit + ' 次';
+      quota.title = '每个账号每月 ' + aiPickUsage.limit + ' 次机会，每月 1 日重置';
+    }
+    var note = $('ai-pick-usage-note');
+    if (note) {
+      var resetText = formatAiPickReset(aiPickUsage.resetDate);
+      note.textContent = loggedIn && aiPickUsageKnown
+        ? '本月还剩 ' + aiPickUsage.remaining + ' / ' + aiPickUsage.limit + ' 次' +
+          (resetText ? ' · ' + resetText : ' · 每月 1 日重置')
+        : '每个账号每月 ' + aiPickUsage.limit + ' 次机会 · 每月 1 日重置';
+    }
+  }
+
+  function applyAiPickUsage(usage) {
+    if (!usage || typeof usage !== 'object') return;
+    var limit = Number(usage.limit);
+    var used = Number(usage.used);
+    var remaining = Number(usage.remaining);
+    if (!(limit > 0) || !(used >= 0) || !(remaining >= 0)) return;
+    aiPickUsage.limit = limit;
+    aiPickUsage.used = used;
+    aiPickUsage.remaining = remaining;
+    if (typeof usage.reset_date === 'string') aiPickUsage.resetDate = usage.reset_date;
+    aiPickUsageKnown = true;
+    renderAiPickUsage();
+  }
+
+  function loadAiPickUsage() {
+    renderAiPickUsage();
+    if (!$('ai-pick-quota')) return;
+    var token = getToken();
+    if (!token || isTokenExpired(token)) return;
+    var version = ++aiPickUsageVersion;
+    fetch(API.recommendUsage, {
+      headers: { 'Authorization': 'Bearer ' + token }
+    })
+      .then(readApiResponse)
+      .then(function (r) {
+        if (version !== aiPickUsageVersion || !r.ok) return;
+        applyAiPickUsage(r.data && r.data.usage);
+      })
+      .catch(function () {});
+  }
+
+  function setAiPickLoading(on) {
+    aiPickLoading = on;
+    $('ai-pick-submit').disabled = on;
+    $('ai-pick-submit').textContent = on ? 'AI 正在挑…' : 'AI 帮我选';
+    $('ai-pick-input').disabled = on;
+    $('ai-pick-loading').hidden = !on;
+  }
+
+  function showAiPickError(message) {
+    $('ai-pick-error').textContent = message;
+    $('ai-pick-error').hidden = false;
+  }
+
+  function openAiPickModal(question) {
+    $('ai-pick-question').textContent = '你问：' + question;
+    $('ai-pick-error').hidden = true;
+    $('ai-pick-results').hidden = true;
+    $('ai-pick-list').innerHTML = '';
+    openModal('ai-pick-modal');
+  }
+
+  function closeAiPickModal() {
+    aiPickReqId += 1;
+    if (aiPickLoading) setAiPickLoading(false);
+    closeModal('ai-pick-modal');
+  }
+
+  function aiPickCardHtml(item) {
+    var href = 'skill.html?public_id=' + encodeURIComponent(item.public_id || '');
+    return '<article class="ai-pick-card">' +
+        '<div class="ai-pick-card-head">' +
+          '<h3><a href="' + href + '">' + escapeHtml(item.display_name || '未命名技能') + '</a></h3>' +
+          '<a class="ai-pick-go" href="' + href + '">看详情 →</a>' +
+        '</div>' +
+        '<p class="ai-pick-reason"><span>推荐理由</span>' + escapeHtml(item.reason || '') + '</p>' +
+        (item.summary ? '<p class="ai-pick-summary">' + escapeHtml(item.summary) + '</p>' : '') +
+      '</article>';
+  }
+
+  function renderAiPickResult(data) {
+    var items = data && Array.isArray(data.items) ? data.items : [];
+    var msg = data && typeof data.message === 'string' ? data.message : '';
+    var messageEl = $('ai-pick-message');
+    var listEl = $('ai-pick-list');
+    if (items.length) {
+      messageEl.classList.remove('is-empty');
+      messageEl.textContent = '为你挑到 ' + items.length + ' 个技能：';
+      listEl.innerHTML = items.map(aiPickCardHtml).join('');
+    } else {
+      messageEl.classList.add('is-empty');
+      messageEl.textContent = msg || '没找到合适的技能，可以再说具体点。';
+      listEl.innerHTML = '';
+    }
+    $('ai-pick-results').hidden = false;
+  }
+
+  function submitAiPick(rawQuestion) {
+    if (aiPickLoading) return;
+    var input = $('ai-pick-input');
+    var question = String(rawQuestion == null ? input.value : rawQuestion).trim();
+    if (!question) { toast('先说说你想让 AI 帮你做什么。'); input.focus(); return; }
+    if (question.length > 500) { toast('问题有点长，控制在 500 字以内。'); input.focus(); return; }
+
+    var token = getToken();
+    if (!token || isTokenExpired(token)) {
+      if (token) {
+        clearSession();
+        renderAuthArea();
+      }
+      requireLogin('登录后才能让 AI 帮你挑技能。', function () { submitAiPick(question); });
+      return;
+    }
+
+    input.value = question;
+    openAiPickModal(question);
+    setAiPickLoading(true);
+    var reqId = ++aiPickReqId;
+    aiPickUsageVersion += 1;
+
+    fetch(API.recommend, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ question: question })
+    })
+      .then(readApiResponse)
+      .then(function (r) {
+        if (reqId !== aiPickReqId) return;
+        if (r.status === 401 || r.status === 403) {
+          closeAiPickModal();
+          clearSession();
+          renderAuthArea();
+          requireLogin('登录已过期，请重新登录。', function () { submitAiPick(question); });
+          return;
+        }
+        setAiPickLoading(false);
+        if (!r.ok) {
+          showAiPickError(apiError(r.data,
+            r.status === 422 ? '问题不能为空，也不能超过 500 字。' :
+            r.status === 429 ? '这个月的推荐次数用完了，下个月再来。' :
+            'AI 没接住这个问题，稍后再试。'));
+          if (r.status === 429) loadAiPickUsage();
+          return;
+        }
+        applyAiPickUsage(r.data && r.data.usage);
+        renderAiPickResult(r.data);
+      })
+      .catch(function (err) {
+        if (reqId !== aiPickReqId) return;
+        setAiPickLoading(false);
+        showAiPickError(err && err.name === 'TypeError'
+          ? '后端没起或无法连接，稍后再试。'
+          : 'AI 没接住这个问题，稍后再试。');
+      });
   }
 
   function applyEnums(categories, tags, live) {
@@ -665,6 +868,7 @@
     } else {
       area.innerHTML = myLink + '<button type="button" class="btn btn-ghost btn-sm" id="login-btn">登录</button>';
     }
+    loadAiPickUsage();
   }
 
   function openModal(id) { $(id).hidden = false; }
@@ -672,6 +876,28 @@
     $(id).hidden = true;
     // 关掉登录弹窗即放弃这次待续动作，避免之后被动触发
     if (id === 'auth-modal') state.pendingAction = null;
+  }
+
+  function openWhyPanel() {
+    var panel = $('why-panel');
+    var trigger = $('why-trigger');
+    if (!panel || !trigger) return;
+    panel.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeWhyPanel() {
+    var panel = $('why-panel');
+    var trigger = $('why-trigger');
+    if (!panel || !trigger || panel.hidden) return;
+    panel.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleWhyPanel() {
+    var panel = $('why-panel');
+    if (!panel) return;
+    if (panel.hidden) openWhyPanel(); else closeWhyPanel();
   }
 
   function switchAuthTab(which) {
@@ -1000,6 +1226,8 @@
     $('mode-tab-gh').addEventListener('click', function () { switchUploadMode('gh'); });
 
     document.addEventListener('click', function (e) {
+      if (!e.target.closest('#why-wrap') && !e.target.closest('#why-panel')) closeWhyPanel();
+
       // 分类 chip → 按 slug 筛选
       var catChip = e.target.closest('.chip[data-cat]');
       if (catChip) {
@@ -1068,10 +1296,22 @@
       // 弹窗关闭
       if (e.target.closest('[data-close-auth]')) { closeModal('auth-modal'); return; }
       if (e.target.closest('[data-close-upload]')) { closeModal('upload-modal'); return; }
+      if (e.target.closest('[data-close-ai]')) { closeAiPickModal(); return; }
+      if (e.target.closest('[data-close-why]')) { closeWhyPanel(); return; }
 
       // CLI 工具侧边抽屉
-      if (e.target.closest('[data-open-cli]')) { openModal('cli-drawer'); return; }
+      if (e.target.closest('[data-open-cli]')) { closeWhyPanel(); openModal('cli-drawer'); return; }
       if (e.target.closest('[data-close-cli]')) { closeModal('cli-drawer'); return; }
+
+      // AI 选 Skill 示例问题 → 填入输入框
+      var aiExample = e.target.closest('[data-ai-example]');
+      if (aiExample) {
+        var aiInput = $('ai-pick-input');
+        aiInput.value = aiExample.getAttribute('data-ai-example') || '';
+        if (!$('ai-pick-modal').hidden) closeAiPickModal();
+        aiInput.focus();
+        return;
+      }
     });
 
     $('tab-login').addEventListener('click', function () { switchAuthTab('login'); });
@@ -1079,6 +1319,13 @@
 
     $('login-form').addEventListener('submit', handleLogin);
     $('register-form').addEventListener('submit', handleRegister);
+    $('ai-pick-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      submitAiPick();
+    });
+    if ($('why-trigger')) {
+      $('why-trigger').addEventListener('click', toggleWhyPanel);
+    }
     $('upload-form').addEventListener('submit', handleUpload);
     $('github-form').addEventListener('submit', handleGithubImport);
 
@@ -1086,6 +1333,8 @@
       if (e.key === 'Escape') {
         closeModal('auth-modal');
         closeModal('upload-modal');
+        closeAiPickModal();
+        closeWhyPanel();
         closeModal('cli-drawer');
       }
       if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && (e.key === 'k' || e.key === 'K')) {
@@ -1128,6 +1377,7 @@
     $('sort-select').value = state.sort;
     setupReveal();
     setupNavSpy();
+    loadDailyPromo();
     loadEnums().then(function () {
       // 深链里的 slug 不存在时退回全部，避免下拉空着
       if (state.category !== 'all' && !enums.catNameBySlug[state.category]) state.category = 'all';

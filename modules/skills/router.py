@@ -1,8 +1,10 @@
 from fastapi import APIRouter, Depends, status
 
 from .schemas import SkillSearchResponse,Find_ZIP_Response,Sc_Upload_Zip_response,Skill_Detail_Response
+from .schemas import SkillRecommendRequest, SkillRecommendResponse, SkillRecommendUsageResponse
 from .service import SkillsService
-from .dependencies import get_skill_service
+from .dependencies import get_skill_service, get_skill_recommend_service
+from .recommend_service import SkillRecommendService
 from fastapi import File, UploadFile
 from app.core.middleware import header_token
 
@@ -239,5 +241,33 @@ def Re_my_download_list(
     service:SkillsService=Depends(get_skill_service)
 ):
     return service.Se_get_user_download_list(payload=payload)
+
+
+@router.post(
+    "/recommend",
+    response_model=SkillRecommendResponse,
+    status_code=status.HTTP_200_OK
+)
+def recommend_skills(
+    item: SkillRecommendRequest,
+    payload: dict = Depends(header_token),
+    service: SkillRecommendService = Depends(get_skill_recommend_service)
+):
+    return service.recommend(
+        user_id=payload["id"],
+        question=item.question,
+    )
+
+
+@router.get(
+    "/recommend_usage",
+    response_model=SkillRecommendUsageResponse,
+    status_code=status.HTTP_200_OK
+)
+def recommend_usage(
+    payload: dict = Depends(header_token),
+    service: SkillRecommendService = Depends(get_skill_recommend_service)
+):
+    return service.get_usage(user_id=payload["id"])
 
     

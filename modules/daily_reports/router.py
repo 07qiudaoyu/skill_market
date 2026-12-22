@@ -10,6 +10,7 @@ from .schemas import (
     DailyReportDetailResponse,
     DailyReportLikeResponse,
     DailyReportListResponse,
+    DailyReportPreviewResponse,
 )
 from .service import DailyReportService
 
@@ -29,6 +30,17 @@ def list_daily_reports(
     service: DailyReportService = Depends(get_daily_report_service)
 ):
     return service.list_reports()
+
+
+@router.get(
+    "/preview_latest",
+    response_model=DailyReportPreviewResponse,
+    status_code=status.HTTP_200_OK
+)
+def preview_latest_daily_report(
+    service: DailyReportService = Depends(get_daily_report_service)
+):
+    return service.latest_preview()
 
 
 @router.get(

@@ -60,6 +60,17 @@ class DailyReportRepository:
         finally:
             cursor.close()
 
+    def get_latest_report(self):
+        cursor = self.conn.cursor()
+        try:
+            cursor.execute(
+                "select id, report_date, title, object_key from daily_reports "
+                "order by report_date desc, id desc limit 1"
+            )
+            return cursor.fetchone()
+        finally:
+            cursor.close()
+
     def list_reports(self):
         cursor = self.conn.cursor()
         try:
