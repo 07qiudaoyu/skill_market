@@ -1,0 +1,145 @@
+.bar,.cmd,.deck,.keys {display:flex;align-items:center}
+:where(.machine button) {cursor:pointer; color:inherit; font:inherit; border:0; background:none}
+
+.machine{position:relative; background:linear-gradient(110deg,#fff6d9,#e7dbba); padding:30px 35px 36px; border:4px solid #101017; border-radius:36px 36px 48px 36px; box-shadow:inset 0 5px #fffbea,inset 0 -10px #a69b83,inset 0 -14px #cbbfa3,0 9px #111116,0 18px 30px #12121988; color:#27252a; display:grid; grid-template-columns:minmax(0,1fr) 246px; gap:29px}
+
+.bezel{background:#34333a; border:3px solid #17171d; box-shadow:0 3px #fff9e6,inset 0 3px #58565a,inset 0 -5px #212127; border-radius:23px; padding:16px}
+.screen{border:4px solid #15151b; border-radius:13px; position:relative; isolation:isolate; overflow:hidden; color:#fff9dc; background:#1b1634; min-height:333px; padding:32px}
+.screen:after{content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(transparent 0 3px,#100a241e 3px 4px); box-shadow:inset 0 0 32px #04021b88}
+
+.machine canvas{display:block; image-rendering:pixelated}
+#world{position:absolute; inset:0; width:100%; height:100%; z-index:-2}
+.screen:before{content:''; position:absolute; inset:0; background:linear-gradient(90deg,#16142fef,#17163099 38%,transparent 69%); z-index:-1}
+
+.bar,.cmd,.deck,.counter,.slot{font:700 13px 'Courier New',monospace; letter-spacing:1px}
+.bar{color:#ffe16a; gap:12px}
+.bar i{width:8px; height:8px; background:currentColor; box-shadow:0 0 10px #ffdb59}
+.bar span{margin-left:auto; color:#fff1d1}
+.machine h1{font-size:clamp(38px,4.2vw,64px); font-weight:1000; letter-spacing:1px; margin:35px 0 3px; line-height:1.15; text-shadow:0 4px #6a3b64}
+.slug{font:700 17px monospace; color:#79f0db}
+ .screen p{font-size:16px; line-height:1.7; width:49%; margin:17px 0 0; text-shadow:1px 2px #211936}
+.counter{position:absolute; bottom:24px; left:32px; color:#fff1c6}
+.cmd{color:#eee9d8; margin:14px 4px 0; letter-spacing:0; gap:10px}
+.cmd b{color:#8ef7c5}
+.cmd button{margin-left:auto; font:600 13px system-ui; padding:6px 11px; border:1px solid #74737a; border-radius:6px}
+.cmd button:hover{background:#53515a}
+
+.panel{display:flex; flex-direction:column; align-items:center; padding:9px 0 8px}
+.deck{width:100%; gap:8px; font-size:12px}
+.led{border-radius:50%; background:#fa4d31; width:11px; height:11px; border:2px solid #853b29; box-shadow:0 0 8px #fa6238}
+.vent{width:99px; height:29px; margin-left:auto; background:repeating-linear-gradient(90deg,#39363a 0 5px,#aca18d 5px 7px,transparent 7px 12px); transform:skew(-17deg)}
+.sticker{transform:rotate(-6deg); font:italic 1000 32px/.84 Arial; letter-spacing:-2px; text-align:center; margin:33px 0 29px; text-shadow:2px 2px #fff7d9}
+.sticker strong{display:block; font-size:48px; color:#ed5027; -webkit-text-stroke:1.4px #242127; text-shadow:2px 3px #242127}
+.keys{width:100%; justify-content:space-between; margin:auto 0 20px}
+.keys section{text-align:center}
+.pad,.socket{border-radius:50%; background:#c8bea4; box-shadow:inset 1px 3px 4px #948b77,0 2px #fff5da; display:flex; align-items:center; justify-content:center}
+.pad{width:127px; height:127px; position:relative}
+.pad:before{content:''; position:absolute; width:35px; height:101px; background:#34343b; border:3px solid #1c1c21; border-radius:7px; box-shadow:0 4px #15151a,inset 0 4px #515158}
+.pad button{position:relative; background:#34343b; width:52px; height:39px; color:#d3cbb8; border-block:3px solid #1c1c21; box-shadow:0 4px #15151a; font-size:17px}
+.pad button:first-child{border-radius:6px 0 0 6px; text-align:left}
+.pad button+button{border-radius:0 6px 6px 0; text-align:right}
+.pad:after{content:''; position:absolute; width:29px; height:29px; background:#232329; border-radius:50%; box-shadow:inset 0 2px 3px #16161d; pointer-events:none}
+.socket{width:90px; height:90px; margin:18px 0 19px}
+.go{border:3px solid #4b201e; border-radius:50%; background:#ff5836; color:#ffddad; font:italic 900 32px Arial; width:72px; height:72px; box-shadow:0 6px #892d21,inset 0 5px #ff9470; transform:translateY(-4px)}
+.keys button:active,.keys button.pressed{transform:translateY(3px); box-shadow:none}
+.keys small{display:block; font-size:13px; font-weight:bold; margin-top:12px}
+@media(max-width:1000px){.machine{grid-template-columns:minmax(0,1fr) 205px; padding:23px 22px 30px; gap:18px}
+.keys{transform:scale(.9); width:228px}
+.screen{padding:22px}
+.screen p{font-size:14px}
+}
+
+@media(max-width:760px){.machine{display:block; padding:13px 11px 22px; border-radius:24px}
+.sticker,.deck{display:none}
+.panel{padding:0}
+.keys{margin:0; width:100%; justify-content:space-around}
+.keys section{display:flex; align-items:center; gap:10px}
+.keys small{margin:0}
+.pad{width:110px; height:75px}
+.pad:before{height:76px}
+.socket{margin:0; width:75px; height:75px}
+.go{width:60px; height:60px}
+.bezel{padding:8px}
+.screen{min-height:290px; padding:17px 13px}
+.screen p{width:61%; font-size:13px}
+.counter{left:14px}
+.cmd{font-size:11px; gap:4px; margin:8px 0 3px}
+.cmd button{font-size:11px; padding:5px}
+.bar{font-size:10px}
+.machine h1{font-size:32px}
+.slug{font-size:13px}
+}
+
+
+.pad button {padding:0 6px}
+.machine button:disabled {opacity:.55;cursor:default}
+.machine .cmd code {min-width:0;overflow-wrap:anywhere}
+.cmd button {flex:none}
+
+.screen h1,.screen .slug,.counter {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:64%}
+.screen h1.long-name {font-size:clamp(26px,3.3vw,46px)}
+.screen p {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+@media(max-width:760px) {
+  .screen h1,.screen .slug {max-width:66%}
+  .screen h1.long-name {font-size:23px}
+  .counter {font-size:11px;max-width:90%}
+  .keys section {flex-direction:column}
+  .keys {margin-top:10px}
+  .screen p {-webkit-line-clamp:4}
+}
+.screen-detail {position:absolute;right:20px;bottom:19px;color:#fff8de;font-size:13px;text-decoration:none;background:#251d41;padding:4px 8px;border-radius:4px}
+.screen-detail:hover {color:#ffdc70}
+@media(max-width:760px) {
+  .screen-detail {right:10px;bottom:17px;font-size:12px}
+  .counter {max-width:61%}
+}
+
+/* Physical START switch and the CLI cartridge */
+.machine .slot {
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  padding:9px 11px;border:3px solid #26212b;border-radius:12px;
+  background:#ffcf55;color:#241f29;box-shadow:inset 0 3px #ffeb9b,0 4px #a46623,0 7px #26212b;
+  font:900 16px system-ui;letter-spacing:0;transition:transform .15s;
+}
+.slot b {font:900 17px monospace;background:#302937;color:#ffda67;padding:2px 5px;border-radius:5px}
+.slot small {font:900 12px monospace;letter-spacing:1px}
+.machine .slot:hover {background:#ffe077;transform:translateY(-2px)}
+.machine .slot:active {transform:translateY(4px);box-shadow:0 3px #26212b}
+.machine .slot[aria-expanded=true] {background:#87e8cc;box-shadow:inset 0 3px #c6ffee,0 4px #478c79,0 7px #26212b}
+.machine:has(.setup:not([hidden])) .led {background:#64ffd2;border-color:#23816b;box-shadow:0 0 9px #09cc95}
+.machine:has(.setup:not([hidden])) .screen {padding:0}
+.setup {
+  position:relative;background:#17152ee8;min-height:325px;padding:20px 24px;
+  display:flex;flex-direction:column;gap:12px;animation:boot .2s ease-out;
+}
+@keyframes boot {from{opacity:.4;transform:translateY(5px)}}
+.setup-head {display:flex;align-items:center;justify-content:space-between}
+.setup h2 {font:900 22px system-ui;color:#ffdb70}
+.setup-head button {color:#a5f7d9;font:700 13px system-ui;padding:6px}
+.systems {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.systems button {
+  border:1px solid #726d8b;border-radius:6px;background:#37324e;padding:7px 2px;
+  font:700 13px monospace;color:#f9f1de;
+}
+.systems button[aria-pressed=true] {background:#ffda67;color:#211c30;border-color:#ffdf91}
+.systems button:hover {border-color:#fff}
+.setup-code {
+  background:#100f20;color:#93f7cc;border:1px solid #514868;
+  border-radius:8px;padding:10px 13px;white-space:pre-wrap;overflow-wrap:anywhere;
+  font:13px/1.5 monospace;max-height:142px;overflow:auto;user-select:all;flex:1 0 auto;
+}
+.setup-tip {color:#f5e8d4;font-size:13px}
+@media(max-width:1000px) {
+  .machine .slot {font-size:14px;padding:8px}
+  .setup {padding:15px;gap:9px}
+  .systems button {font-size:11px}
+}
+@media(max-width:760px) {
+  .machine .slot {margin:8px 0 6px;max-width:340px;padding:8px 15px;font-size:16px}
+  .setup {padding:12px;min-height:290px}
+  .setup h2 {font-size:18px}
+  .systems {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .setup-code {padding:8px;font-size:11px;max-height:145px}
+  .setup-tip {font-size:11px}
+  .machine:has(.setup:not([hidden])) .cmd code {font-size:10px}
+}

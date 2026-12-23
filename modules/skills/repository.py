@@ -648,7 +648,7 @@ where folder=%s
                       )
                 #锁住技能行：同一技能的并发评分在这里排队，顺便挡掉未发布/不存在的技能
                 sql1_2="""
-select rating_count,rating_avg from skills where id=%s and status=1 for update
+select rating_count,rating_avg,rate_sum from skills where id=%s and status=1 for update
 """
                 cursor.execute(sql1_2,(skill_id,))
                 result1_2=cursor.fetchone()
@@ -678,13 +678,18 @@ select status,rate from rating where user_id=%s and skill_id=%s
                 status=result1_1["status"]
                 rating_count=int(result1_2["rating_count"])
                 rating_avg=Decimal(result1_2["rating_avg"])
+                rate_sum=Decimal(result1_2["rate_sum"])
+                rate_old=Decimal(result1_1["rate"])
                 if status==1 and rating_count>0:
                       #评过：总数不变，把旧分换成新分
-                      rating_avg=rating_avg+(rate-Decimal(result1_1["rate"]))/rating_count
+                      rate_sum=rate_sum-rate_old+rate
+                      rating_avg=(rate_sum)/rating_count
+                      
                 else:
                       #第一次评：总数加一，rating行标成已评
                       rating_count=rating_count+1
-                      rating_avg=(rating_avg*(rating_count-1)+rate)/rating_count
+                      rate_sum=rate_sum+rate
+                      rating_avg=(rate_sum)/rating_count
                       cursor.execute("""
 update rating set status=1 where user_id=%s and skill_id=%s
 """,(user_id,skill_id))
@@ -694,8 +699,8 @@ update rating set status=1 where user_id=%s and skill_id=%s
 update rating set rate=%s where user_id=%s and skill_id=%s
 """,(rate,user_id,skill_id))
                 cursor.execute("""
-update skills set rating_count=%s,rating_avg=%s where id=%s
-""",(rating_count,rating_avg,skill_id))
+update skills set rating_count=%s,rating_avg=%s,rate_sum=%s where id=%s
+""",(rating_count,rating_avg,rate_sum,skill_id))
                 self.conn.commit()
                 return {"message":"评分成功",
                         "rating_avg":float(rating_avg),

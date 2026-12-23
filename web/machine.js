@@ -1,0 +1,245 @@
+const SkillArcade = (() => {
+'use strict';
+const $ = selector => document.querySelector('.machine ' + selector);
+const colors = ['#ff8c58','#8ee5ca','#ffda61','#c2a5ff','#99caff','#ffafc8','#afe380','#ffb773'];
+let items = [], current = 0, onlineMode = false, timer;
+const sprites=[
+['    ######       ','   #oooooo##   ##','  #wwwoooooo###o#',' #w##wwoooooooo# ','#ww##wwwooooooo# ','#wwwwwwwwwww###o#',' ##wwwwwww##   ##','   ###oo##       ','     ###         '],
+['     #####   ','    #ooooo#  ','   #ooooooo# ','  ##wwwwwww##',' #wo#w###w#ow#','#wwo#wwwww#oww#','####ooooooo####','   ##ooooo##','  #ww#####ww#','  ###     ###'],
+['   ########  ','  #oooooooo# ',' #oo######oo#','#oo#wwwwww#oo#','#oo#w#ww#w#oo#','#oo#wwwwww#oo#',' #oo######oo#','  #oooooooo#','   ##oooo##','     ####'],
+['  #       #  ',' #o#######o# ','#ooooooooooo#','#owwwwwwwwwo#','#ow##www##wo#','#owwwwwwwwwo#',' #www###www#','  #########']]
+function sprite(context, index, x, y, size) {
+  const palette = {'#':'#1c1831', w:'#fff6d3', o:colors[index % colors.length]};
+  sprites[index % sprites.length].forEach((row, r) => {
+    [...row].forEach((pixel, col) => {
+      if (pixel === ' ') return;
+      context.fillStyle = palette[pixel];
+      context.fillRect(x + col * size, y + r * size, size, size);
+    });
+  });
+}
+
+const canvas = $('#world');
+const ctx = canvas.getContext('2d');
+const sky = ctx.createLinearGradient(0, 0, 0, 105);
+['#211946','#573486','#bc5484','#ff825e','#ffc568'].forEach((v,i) => sky.addColorStop(i/4,v));
+let aspect = 1;
+function rect(x,y,w,h,color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.floor(x),Math.floor(y),w,h);
+}
+function draw(t) {
+  rect(0,0,320,132,sky);
+  for (let i=0; i<64; i++) {
+    const x = (i*139)%320, y = (i*47)%69;
+    rect(x,y,1,1,'#ffeece');
+    if (i%9===0 && Math.sin(t+i)>0) {
+      rect(x-1,y,3,1,'white');
+      rect(x,y-1,1,3,'white');
+    }
+  }
+  // Keep the sun and sprites proportional on narrow screens.
+  ctx.save();
+  ctx.translate(0,70);
+  ctx.scale(1,aspect);
+  for (let y=-35; y<35; y++) {
+    const w = Math.floor(Math.sqrt(1225-y*y));
+    if (y>8 && y%5===0) continue;
+    rect(246-w,y,2*w,1,y>10?'#ffb056':'#ffe48a');
+  }
+  ctx.restore();
+  for (let i=0; i<15; i++) {
+    const x = (i*73-t*2+3600)%360-30, y = 30+i*17%57;
+    rect(x,y,22,1,'#ffab85');
+    rect(x+7,y-2,9,2,'#ffab85');
+  }
+  // Two ridgelines and shimmering water.
+  for (let x=0; x<320; x+=2) {
+    const y = Math.round(84+10*Math.sin(x*.043)+4*Math.sin(x*.1)+2*Math.cos(x*.41));
+    rect(x,y,2,110-y,'#58326a');
+    const b = Math.floor(102-22*Math.max(0,Math.cos((x-150)*.04))+Math.sin(x*4)*2);
+    rect(x,b,2,112-b,'#291f50');
+  }
+  rect(0,102,320,30,'#392760');
+  for (let i=0; i<164; i++) {
+    const y = i*13%30, x = (i*79+Math.sin(t+i)*4)%320;
+    rect(x,102+y,2+i%12,1,Math.abs(x-240)<37-y*.6?'#ff9568':i%2?'#88508e':'#624381');
+  }
+  for (let j=0; j<6; j++) rect(280+j*7,60+Math.sin(t*3+j)*5,3,3,'#fff3be');
+  ctx.save();
+  ctx.translate(0,Math.floor(60+Math.sin(t*2)*4));
+  ctx.scale(1,aspect);
+  sprite(ctx,current,213,-18,4);
+  ctx.restore();
+}
+let last = 0, frameId;
+function frame(ms) {
+  if (ms-last>70) {
+    draw(ms/1000);
+    last = ms;
+  }
+  frameId = requestAnimationFrame(frame);
+}
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+let visible = true;
+function animate() {
+  cancelAnimationFrame(frameId);
+  if (visible && !motion.matches) frameId = requestAnimationFrame(frame);
+  else draw(0);
+}
+new ResizeObserver(() => {
+  aspect = Math.min(1, canvas.clientWidth*132/(canvas.clientHeight*320));
+  draw(0);
+}).observe(canvas);
+new IntersectionObserver(([entry]) => {
+  visible = entry.isIntersecting;
+  animate();
+}).observe(canvas);
+motion.addEventListener('change', animate);
+
+const keys = Array.from(document.querySelectorAll('.machine .keys button'));
+const toggle = document.getElementById('filters-toggle');
+const filterBox = document.getElementById('rack-filters');
+function filters(open) {
+  toggle.setAttribute('aria-expanded', String(open));
+  filterBox.hidden = !open;
+}
+toggle.onclick = () => filters(filterBox.hidden);
+// Read the six command sets from the full guide so both views stay in sync.
+const systems = Array.from(document.querySelectorAll('#cli-drawer .cli-os .cli-code'), pre => {
+  const os = pre.closest('details').querySelector('summary').textContent.split('（')[0];
+  const cpu = pre.previousElementSibling.textContent.split('（')[0];
+  return { os, cpu, command:pre.textContent.trim() };
+});
+const slot = $('.slot');
+const setup = $('.setup');
+const platform = navigator.platform || '';
+let systemIndex = Math.max(0, systems.findIndex(({os}) =>
+  os === (/^Win/.test(platform) ? 'Windows' : /^Linux/.test(platform) ? 'Linux' : 'macOS')));
+function renderSetup(i) {
+  systemIndex = i;
+  const system = systems[i];
+  $('.systems').querySelectorAll('button').forEach((button, n) =>
+    button.setAttribute('aria-pressed', String(n === i)));
+  $('.setup-code').textContent = system.command;
+  $('.setup-code').scrollTop = 0;
+  $('.setup-tip').textContent = system.os === 'Windows'
+    ? '确认架构后，在 PowerShell 中运行。配置 PATH 见完整指南。'
+    : '确认芯片型号后，在终端运行。安装到系统目录需要管理员权限。';
+  $('.cmd code').textContent = system.os + ' · ' + system.cpu;
+  $('#copy').textContent = '复制安装命令';
+  keys.forEach(b => b.disabled = false);
+  $('#copy').disabled = false;
+}
+systems.forEach(({os,cpu}, i) => {
+  const button = document.createElement('button');
+  button.textContent = os + ' · ' + cpu;
+  button.onclick = () => renderSetup(i);
+  $('.systems').append(button);
+});
+function setSetup(on) {
+  setup.hidden = !on;
+  $('.skill-view').hidden = on;
+  slot.setAttribute('aria-expanded', String(on));
+  $('.slot span').textContent = on ? '返回技能卡带' : '安装 CLI 工具';
+  $('.slot small').textContent = on ? 'BACK' : 'START';
+  $('.slot b').textContent = on ? '↩' : '>_';
+  $('.keys small').textContent = on ? '切换系统' : '切换技能';
+  keys[0].setAttribute('aria-label', on ? '上一个安装版本' : '上一个技能');
+  keys[1].setAttribute('aria-label', on ? '下一个安装版本' : '下一个技能');
+  if (on) renderSetup(systemIndex);
+  else select(current);
+}
+slot.onclick = () => {
+  setSetup(setup.hidden);
+  if ($('.screen').getBoundingClientRect().top < 0) {
+    $('.bezel').scrollIntoView({block:'start'});
+  }
+};
+function select(i) {
+  current = i;
+  const skill = items[i];
+  const name = skill ? skill.display_name : '没有匹配的卡带';
+  $('h1').textContent = name;
+  $('h1').title = name;
+  $('h1').classList.toggle('long-name', name.length > 6);
+  $('.slug').textContent = skill?.slug || '';
+  $('.screen p').textContent = skill ? skill.summary : '换个关键词，或清除筛选条件。';
+  $('.counter').textContent = skill ? 'NO. ' + String(i+1).padStart(2,'0') + ' / ' +
+    String(items.length).padStart(2,'0') + '　' + (skill.category_name || '') : '';
+  const link = $('.screen-detail');
+  link.hidden = !skill || !onlineMode;
+  if (skill) link.href = 'skill.html?public_id=' + encodeURIComponent(skill.public_id);
+  const valid = skill && /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(skill.slug || '');
+  $('.cmd code').textContent = valid ? 'skillctl skill install ' + skill.slug : '暂无安装命令';
+  $('#copy').disabled = keys[2].disabled = !valid;
+  keys[0].disabled = keys[1].disabled = items.length < 2;
+  $('#copy').textContent = '复制命令';
+  document.querySelectorAll('.insert-cart').forEach((button, index) => {
+    button.setAttribute('aria-pressed', String(index === i));
+    button.closest('article').classList.toggle('selected', index === i);
+  });
+  if (!setup.hidden) renderSetup(systemIndex);
+  draw(0);
+}
+function load(list, online) {
+  const id = items[current]?.public_id;
+  items = list;
+  onlineMode = online;
+  $('.bar span').textContent = online ? '1P　♥ ♥ ♥' : '示例数据';
+  document.querySelectorAll('.insert-cart').forEach((button, i) => {
+    button.style.backgroundColor = colors[i % colors.length];
+    sprite(button.querySelector('canvas').getContext('2d'), i, 2, 3, 1);
+    button.onclick = () => {
+      if (!setup.hidden) setSetup(false);
+      select(i);
+      if ($('.screen').getBoundingClientRect().top < 0) {
+        $('.screen').scrollIntoView({block:'center'});
+      }
+    };
+  });
+  select(Math.max(0, list.findIndex(item => item.public_id === id)));
+}
+async function copy() {
+  const code = setup.hidden ? $('.cmd code') : $('.setup-code');
+  try {
+    await navigator.clipboard.writeText(code.textContent);
+    $('#copy').textContent = '已复制 ✓';
+  } catch {
+    const r = document.createRange();
+    r.selectNodeContents(code);
+    getSelection().removeAllRanges();
+    getSelection().addRange(r);
+    $('#copy').textContent = '请手动复制';
+  }
+  clearTimeout(timer);
+  timer = setTimeout(() => $('#copy').textContent = setup.hidden ? '复制命令' : '复制安装命令', 2000);
+}
+$('#copy').onclick = keys[2].onclick = copy;
+function shift(delta) {
+  if (!setup.hidden) renderSetup((systemIndex + delta + systems.length) % systems.length);
+  else if (items.length) select((current + delta + items.length) % items.length);
+}
+keys[0].onclick = () => shift(-1);
+keys[1].onclick = () => shift(1);
+document.addEventListener('keydown', e => {
+  if (e.defaultPrevented || e.isComposing || e.metaKey || e.altKey || e.ctrlKey ||
+      e.target.closest('input,textarea,select,[contenteditable],[role="tablist"]') ||
+      document.querySelector('.modal:not([hidden]),.side-drawer:not([hidden]),.why-panel:not([hidden])') ||
+      $('.screen').getBoundingClientRect().bottom < 0) return;
+  if (e.key === 'Escape' && !setup.hidden) {
+    setSetup(false);
+    slot.focus({preventScroll:true});
+    return;
+  }
+  const b = keys[['arrowleft','arrowright','a'].indexOf(e.key.toLowerCase())];
+  if (!b || b.disabled) return;
+  e.preventDefault();
+  b.click();
+  b.classList.add('pressed');
+  setTimeout(() => b.classList.remove('pressed'), 140);
+});
+keys.forEach(b => b.disabled = true);
+$('#copy').disabled = true;
+return { load, filters };
+})();

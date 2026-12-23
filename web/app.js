@@ -253,6 +253,10 @@
     fetchJson(API.dailyPreview).then(function (data) {
       var item = data && data.item;
       if (!item) return;
+      if (Number.isInteger(item.id) && item.id > 0) {
+        $('daily-promo').href = 'daily-detail.html?id=' + item.id;
+        $('daily-promo').querySelector('.daily-promo-cta').textContent = '读本期 →';
+      }
       if (item.report_date) $('daily-promo-date').textContent = item.report_date;
       if (item.title) $('daily-promo-title').textContent = item.title;
       if (item.excerpt) {
@@ -606,25 +610,8 @@
     $('footer-source').textContent = live ? '后端 API' : '示例数据';
   }
 
-  /* 卡片图标：按分类给一份瓦片渐变 + 小图形 */
-  var CAT_ICONS = {
-    'web-dev': ['si-1', '<path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/>'],
-    'data-ai': ['si-2', '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>'],
-    'automation': ['si-4', '<path d="M13 2 L6 13.5 h5 L10 22 L18.5 10.5 h-5.5 Z"/>'],
-    'productivity': ['si-3', '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/>'],
-    'devops': ['si-6', '<path d="M12 3l7.5 2.8v5.4c0 4.6-3.2 7.3-7.5 9.3-4.3-2-7.5-4.7-7.5-9.3V5.8z"/><path d="M8.7 11.8l2.3 2.3 4.3-4.6"/>']
-  };
-  var DEFAULT_ICON = ['si-5', '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>'];
-
   function catSlugOf(s) {
     return s.category_slug || enums.catSlugByName[s.category_name] || '';
-  }
-
-  function skillIconHtml(s) {
-    var pair = CAT_ICONS[catSlugOf(s)] || DEFAULT_ICON;
-    return '<div class="skill-icon ' + pair[0] + '">' +
-      '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
-      pair[1] + '</svg></div>';
   }
 
   /* 卡片标签：live 数据里是 name，种子数据里是 slug，统一换算 */
@@ -635,7 +622,7 @@
       escapeHtml(display) + '</button>';
   }
 
-  function cardHtml(s) {
+  function cardHtml(s, index) {
     var versions = s.versions || versionsCache[s.public_id] || [];
     var latest = versions.slice().sort(semverDesc)[0];
     var verLabel = latest ? latest.version : '';
@@ -653,10 +640,12 @@
       '<article class="skill-card" data-public-id="' + escapeHtml(s.public_id) +
         '" data-cat="' + escapeHtml(catSlugOf(s)) + '">' +
         '<div class="skill-top">' +
-          skillIconHtml(s) +
+          '<button class="insert-cart" type="button" aria-pressed="false" aria-label="载入 ' + escapeHtml(s.display_name) + '">' +
+            '<canvas width="20" height="16"></canvas><span><small>NO. ' + String(index+1).padStart(2,'0') +
+            ' / ' + escapeHtml(s.category_name || '技能') + '</small><strong>' + escapeHtml(s.display_name) + '</strong></span></button>' +
           (verLabel ? '<span class="card-version skill-price free">v' + escapeHtml(verLabel) + '</span>' : '') +
         '</div>' +
-        '<h3><a href="' + detailHref + '">' + escapeHtml(s.display_name) + '</a></h3>' +
+
         '<p>' + escapeHtml(s.summary) + '</p>' +
         (tags ? '<div class="skill-tags">' + tags + '</div>' : '') +
         '<div class="skill-meta">' +
@@ -682,8 +671,12 @@
     var grid = $('skill-grid');
     $('empty-state').hidden = items.length > 0;
     grid.innerHTML = items.map(cardHtml).join('');
+    SkillArcade.load(items, state.source === 'live');
+    if (state.q || state.category !== 'all' || state.tag) {
+      SkillArcade.filters(true);
+    }
     var total = state.source === 'live' && state.total ? state.total : items.length;
-    $('grid-count').textContent = items.length ? '共 ' + total + ' 件手艺' : '';
+    $('grid-count').textContent = '/ ' + total;
     renderStats(items);
     renderActiveFilter();
 
@@ -1273,7 +1266,7 @@
       // 点击卡片空白处 → 进详情页
       var cardEl = e.target.closest('.skill-card');
       if (cardEl && !e.target.closest('a, button')) {
-        var cardLink = cardEl.querySelector('h3 a');
+        var cardLink = cardEl.querySelector('.card-detail');
         if (cardLink) location.href = cardLink.getAttribute('href');
         return;
       }

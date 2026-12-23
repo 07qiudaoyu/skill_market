@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>07秋刀鱼 · Skill 市场草稿</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#102c49;background:#fafcfe;font:15px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}header{background:white}nav,main,.intro{width:min(1140px,90%);margin:auto}nav,nav b,form,.row,.meta,.tabs,.icon,article>div{display:flex;align-items:center}nav{height:74px;gap:34px}nav b{font-size:21px;gap:10px;margin-right:24px}a{color:inherit;text-decoration:none}nav a:hover,nav a:first-of-type{color:#1469ce}button,input,select{font:inherit;color:inherit;border:0;background:none;cursor:pointer}button{border-radius:10px;padding:11px 18px}.primary{background:#1267d8;color:white;font-weight:600}.primary:hover{background:#0958b9}nav button,.row select,.meta button{margin-left:auto}
+.hero{position:relative;overflow:hidden;background:linear-gradient(#deefff,#fff9e8);height:372px}.sea{position:absolute;bottom:0;width:100%;height:100%}.intro{position:relative;padding-top:67px}h1{font-size:clamp(36px,4vw,58px);letter-spacing:-2px;margin:0}h1 span{color:#1267d8}p{color:#516780;line-height:1.7}.intro p{font-size:17px;margin:12px 0 28px}form{width:min(540px,51%);background:white;border:1px solid #bfd9f2;padding:7px 7px 7px 20px;border-radius:16px;box-shadow:0 6px 22px #1a69b51c;gap:12px}input{min-width:0;flex:1;outline:none;cursor:text}form:focus-within{border-color:#1267d8}form button{padding:12px 24px}main{padding:38px 0}.row{margin-bottom:22px}h2{font-size:26px;margin:0 24px 0 0}.tabs{gap:6px}.tabs button,select{font-size:14px;padding:9px 15px;border-radius:20px;color:#586c83}.active{background:#e2efff;color:#085ecb!important;font-weight:600}select{border:1px solid #dce5ee;background:white;padding:8px 12px;border-radius:9px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}article{background:white;border:1px solid #dfe7ef;border-radius:17px;padding:23px;box-shadow:0 3px 6px #123b6604}article:hover{border-color:#9ec6fa}article>div{gap:13px}.icon{width:48px;height:48px;border-radius:13px;justify-content:center}h3{font-size:18px;margin:0 0 4px}small,.meta{color:#75869b;font-size:13px}article p{margin:16px 0;min-height:50px}.meta{border-top:1px solid #edf1f6;padding-top:14px;gap:6px}.meta button{padding:6px 12px;color:#1165cf;background:#edf5ff;font-weight:600}dialog{border:none;padding:30px;border-radius:18px;color:inherit;width:min(420px,90%)}dialog::backdrop{background:#09264466}
+@media(max-width:950px){.grid{grid-template-columns:1fr 1fr}nav{gap:16px}.row{flex-wrap:wrap;gap:16px}.tabs{order:3;width:100%;overflow:auto;white-space:nowrap}.tabs button{padding:8px 12px}}
+@media(max-width:700px){nav a{display:none}nav{height:62px}nav b{margin:0;font-size:18px}.hero{height:395px}.intro{padding-top:30px}.intro p{font-size:14px;margin:10px 0 16px}.sea{height:210px;width:810px;right:-54px}form{width:100%;padding-left:12px}form button{padding:9px 17px}.grid{grid-template-columns:1fr}main{padding:24px 0}h1{font-size:8.6vw}article p{min-height:0}}
+</style>
+<header><nav><b><svg width="38" height="38" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#1469dc"/><circle cx="21" cy="17" r="10" fill="#ffbb61"/><path d="M5 24Q12 12 26 18L32 12V24L26 21Q16 31 5 24" fill="white"/><circle cx="12" cy="22" r="1.3" fill="#113650"/></svg>07秋刀鱼</b><a href="#market">技能市场</a><a href="daily.html">每日一报</a><a href="guide.html">新手指南</a><button class="primary" onclick="show('发布技能','草稿仅展示发布入口，正式版将沿用现有上传流程。')">＋ 发布技能</button></nav></header>
+<section class="hero">
+<svg class="sea" viewBox="0 0 1440 372" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#61c9ee"/><stop offset="1" stop-color="#187dd9"/></linearGradient>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffad51"/><stop offset="1" stop-color="#ffdf8f"/></linearGradient>
+<path id="bird" d="M-14 -4Q-3 -5 0 3Q6 -5 15 -3Q6 -1 0 8Q-6 0 -14 -4" fill="#20496a"/>
+<path id="cloud" d="M0 0q6 -13 32 -12a33 33 0 0 1 64 -6q24 -6 33 10q27 0 32 8" fill="white"/>
+</defs>
+<circle cx="1110" cy="175" r="130" fill="#fff3d9" opacity=".5"/><circle cx="1110" cy="175" r="112" fill="url(#sun)"/>
+<use href="#cloud" transform="translate(752 133) scale(1.25)"/><use href="#cloud" transform="translate(1180 108) scale(1.7)"/><use href="#cloud" transform="translate(620 73) scale(.45)"/>
+<path fill="#b3ddee" d="M0 268Q76 246 211 295L720 280Q840 227 929 244Q980 205 1070 255L1200 243Q1330 154 1440 160V372H0"/>
+<path fill="#75b6d8" d="M1150 270Q1290 192 1340 202L1440 162V285M0 273L181 316H0"/>
+<path fill="#408dc0" d="M1150 284Q1240 238 1300 243Q1390 217 1440 222V300"/>
+<g transform="translate(1310 159)"><path d="M-17 84L-10 0H10L17 84" fill="white"/><path fill="#ff7248" d="M-12 21H12L14 44H-14M-16 66H16L17 84H-17"/><path d="M-16 4H16V-2H10V-20L0 -29L-10 -20V-2H-16" fill="#163a5a"/><path fill="#ffdf93" d="M-6 -16H6V-4H-6"/></g>
+<path fill="url(#water)" d="M0 295Q288 325 665 282T1440 259V372H0"/>
+<path fill="#fff0be" d="M1030 264h159l-61 6 43 3-102 9 61 4-118 12 40-12-26-6 57-8Z"/>
+<path fill="#328ede" d="M0 302Q220 342 551 309T1100 323T1440 294V372H0"/>
+<path fill="#1675ca" d="M0 350Q250 308 644 350T1440 326V372H0"/>
+<g fill="none" stroke="white" stroke-linecap="round" stroke-width="3" opacity=".85"><path d="M120 327h93m15 0h20m90 26h120m152-30h65m16 0h17m50-31h50m435 13h84m-55 40h45m19 0h12M879 351h77"/></g>
+<use href="#bird" transform="translate(881 68) rotate(-14)"/><use href="#bird" transform="translate(919 89) scale(.63)"/><use href="#bird" transform="translate(1250 158) rotate(12) scale(.8)"/>
+<g stroke="#123858" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M977 254Q886 102 805 190" fill="none"/><path d="M805 190Q789 232 795 307" fill="none" stroke-width="1.6"/><circle cx="795" cy="305" r="6" fill="#ff6838" stroke="white" stroke-width="2"/>
+<path d="M982 269Q978 191 1045 205Q1080 210 1090 270" fill="#2879dc"/>
+<path d="M994 220Q949 213 958 166L960 120L994 141Q1010 136 1033 140L1066 116L1067 164Q1084 221 1025 224Z" fill="#ffad46"/>
+<path d="M963 185Q983 170 1001 180Q1022 167 1059 192Q1051 221 1005 220Q970 218 963 185" fill="#fff5df" stroke="none"/>
+<path d="M995 144l3 13m14-14 1 12m14-12-1 10" stroke="#db7023"/>
+<path d="M979 174v5m43-6v5m-28 8q5 7 10 0m-45 0-18-4m20 13-17 3m108-12 26-6m-26 15 22 4" stroke-width="4"/>
+<path d="M989 220Q1017 235 1050 216L1056 232Q1012 249 987 232Z" fill="#ff6841"/>
+<path d="M1002 253Q972 216 958 235Q947 251 980 269M1058 262q0-26-19-20q-12 4-10 24" fill="#ffb84f"/>
+<path d="M1111 262v-92m0 1 55 16-55 18" fill="#ff6841"/>
+<path d="M897 248Q1000 277 1173 250L1130 311H946Z" fill="#fff9e9"/>
+<path d="M925 284Q1046 304 1155 277L1131 315H951Z" fill="#fa7043"/>
+<circle cx="1095" cy="275" r="22" fill="#fff"/><circle cx="1095" cy="275" r="10" fill="#ff7142"/>
+</g>
+<path fill="#e9fcff" d="M889 314q20-18 43-6 13-15 39-3 40 11 84 0 47-13 82 1 31-15 57 4l-63 15H947Z"/>
+<path fill="#238ada" d="M834 320q41-14 111-4t117-2 118 1l70 10-181 12-155-9Z"/>
+</svg>
+<div class="intro"><h1>给你的 AI 添点<span>新技能</span></h1><p>发现社区分享的 Skill，一条命令装进你的 AI 助手。</p>
+<form><svg width="22" height="22" fill="none" stroke="#59738c" stroke-width="2"><circle cx="9" cy="9" r="7"/><path d="M14 14l7 7"/></svg><input type="search" placeholder="搜索技能、用途或作者" aria-label="搜索技能"><button class="primary">搜索</button></form></div>
+</section>
+<main id="market"><div class="row"><h2>探索技能</h2><div class="tabs"></div><select aria-label="排序"><option>热门优先</option><option>最新发布</option></select></div><div class="grid"></div></main>
+<dialog><h3></h3><p></p><button class="primary" onclick="this.parentNode.close()">关闭</button></dialog>
+<script>
+const $=s=>document.querySelector(s)
+const data=[
+['代码审查','code-review','林间','开发工具','检查代码改动，标出潜在问题，并给出可直接采用的修改建议。','12.8k','#5262da','M8 6l-6 6 6 6m8-12 6 6-6 6M14 3l-4 18'],
+['论文速读','paper-reader','小北','学习研究','提取论文的核心观点、研究方法和局限，整理成中文阅读笔记。','9.6k','#008d81','M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15'],
+['写作润色','polish','橘子汽水','内容创作','保留原文语气，精简冗长表达，让文章读起来更自然。','8.2k','#e67525','M4 16L17 3q4-2 4 4L8 20l-6 2zM14 6l4 4M13 21h9'],
+['表格分析','sheet-insight','海盐','办公效率','清理表格中的重复数据，分析趋势并生成图表。','6.7k','#199555','M4 20V9h3v11zm7 0V3h3v17zm7 0V13h3v7z'],
+['界面配色','color-kit','阿蓝','设计','从品牌主色生成适合浅色和深色界面的完整色板。','5.4k','#af50d2','M12 2a10 10 0 1 0 0 20c6 0-3-7 5-7S22 2 12 2M7 10h1m3-4h1m4 3h1'],
+['会议纪要','meeting-notes','木木','办公效率','从会议记录中梳理关键决策、待办事项和负责人。','4.9k','#287fe1','M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h3']]
+let cat='全部'
+function show(title,desc){$('dialog h3').textContent=title;$('dialog p').textContent=desc;$('dialog').showModal()}
+function render(){
+$('.tabs').innerHTML=['全部',...new Set(data.map(d=>d[3]))].map(t=>'<button class="'+(t===cat?'active':'')+'">'+t+'</button>').join('')
+let list=data.filter(d=>(cat==='全部'||cat===d[3])&&d.slice(0,5).join(' ').toLowerCase().includes($('input').value.trim().toLowerCase()))
+if($('select').selectedIndex)list.reverse()
+$('.grid').innerHTML=list.map(([name,id,user,type,desc,n,c,path])=>`<article><div><span class="icon" style="background:${c}16"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg></span><section><h3>${name}</h3><small>@${user} · ${type}</small></section></div><p>${desc}</p><div class="meta"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>${n}<button onclick="show('${name} · 示例命令','skillctl skill install ${id}')">安装</button></div></article>`).join('')||'<p>没有匹配的技能，换个关键词试试。</p>'
+}
+$('.tabs').onclick=e=>{if(e.target.tagName==='BUTTON'){cat=e.target.textContent;render()}}
+$('select').onchange=$('input').oninput=render
+$('form').onsubmit=e=>{e.preventDefault();render();$('main').scrollIntoView()}
+render()
+</script></html>

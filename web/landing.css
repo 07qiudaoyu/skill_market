@@ -466,75 +466,12 @@ body {
 .hero-actions { display: flex; gap: 14px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
 
 /* ---------- 首屏工具条：AI 选 Skill + 每日一报 ---------- */
-@property --tool-frame-angle {
-  syntax: '<angle>';
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes toolFrameSpin {
-  to { --tool-frame-angle: 360deg; }
-}
-
-@keyframes toolGlowPulse {
-  0%, 100% { opacity: .28; }
-  50% { opacity: .52; }
-}
-
 .hero-tools {
   display: flex;
   align-items: stretch;
   gap: 14px;
   width: min(1180px, 100%);
   margin-top: 2px;
-}
-.ai-pick-quick,
-.daily-promo {
-  position: relative;
-  z-index: 0;
-}
-.ai-pick-quick::before,
-.daily-promo::before {
-  content: "";
-  position: absolute;
-  inset: -1.5px;
-  border-radius: inherit;
-  padding: 1.8px;
-  background: conic-gradient(
-    from var(--tool-frame-angle),
-    rgba(255, 160, 90, .14) 0deg,
-    rgba(255, 160, 90, .18) 100deg,
-    #ffc24b 160deg,
-    #ff7d4d 200deg,
-    rgba(255, 160, 90, .18) 260deg,
-    rgba(255, 160, 90, .14) 360deg
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
-  animation: toolFrameSpin 5.5s linear infinite;
-}
-.ai-pick-quick::after,
-.daily-promo::after {
-  content: "";
-  position: absolute;
-  inset: -5px;
-  border-radius: inherit;
-  background: conic-gradient(
-    from var(--tool-frame-angle),
-    #ffd58a, #ff8a5c, #ffb86b, #ffd58a
-  );
-  filter: blur(14px);
-  opacity: .28;
-  z-index: -1;
-  pointer-events: none;
-  animation: toolFrameSpin 5.5s linear infinite, toolGlowPulse 4.8s ease-in-out infinite;
-}
-.ai-pick-quick:focus-within::after,
-.daily-promo:hover::after {
-  filter: blur(14px) brightness(1.15);
 }
 .ai-pick-quick {
   flex: 1.12;
@@ -590,69 +527,60 @@ body {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 16px;
-  width: auto;
-  margin-top: 0;
-  padding: 10px 16px 10px 10px;
-  border-radius: 22px;
-  background: rgba(255, 255, 255, .72);
-  border: 1.5px solid rgba(255, 150, 80, .32);
-  box-shadow: 0 18px 40px -26px rgba(180, 90, 50, .55);
-  color: inherit;
+  gap: 14px;
+  padding: 12px 16px 15px 12px;
   text-decoration: none;
-  text-align: left;
-  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  transition: transform .18s ease;
 }
-.daily-promo:hover {
-  transform: translateY(-3px);
-  border-color: rgba(255, 138, 61, .55);
-  box-shadow: 0 24px 44px -24px rgba(180, 90, 50, .62);
-}
-.daily-promo:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+.daily-promo:hover { transform: translateY(-2px); }
 .daily-promo-art {
   flex: none;
-  width: 68px;
-  height: 68px;
-  border-radius: 16px;
-  object-fit: cover;
-  background: #fff1e2;
-  box-shadow: inset 0 0 0 1px rgba(255, 150, 80, .25);
+  object-fit: contain;
+  padding: 10px;
+  border: 3px solid #211e2b;
+  border-radius: 9px;
+  background: #31274d url(assets/sunset.svg) 91% center / auto 100% no-repeat;
+  box-shadow: 0 2px #b5a98e;
 }
-.daily-promo-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.daily-promo-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.daily-promo-tag { font-size: 10.5px; font-weight: 800; letter-spacing: .14em; color: #c25a2a; }
-.daily-promo-date { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 11px; color: #a3745a; letter-spacing: .04em; }
+.daily-promo-text { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.daily-promo-head { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.daily-promo-tag {
+  background: #302d3c;
+  color: var(--amber);
+  padding: 3px 7px;
+  border-radius: 4px;
+  font: 800 11px/1.3 system-ui;
+  letter-spacing: .1em;
+}
+.daily-promo-date { font: 600 12px monospace; color: var(--ink-soft); }
 .daily-promo-title {
-  font-size: 16px;
-  font-weight: 800;
-  line-height: 1.4;
-  color: var(--ink);
-  white-space: nowrap;
+  font: 800 17px/1.35 system-ui;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  transition: color .2s;
+  overflow-wrap: anywhere;
 }
-.daily-promo:hover .daily-promo-title { color: #d0562c; }
 .daily-promo-excerpt {
-  font-size: 12.5px;
-  line-height: 1.55;
-  color: #8a624c;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-soft);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .daily-promo-cta {
   flex: none;
-  padding: 8px 16px;
-  border-radius: 999px;
-  background: linear-gradient(120deg, #ff9a3d, #ff6b57);
-  color: #fff;
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: .04em;
-  white-space: nowrap;
-  box-shadow: 0 10px 20px -12px rgba(230, 100, 60, .8);
+  padding: 8px 12px;
+  background: var(--orange);
+  color: var(--edge);
+  border: 2px solid var(--edge);
+  border-radius: 8px;
+  box-shadow: 0 3px var(--edge);
+  font: 700 13px system-ui;
 }
+.daily-promo:is(:hover,:focus-visible) .daily-promo-cta { background: var(--amber); }
+.daily-promo:active .daily-promo-cta { transform: translateY(3px); box-shadow: none; }
 
 .btn {
   display: inline-flex;
@@ -1217,10 +1145,11 @@ body {
   .ai-pick-input { padding: 9px 12px; font-size: 13px; }
   .ai-pick-submit { padding: 8px 12px; font-size: 12.5px; }
   .daily-promo { gap: 10px; padding: 10px 12px; border-radius: 18px; }
-  .daily-promo-art { width: 54px; height: 54px; border-radius: 12px; }
+  .daily-promo-art { width: 62px; height: 58px; padding: 6px; }
   .daily-promo-title { font-size: 14px; }
   .daily-promo-excerpt { font-size: 12px; }
   .daily-promo-cta { display: none; }
+  .daily-promo::after { content: "›"; font: bold 24px monospace; }
   .ai-pick-list { grid-template-columns: 1fr; }
   .stat { padding: 0 16px; }
   .stat b { font-size: 20px; }
@@ -1686,9 +1615,7 @@ html { scroll-padding-top: 84px; }
   .reveal { opacity: 1; transform: none; transition: none; }
   .btn, .feature-card, .skill-card, .step, .daily-promo, .ai-pick-card { transition: none; }
   .daily-promo:hover { transform: none; }
-  .ai-pick-quick::before, .daily-promo::before,
-  .ai-pick-quick::after, .daily-promo::after { animation: none; }
-  .ai-pick-quick::after, .daily-promo::after { opacity: .22; }
+
   .ai-pick-card:hover { transform: none; }
   .ai-pick-spinner { animation: none; }
   .ai-pick-example { transition: none; }

@@ -1,0 +1,86 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>07 秋刀鱼 · SKILL ARCADE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(#383841 1px,transparent 1.2px) 0 0/16px 16px,#202027;color:#fff8df;font:15px "PingFang SC",system-ui,sans-serif}main{width:min(1180px,93%);margin:auto;padding-bottom:42px}button,input{font:inherit;color:inherit;background:none;border:0}button,a{cursor:pointer}a{text-decoration:none;color:inherit}nav,.brand,.bar,.cmd,.deck,.keys,.head,.label,.bottom{display:flex;align-items:center}nav{height:92px;gap:34px;font-weight:600}.brand{font-size:22px;gap:13px;margin-right:auto;font-weight:900}.brand small{font:italic 900 15px Arial;letter-spacing:-.5px;color:#ff7545;border-left:1px solid #69666b;padding-left:13px}nav a:hover{color:#ffc354}nav input{width:195px;border:1px solid #57555e;background:#292932;border-radius:8px;padding:11px 16px;font-size:14px}nav input::placeholder{color:#c8c5bf}
+.machine{position:relative;background:linear-gradient(110deg,#fff6d9,#e7dbba);padding:30px 35px 36px;border:4px solid #101017;border-radius:36px 36px 48px 36px;box-shadow:inset 0 5px #fffbea,inset 0 -10px #a69b83,inset 0 -14px #cbbfa3,0 9px #111116,0 18px 30px #12121988;color:#27252a;display:grid;grid-template-columns:minmax(0,1fr) 246px;gap:29px}
+.bezel{background:#34333a;border:3px solid #17171d;box-shadow:0 3px #fff9e6,inset 0 3px #58565a,inset 0 -5px #212127;border-radius:23px;padding:16px}.screen{border:4px solid #15151b;border-radius:13px;position:relative;isolation:isolate;overflow:hidden;color:#fff9dc;background:#1b1634;min-height:333px;padding:32px}.screen:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,#100a241e 3px 4px);box-shadow:inset 0 0 32px #04021b88}
+canvas{display:block;image-rendering:pixelated}#world{position:absolute;inset:0;width:100%;height:100%;z-index:-2}.screen:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#16142fef,#17163099 38%,transparent 69%);z-index:-1}
+.bar,.cmd,.deck,.counter,.bottom,.slot{font:700 13px 'Courier New',monospace;letter-spacing:1px}.bar{color:#ffe16a;gap:12px}.bar i{width:8px;height:8px;background:currentColor;box-shadow:0 0 10px #ffdb59}.bar span{margin-left:auto;color:#fff1d1}h1{font-size:clamp(38px,4.2vw,64px);font-weight:1000;letter-spacing:1px;margin:35px 0 3px;line-height:1.15;text-shadow:0 4px #6a3b64}.slug{font:700 17px monospace;color:#79f0db}.screen p{font-size:16px;line-height:1.7;width:49%;margin:17px 0 0;text-shadow:1px 2px #211936}.counter{position:absolute;bottom:24px;left:32px;color:#fff1c6}.cmd{color:#eee9d8;margin:14px 4px 0;letter-spacing:0;gap:10px}.cmd b{color:#8ef7c5}.cmd button{margin-left:auto;font:600 13px system-ui;padding:6px 11px;border:1px solid #74737a;border-radius:6px}.cmd button:hover{background:#53515a}
+.panel{display:flex;flex-direction:column;align-items:center;padding:9px 0 8px}.deck{width:100%;gap:8px;font-size:12px}.led{border-radius:50%;background:#fa4d31;width:11px;height:11px;border:2px solid #853b29;box-shadow:0 0 8px #fa6238}.vent{width:99px;height:29px;margin-left:auto;background:repeating-linear-gradient(90deg,#39363a 0 5px,#aca18d 5px 7px,transparent 7px 12px);transform:skew(-17deg)}.sticker{transform:rotate(-6deg);font:italic 1000 32px/.84 Arial;letter-spacing:-2px;text-align:center;margin:41px 0 35px;text-shadow:2px 2px #fff7d9}.sticker strong{display:block;font-size:48px;color:#ed5027;-webkit-text-stroke:1.4px #242127;text-shadow:2px 3px #242127}.keys{width:100%;justify-content:space-between;margin:auto 0 20px}.keys section{text-align:center}.pad,.socket{border-radius:50%;background:#c8bea4;box-shadow:inset 1px 3px 4px #948b77,0 2px #fff5da;display:flex;align-items:center;justify-content:center}.pad{width:127px;height:127px;position:relative}.pad:before{content:'';position:absolute;width:35px;height:101px;background:#34343b;border:3px solid #1c1c21;border-radius:7px;box-shadow:0 4px #15151a,inset 0 4px #515158}.pad button{position:relative;background:#34343b;width:52px;height:39px;color:#d3cbb8;border-block:3px solid #1c1c21;box-shadow:0 4px #15151a;font-size:17px}.pad button:first-child{border-radius:6px 0 0 6px;text-align:left}.pad button+button{border-radius:0 6px 6px 0;text-align:right}.pad:after{content:'';position:absolute;width:29px;height:29px;background:#232329;border-radius:50%;box-shadow:inset 0 2px 3px #16161d;pointer-events:none}.socket{width:90px;height:90px;margin:18px 0 19px}.go{border:3px solid #4b201e;border-radius:50%;background:#ff5836;color:#ffddad;font:italic 900 32px Arial;width:72px;height:72px;box-shadow:0 6px #892d21,inset 0 5px #ff9470;transform:translateY(-4px)}.keys button:active,.keys button.pressed{transform:translateY(3px);box-shadow:none}.keys small{display:block;font-size:13px;font-weight:bold;margin-top:12px}.slot{width:94%;text-align:center;border-top:6px solid #48443f;box-shadow:0 -3px #b1a58f;padding-top:9px;font-size:11px;letter-spacing:2px;margin-top:13px}
+.head{margin:39px 0 17px;gap:14px}h2{margin:0;font-size:23px}.head small{color:#b5b3bd;font:700 13px monospace}.head span{margin-left:auto;font-size:13px;color:#cfccd3}.rack{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.cart{background:#474751;border:3px solid #101015;border-radius:12px;box-shadow:inset 0 4px #63636c,inset 0 -5px #34333c,0 5px #111118;padding:13px 13px 16px;text-align:left;transition:transform .16s}.cart:hover{transform:translateY(-5px)}.cart.selected{outline:3px solid #ffb645;outline-offset:2px}.label{background:var(--c);border:2px solid #23232b;border-radius:6px;color:#24212c;padding:14px 9px;gap:10px}.label b{font-size:19px;display:block;margin-top:4px}.label small{font:700 11px monospace}.bottom{justify-content:space-between;margin:10px 2px 0;font-size:11px}.bottom i{background:repeating-linear-gradient(#292932 0 2px,#64636c 2px 4px);height:12px;flex:1;margin-right:14px}footer{font-size:12px;color:#aaa8b1;text-align:center;margin-top:32px}
+@media(max-width:1000px){.machine{grid-template-columns:minmax(0,1fr) 205px;padding:23px 22px 30px;gap:18px}.keys{transform:scale(.9);width:228px}.rack{grid-template-columns:1fr 1fr}.screen{padding:22px}.screen p{font-size:14px}.brand small{display:none}}
+@media(max-width:760px){nav{height:73px}nav a:not(.brand){display:none}nav input{width:140px}.machine{display:block;padding:13px 11px 22px;border-radius:24px}.sticker,.deck,.slot,.head span{display:none}.panel{padding:0}.keys{margin:0;width:100%;justify-content:space-around}.keys section{display:flex;align-items:center;gap:10px}.keys small{margin:0}.pad{width:110px;height:75px}.pad:before{height:76px}.socket{margin:0;width:75px;height:75px}.go{width:60px;height:60px}.bezel{padding:8px}.screen{min-height:290px;padding:17px 13px}.screen p{width:61%;font-size:13px}.counter{left:14px}.cmd{font-size:11px;gap:4px;margin:8px 0 3px}.cmd button{font-size:11px;padding:5px}.bar{font-size:10px}.rack{gap:12px}.cart{padding:7px 6px 12px}.label{display:block;padding:8px}.label b{font-size:16px}.label canvas{float:right;width:34px}.label small{font-size:9px}.brand{font-size:17px;gap:6px}h1{font-size:32px}.slug{font-size:13px}.head{margin-top:26px}}
+</style>
+<main>
+<nav><a class="brand" href="arcade.html"><canvas id="logo" width="24" height="16" style="width:48px"></canvas>07秋刀鱼<small>SKILL ARCADE</small></a><a href="daily.html">每日一报</a><a href="guide.html">新手指南</a><input type="search" placeholder="搜索技能…" aria-label="搜索技能"></nav>
+<div class="machine">
+<div class="bezel"><div class="screen"><canvas id="world" width="320" height="132"></canvas><div class="bar"><i></i> SKILL MARKET <span>1P　♥ ♥ ♥</span></div><h1></h1><div class="slug"></div><p></p><div class="counter"></div></div>
+<div class="cmd"><b>❯</b><code></code><button id="copy">复制命令</button></div></div>
+<div class="panel"><div class="deck"><i class="led"></i>POWER<div class="vent"></div></div>
+<div class="sticker">SKILL<strong>ARCADE</strong></div>
+<div class="keys"><section><div class="pad"><button aria-label="上一个技能">◀</button><button aria-label="下一个技能">▶</button></div><small>切换技能</small></section><section><div class="socket"><button class="go" aria-label="复制安装命令">A</button></div><small>复制命令</small></section></div>
+<div class="slot">07 • CARTRIDGE SYSTEM</div></div></div>
+<div class="head"><h2>技能卡带</h2><small> / 08</small><span>← → 切换卡带　·　按 A 复制安装命令</span></div>
+<div class="rack"></div><footer>设计试玩版 · 技能及安装命令为示例</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s)
+const items=[
+['代码审查','code-review','开发工具','检查代码改动，找出潜在问题，给出可以直接采用的修复建议。','#ff8c58'],
+['论文速读','paper-reader','学习研究','提取论文的研究方法、关键结论和局限，整理成中文笔记。','#8ee5ca'],
+['写作润色','polish','内容创作','删去多余的修饰，理顺段落，让文字保留你的语气。','#ffda61'],
+['界面配色','color-kit','设计工具','从一个主色出发，生成适合浅色和深色界面的配色方案。','#c2a5ff'],
+['表格分析','sheet-insight','办公效率','清理重复数据，比较各列变化，快速找到异常趋势。','#99caff'],
+['会议纪要','meeting-notes','办公效率','把会议记录整理成关键决策、负责人和待办事项。','#ffafc8'],
+['测试生成','test-gen','开发工具','根据函数签名生成测试用例，覆盖常见输入和边界情况。','#afe380'],
+['灵感画板','moodboard','设计工具','从项目简报中提炼视觉关键词，组织成风格参考清单。','#ffb773']]
+const sprites=[
+['    ######       ','   #oooooo##   ##','  #wwwoooooo###o#',' #w##wwoooooooo# ','#ww##wwwooooooo# ','#wwwwwwwwwww###o#',' ##wwwwwww##   ##','   ###oo##       ','     ###         '],
+['     #####   ','    #ooooo#  ','   #ooooooo# ','  ##wwwwwww##',' #wo#w###w#ow#','#wwo#wwwww#oww#','####ooooooo####','   ##ooooo##','  #ww#####ww#','  ###     ###'],
+['   ########  ','  #oooooooo# ',' #oo######oo#','#oo#wwwwww#oo#','#oo#w#ww#w#oo#','#oo#wwwwww#oo#',' #oo######oo#','  #oooooooo#','   ##oooo##','     ####'],
+['  #       #  ',' #o#######o# ','#ooooooooooo#','#owwwwwwwwwo#','#ow##www##wo#','#owwwwwwwwwo#',' #www###www#','  #########']]
+function sprite(c,i,x,y,k){sprites[i%4].forEach((row,r)=>[...row].forEach((v,j)=>{if(v===' ')return;c.fillStyle=v==='#'?'#1c1831':v==='w'?'#fff6d3':items[i][4];c.fillRect(x+j*k,y+r*k,k,k)}))}
+sprite($('#logo').getContext('2d'),0,2,3,1)
+let current=0,ids=items.map((_,i)=>i),timer
+const ctx=$('#world').getContext('2d')
+function draw(t){
+const rect=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(Math.floor(x),Math.floor(y),w,h)}
+let sky=ctx.createLinearGradient(0,0,0,105)
+;['#211946','#573486','#bc5484','#ff825e','#ffc568'].forEach((v,i)=>sky.addColorStop(i/4,v))
+rect(0,0,320,132,sky)
+for(let i=0;i<64;i++){let x=(i*139)%320,y=(i*47)%69;rect(x,y,1,1,'#ffeece');if(i%9===0&&Math.sin(t+i)>0){rect(x-1,y,3,1,'white');rect(x,y-1,1,3,'white')}}
+for(let y=-35;y<35;y++){let w=Math.floor(Math.sqrt(1225-y*y));if(y>8&&y%5===0)continue;rect(246-w,70+y,2*w,1,y>10?'#ffb056':'#ffe48a')}
+for(let i=0;i<15;i++){let x=(i*73-t*2+3600)%360-30,y=30+i*17%57;rect(x,y,22,1,'#ffab85');rect(x+7,y-2,9,2,'#ffab85')}
+for(let x=0;x<320;x+=2){let y=Math.round(84+10*Math.sin(x*.043)+4*Math.sin(x*.1)+2*Math.cos(x*.41));rect(x,y,2,110-y,'#58326a');let b=Math.floor(102-22*Math.max(0,Math.cos((x-150)*.04))+Math.sin(x*4)*2);rect(x,b,2,112-b,'#291f50')}
+rect(0,102,320,30,'#392760')
+for(let i=0;i<164;i++){let y=i*13%30,x=(i*79+Math.sin(t+i)*4)%320;rect(x,102+y,2+i%12,1,Math.abs(x-240)<37-y*.6?'#ff9568':i%2?'#88508e':'#624381')}
+for(let j=0;j<6;j++){let x=280+j*7,y=60+Math.sin(t*3+j)*5;rect(x,y,3,3,'#fff3be')}
+sprite(ctx,current,213,Math.floor(42+Math.sin(t*2)*4),4)
+}
+let last=0
+function frame(ms){if(ms-last>70){draw(ms/1000);last=ms}requestAnimationFrame(frame)}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(frame)
+function select(i){
+current=i;let [title,id,type,desc]=items[i]
+$('h1').textContent=title;$('.slug').textContent=id;$('.screen p').textContent=desc;$('.counter').textContent='NO. 0'+(i+1)+' / 08　 '+type;$('code').textContent='skillctl skill install '+id;$('#copy').textContent='复制命令'
+document.querySelectorAll('.cart').forEach(el=>{el.classList.toggle('selected',+el.dataset.i===i);el.setAttribute('aria-pressed',+el.dataset.i===i)})
+draw(0)
+}
+function rack(){
+ids=items.flatMap((d,i)=>d.slice(0,4).join(' ').toLowerCase().includes($('input').value.toLowerCase().trim())?[i]:[])
+$('.head small').textContent='/ 0'+ids.length
+$('.rack').replaceChildren()
+for(let i of ids){
+let [title,id,type,desc,color]=items[i],el=document.createElement('button')
+el.className='cart';el.dataset.i=i;el.innerHTML=`<div class="label" style="--c:${color}"><canvas width="20" height="16" style="width:27%"></canvas><div><small>NO. 0${i+1} / ${type}</small><b>${title}</b></div></div><div class="bottom"><i></i>07 • S${i+1}</div>`
+sprite(el.querySelector('canvas').getContext('2d'),i,2,3,1);el.onclick=()=>select(i);$('.rack').append(el)
+}
+if(ids.length)select(ids.includes(current)?current:ids[0]);else $('.rack').textContent='没有找到匹配的卡带'
+}
+$('input').oninput=rack;rack()
+const keys=[...document.querySelectorAll('.keys button')]
+keys.forEach((b,i)=>b.onclick=()=>{if(i===2)return copy();if(ids.length)select(ids[(ids.indexOf(current)+(i?1:-1)+ids.length)%ids.length])})
+async function copy(){try{await navigator.clipboard.writeText($('code').textContent);$('#copy').textContent='已复制 ✓'}catch{let r=document.createRange();r.selectNodeContents($('code'));getSelection().removeAllRanges();getSelection().addRange(r);$('#copy').textContent='请手动复制'}clearTimeout(timer);timer=setTimeout(()=>$('#copy').textContent='复制命令',2000)}
+$('#copy').onclick=copy
+onkeydown=e=>{if(e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;let b=keys[['arrowleft','arrowright','a'].indexOf(e.key.toLowerCase())];if(b){e.preventDefault();b.click();b.classList.add('pressed');setTimeout(()=>b.classList.remove('pressed'),140)}}
+</script></html>
