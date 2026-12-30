@@ -9,8 +9,16 @@
   <link rel="icon" href="assets/fish.svg">
   <link rel="stylesheet" href="machine.css">
   <link rel="stylesheet" href="arcade.css">
+  <link rel="stylesheet" href="community.css">
 </head>
 <body class="page-arcade" id="home">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="radio-icon" viewBox="0 0 22 18">
+      <path d="M9 7h4v4H9z"/>
+      <path class="wave-near" d="M6 4h2v2H6v6h2v2H6v-2H4V6h2zm8 0h2v2h2v6h-2v2h-2v-2h2V6h-2z"/>
+      <path class="wave-far" d="M4 0h2v2H4v2H2v10h2v2h2v2H4v-2H2v-2H0V4h2V2h2zm12 0h2v2h2v2h2v10h-2v2h-2v2h-2v-2h2v-2h2V4h-2V2h-2z"/>
+    </symbol>
+  </svg>
 
   <!-- ==================== 顶部导航 ==================== -->
   <header class="topbar">
@@ -20,6 +28,9 @@
         <a href="#skills">技能卡带</a>
         <a href="#ai-pick">AI 帮我选</a>
         <a href="daily.html">每日一报</a>
+        <button class="nav-community" type="button" aria-haspopup="dialog" aria-controls="community">
+          <svg class="radio-icon" aria-hidden="true"><use href="#radio-icon"/></svg>社区频道
+        </button>
         <a href="guide.html" class="nav-guide">新手指南</a>
       </nav>
       <div class="topbar-right">
@@ -127,9 +138,12 @@
               <img class="television" src="assets/standby.svg" width="144" height="92" alt="">
               <img class="signal-title" src="assets/no-signal.svg" width="340" height="40" alt="NO SIGNAL · 无信号">
               <button class="start-game" type="button" aria-haspopup="dialog" aria-controls="auth-modal">登录启动</button>
-              <span class="channel" aria-hidden="true">CH 07</span>
               <i class="test-bars" aria-hidden="true"></i>
             </div>
+            <button class="channel" type="button" aria-label="CH 07 玩家交流站" title="玩家交流站"
+                    aria-haspopup="dialog" aria-controls="community">
+              <svg class="radio-icon" aria-hidden="true"><use href="#radio-icon"/></svg>CH 07
+            </button>
             <div class="skill-view" hidden>
               <h1 aria-live="polite">读取卡带…</h1>
               <div class="slug"></div>
@@ -270,6 +284,43 @@
     <a href="guide.html">新手指南</a>
     <a href="#home">回到顶部 ↑</a>
   </footer>
+  <dialog id="community" aria-labelledby="community-title" aria-describedby="community-description">
+    <div class="radio-case">
+      <div class="radio-panel">
+        <b>CH 07</b> PLAYER CHANNEL
+        <i class="vent" aria-hidden="true"></i>
+        <button type="button" class="radio-close" aria-label="关闭玩家交流站" autofocus>×</button>
+      </div>
+      <div class="radio-screen">
+        <div class="radio-title">
+          <img src="assets/fish.svg" alt="" width="51" height="27">
+          <i aria-hidden="true"></i>
+          <h2 id="community-title">玩家交流站</h2>
+          <i aria-hidden="true"></i>
+          <img src="assets/fish.svg" alt="" width="51" height="27">
+        </div>
+        <p id="community-description">分享技能 · 交流经验 · 反馈问题</p>
+        <div class="channel-qr">
+          <img src="assets/community-qr.png" width="920" height="920" loading="lazy" alt="skill market QQ 频道二维码">
+        </div>
+        <p class="scan-tip">用 QQ 扫码加入 <b>skill market</b></p>
+      </div>
+      <button class="copy-channel" type="button">
+        频道号 <code id="channel-number">pd58524822</code>
+        <span aria-live="polite">复制频道号</span>
+      </button>
+      <div class="radio-actions">
+        <a href="assets/community-qr.png" download="skill-market-QQ.png">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M2 13v4h16v-4"/></svg>
+          保存二维码
+        </a>
+        <a href="https://pd.qq.com/s/f89uhcv982?b=5" target="_blank" rel="noopener noreferrer">
+          前往 QQ 频道
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
+        </a>
+      </div>
+    </div>
+  </dialog>
   <div class="modal" id="auth-modal" hidden>
     <div class="modal-backdrop" data-close-auth></div>
     <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="auth-title">

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 196" preserveAspectRatio="none" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="night" x2="0" y2="1">
+      <stop stop-color="#0e174a"/>
+      <stop offset=".41" stop-color="#203797"/>
+      <stop offset=".67" stop-color="#425ed0"/>
+      <stop offset=".82" stop-color="#af83c7"/>
+      <stop offset="1" stop-color="#e59c91"/>
+    </linearGradient>
+    <pattern id="stars" width="67" height="53" patternUnits="userSpaceOnUse">
+      <path fill="#c7e6ff" d="M5 6h1v1H5zM26 34h1v1h-1zM41 8h1v1h-1zM60 48h1v1h-1z"/>
+      <path fill="#82a0ed" d="M15 26h1v1h-1zM25 8h1v1h-1zM33 46h1v1h-1zM62 24h1v1h-1z"/>
+    </pattern>
+    <path id="spark" d="M2 0h1v2h2v1H3v2H2V3H0V2h2z"/>
+  </defs>
+  <path fill="url(#night)" d="M0 0h200v196H0z"/>
+  <path fill="url(#stars)" d="M0 0h200v137H0z"/>
+  <g fill="#ffda77">
+    <use href="#spark" x="12" y="44"/><use href="#spark" x="171" y="9"/>
+    <use href="#spark" x="179" y="80"/><use href="#spark" x="27" y="100"/>
+  </g>
+  <g fill="#93eaff">
+    <use href="#spark" x="25" y="65"/><use href="#spark" x="184" y="35"/>
+    <use href="#spark" x="39" y="7"/><use href="#spark" x="9" y="119"/>
+  </g>
+  <path fill="#799bff" opacity=".5" d="M0 80h12v3h7v2H0zM24 84h8v1h-8zM200 59h-11v2h-6v2h-9v2h26zM0 109h9v-2h4v2h8v2H0zM200 98h-19v2h19zM180 101h-10v1h10z"/>
+  <path fill="#cba6ee" d="M0 136h16v-2h7v2h10v2H0zM200 121h-5v-3h-6v-2h-8v2h-3v3h-9v2h31z"/>
+  <path fill="#4f4aac" d="M0 144h5v4h8v4h4v-3h6v-4h6v-4h5v3h8v5h13v9h98v-14h18v-4h4v-4h7v4h5v5h6v4h7v43H0z"/>
+  <path fill="#202662" d="M0 153h8v-5h7v-2h1v2h2v10h4v-4h5v-5h3v-14h1v14h3v6h5v9h108v-6h8v-6h5v4h10v-9h3v-6h2v6h4v8h4v-4h4v-7h5v-2h1v2h3v9h4v43H0z"/>
+  <path fill="#ffc08c" d="M10 151h2v2h-2zm4 0h2v2h-2zm14 5h2v2h-2zm4 0h2v2h-2zm139-5h2v2h-2zm18-3h2v2h-2zm4 4h2v2h-2z"/>
+  <path fill="#0c143f" d="M0 159h5v3h10v-2h8v4h6v-3h9v6h122v-3h6v-5h6v-3h5v8h8v-3h9v-4h6v39H0z"/>
+  <path fill="#444991" d="M0 173h14v1H0zm6 4h17v1H6zm-5 7h11v1H1zm17 6h20v1H18zm182-20h-18v1h18zm-12 4h8v1h-8zm-4 9h16v1h-16zm-29 6h30v1h-30z"/>
+</svg>

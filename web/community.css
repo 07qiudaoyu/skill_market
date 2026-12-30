@@ -1,0 +1,158 @@
+/* 首页导航和街机共用的频道入口 */
+.nav-community, .machine .channel {
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  font:inherit;color:inherit;cursor:pointer;border:0;background:none
+}
+.radio-icon {width:19px;height:16px;fill:currentColor;flex:none}
+.nav-community .radio-icon {color:#88efd3}
+.nav-community:hover {color:var(--amber)}
+.machine .channel {
+  position:absolute;bottom:13px;left:21px;min-height:36px;padding:0 9px;
+  color:#c0e8ff;font:700 14px monospace;letter-spacing:1px;border-radius:6px;
+  background:#0b165b80;box-shadow:inset 0 0 0 1px #b8eaff50
+}
+.live .channel {background:#171435d9;color:#9ef5da}
+.picture:has(.setup:not([hidden])) .channel {display:none}
+.machine .channel:hover,.machine .channel:focus-visible {background:#111445;color:#ffdc70}
+.wave-near {animation:radio-wave 1.25s ease-out infinite paused}
+.wave-far {animation:radio-wave 1.25s .22s ease-out infinite paused}
+body:has([aria-controls="community"]:is(:hover,:focus-visible)) :is(.wave-near,.wave-far) {animation-play-state:running}
+@keyframes radio-wave {0%,100%{opacity:1}45%{opacity:.18}}
+.counter:not(:empty):before {content:"NO. "}
+.counter:not(:empty):after {content:"　" attr(data-category)}
+
+/* 频道收音机 */
+html:has(#community[open]) {overflow:hidden}
+#community {
+  margin:auto;border:3px solid #0c0c16;border-radius:24px;background:#fff4d7;
+  width:min(438px,94vw);max-height:calc(100dvh - 32px);color:#232132;
+  box-shadow:0 6px #0f0e17,0 22px 72px #05052288;overscroll-behavior:contain
+}
+#community::backdrop {background:#05061bbe;backdrop-filter:blur(5px)}
+#community[open] {animation:connect-radio .23s ease-out}
+@keyframes connect-radio {
+  from {opacity:.3;transform:scale(.92) translateY(8px)}
+  to {opacity:1;transform:scale(1)}
+}
+.radio-case {
+  background:linear-gradient(130deg,#fff9e3,#eee0bd);padding:12px 18px 27px;
+  border-radius:21px;box-shadow:inset 0 4px #fffbed,inset 0 -7px #afa183,inset 0 -10px #d7c8a6
+}
+.radio-panel, .radio-panel b, .radio-title, .copy-channel, .radio-actions, .radio-actions a {
+  display:flex;align-items:center
+}
+.radio-panel {gap:12px;margin:0 0 11px 3px;font:700 12px monospace;letter-spacing:1px}
+.radio-panel b {gap:8px;font-size:14px;border-right:1px solid #b3a589;padding-right:12px}
+.radio-panel b:before {
+  content:"";width:9px;height:9px;border-radius:50%;background:#60f8b5;
+  border:2px solid #174237;box-shadow:0 0 7px #35d29c,inset 1px 1px #defff3
+}
+.radio-panel .vent {width:65px;height:18px}
+.radio-close {
+  background:#34333e;color:var(--paper);border:2px solid #17161f;border-radius:8px;
+  box-shadow:inset 0 2px #5f5e6a,0 2px #17161f;cursor:pointer;
+  width:34px;height:32px;font:700 22px/1 system-ui;margin-left:3px
+}
+.radio-close:hover {color:var(--amber)}
+.radio-screen {
+  color:var(--paper);background:url(assets/channel-night.svg) center/100% 100% no-repeat #172561;
+  border:6px solid #383844;border-radius:15px;outline:2px solid #181623;
+  box-shadow:inset 0 0 0 2px #13122e,inset 0 0 22px #0408299c,0 4px 0 #fff9e4;
+  text-align:center;padding:22px 0 19px
+}
+.radio-title {justify-content:center;gap:10px}
+.radio-title img:first-child {transform:scaleX(-1)}
+.radio-title img {width:13%;height:auto;filter:drop-shadow(0 3px #0004)}
+.radio-title h2 {font:900 28px/1.25 system-ui;letter-spacing:2px;text-shadow:0 3px #594480}
+.radio-title i {
+  position:relative;width:15px;height:21px;
+  background:linear-gradient(#79ffdf,#79ffdf) left center/3px 7px no-repeat;
+  animation:radio-wave 1.8s ease-in-out infinite
+}
+.radio-title i:before,.radio-title i:after {
+  content:"";position:absolute;right:0;top:0;bottom:0;width:3px;background:#79ffdf;
+  clip-path:polygon(0 0,100% 15%,100% 85%,0 100%)
+}
+.radio-title i:after {right:6px;top:3px;bottom:3px}
+.radio-title i:last-of-type {transform:scaleX(-1);animation-delay:.5s}
+#community-description {margin-top:8px;color:#e2eaff;font-size:14px;letter-spacing:1px}
+.channel-qr {
+  position:relative;width:min(242px,75%);margin:20px auto 16px;
+  box-shadow:0 4px 14px #050a3577,0 0 0 3px #09153d;border-radius:8px
+}
+.channel-qr img {display:block;width:100%;height:auto;border-radius:8px}
+.channel-qr:after {
+  content:"";position:absolute;inset:-5px;pointer-events:none;border:4px solid #ffda64;border-radius:10px;
+  mask:linear-gradient(black 0 0) left top,linear-gradient(black 0 0) right top,
+       linear-gradient(black 0 0) left bottom,linear-gradient(black 0 0) right bottom;
+  mask-size:23px 23px;mask-repeat:no-repeat
+}
+.scan-tip {font-size:14px;text-shadow:0 2px 4px #060523}
+.scan-tip b {color:#ffdc74;font:bold 16px monospace}
+.copy-channel {
+  width:100%;padding:0 4px;min-height:57px;gap:9px;cursor:pointer;
+  border:none;background:none;color:#514c48;font:600 14px system-ui
+}
+.copy-channel code {font:700 18px monospace;color:#201e30;user-select:all}
+.copy-channel span {margin-left:auto;color:#244d92;font-size:13px}
+.copy-channel:hover span {text-decoration:underline}
+.radio-actions {gap:12px}
+.radio-actions a {
+  justify-content:center;flex:1;gap:8px;height:45px;color:var(--paper);
+  background:#393945;border:2px solid #151524;border-radius:9px;text-decoration:none;
+  font:700 15px system-ui;box-shadow:inset 0 3px #5b5b68,0 4px #151524
+}
+.radio-actions a:last-child {
+  flex:1.25;background:#ffcf55;color:#211d29;
+  box-shadow:inset 0 3px #ffeaa0,0 3px #a76a2a,0 5px #151524
+}
+.radio-actions svg {width:17px;fill:none;stroke:currentColor;stroke-width:2.4}
+.radio-actions a:hover {filter:brightness(1.1)}
+.radio-actions a:active,.radio-close:active {transform:translateY(3px);box-shadow:none}
+
+@media(min-width:991px) {
+  .page-arcade .topbar nav {flex:none;white-space:nowrap}
+  .page-arcade .topbar:has(.auth-name) .brand em {display:none}
+}
+@media(max-width:1230px) {
+  .page-arcade .topbar .brand em {display:none}
+}
+@media(min-width:991px) and (max-width:1230px) {
+  .page-arcade .topbar:has(.admin-link) .auth-name {display:none}
+}
+@media(min-width:991px) and (max-width:1170px) {
+  .page-arcade .topbar-search input,.page-arcade .topbar-search input:focus {width:114px}
+  .page-arcade .topbar-right {gap:8px}
+  .page-arcade .topbar-upload {padding-inline:13px}
+}
+@media(min-width:991px) and (max-width:1060px) {
+  .page-arcade .auth-area .auth-name {display:none}
+}
+@media(max-width:760px) {
+  .machine .channel {left:9px;bottom:8px;min-height:34px;font-size:11px;padding:0 7px;gap:4px}
+  .channel .radio-icon {width:15px}
+  .live .channel {bottom:12px}
+}
+@media(max-width:465px) {
+  .counter:not(:empty):before,.counter:not(:empty):after {content:none}
+  .page-arcade .topbar nav {gap:clamp(7px,3vw,12px)}
+  .radio-title h2 {font-size:clamp(20px,6.5vw,26px);letter-spacing:1px}
+  .radio-title {gap:6px}
+  .radio-case {padding:10px 13px 24px}
+  .radio-panel {gap:8px}
+  .radio-panel .vent {width:41px}
+  .radio-actions a {font-size:14px;gap:5px}
+}
+@media(max-width:370px) {
+  .page-arcade .topbar nav {font-size:12px;gap:8px}
+  .nav-community .radio-icon,.radio-panel .vent {display:none}
+  .radio-close {margin-left:auto}
+  .copy-channel {font-size:12px;gap:6px}
+  .copy-channel code {font-size:15px}
+  .radio-actions a {font-size:13px}
+}
+@media(max-height:620px) {
+  .radio-screen {padding:13px 0}
+  .channel-qr {width:min(202px,68%);margin:14px auto}
+  .copy-channel {min-height:46px}
+}

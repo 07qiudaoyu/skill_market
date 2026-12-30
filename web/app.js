@@ -1214,8 +1214,49 @@
     sections.forEach(function (s) { io.observe(s); });
   }
 
+  function setupCommunity() {
+    var dialog = $('community');
+    var number = $('channel-number');
+    var copy = dialog.querySelector('.copy-channel');
+    var label = copy.querySelector('span');
+    var prompt = label.textContent;
+    var reset;
+
+    document.querySelectorAll('[aria-controls="community"]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        closeWhyPanel();
+        dialog.showModal();
+      });
+    });
+    dialog.querySelector('.radio-close').addEventListener('click', function () { dialog.close(); });
+    dialog.addEventListener('click', function (event) {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', function () {
+      clearTimeout(reset);
+      label.textContent = prompt;
+    });
+    copy.addEventListener('click', async function () {
+      clearTimeout(reset);
+      try {
+        await navigator.clipboard.writeText(number.textContent);
+        label.textContent = '已复制 ✓';
+      } catch (error) {
+        // 非 HTTPS 或剪贴板权限关闭时，保留可手动复制的频道号。
+        var range = document.createRange();
+        range.selectNodeContents(number);
+        var selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        label.textContent = '请手动复制';
+      }
+      reset = setTimeout(function () { label.textContent = prompt; }, 2400);
+    });
+  }
+
   /* ---------- 事件 ---------- */
   function bindEvents() {
+    setupCommunity();
     $('search-form').addEventListener('submit', function (e) {
       e.preventDefault();
       state.q = $('search-input').value.trim();
@@ -1348,6 +1389,7 @@
     $('github-form').addEventListener('submit', handleGithubImport);
 
     document.addEventListener('keydown', function (e) {
+      if ($('community').open) return;
       if (e.key === 'Escape') {
         closeModal('auth-modal');
         closeModal('upload-modal');

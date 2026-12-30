@@ -189,8 +189,9 @@ function select(i) {
   $('h1').classList.toggle('long-name', name.length > 6);
   $('.slug').textContent = skill?.slug || '';
   $('.screen p').textContent = skill ? skill.summary : loaded ? '换个关键词，或清除筛选条件。' : '';
-  $('.counter').textContent = skill ? 'NO. ' + String(i+1).padStart(2,'0') + ' / ' +
-    String(items.length).padStart(2,'0') + '　' + (skill.category_name || '') : '';
+  $('.counter').textContent = skill ? String(i+1).padStart(2,'0') + ' / ' +
+    String(items.length).padStart(2,'0') : '';
+  $('.counter').dataset.category = skill?.category_name || '';
   const link = $('.screen-detail');
   link.hidden = !skill || !onlineMode;
   if (skill) link.href = 'skill.html?public_id=' + encodeURIComponent(skill.public_id);
@@ -257,7 +258,7 @@ keys[1].onclick = () => shift(1);
 document.addEventListener('keydown', e => {
   if (e.defaultPrevented || e.isComposing || e.metaKey || e.altKey || e.ctrlKey ||
       e.target.closest('input,textarea,select,[contenteditable],[role="tablist"]') ||
-      document.querySelector('.modal:not([hidden]),.side-drawer:not([hidden]),.why-panel:not([hidden])') ||
+      document.querySelector('dialog[open],.modal:not([hidden]),.side-drawer:not([hidden]),.why-panel:not([hidden])') ||
       $('.screen').getBoundingClientRect().bottom < 0) return;
   if (e.key === 'Escape' && !setup.hidden) {
     setSetup(false);

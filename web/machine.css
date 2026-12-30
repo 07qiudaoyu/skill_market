@@ -47,10 +47,8 @@
 .machine .start-game:hover{background:#ffec87;transform:translateY(-2px)}
 .machine .start-game:focus-visible{outline:3px solid white;outline-offset:7px}
 .machine .start-game:active{transform:translateY(4px);box-shadow:inset 0 3px #ebb441,0 3px #101439}
-.channel,.test-bars{position:absolute;bottom:23px}
-.channel{left:30px;color:#a9d4ff;font:700 14px monospace;letter-spacing:2px}
 .test-bars{
-  right:30px;width:63px;height:12px;
+  position:absolute;bottom:23px;right:30px;width:63px;height:12px;
   background:linear-gradient(90deg,#fffae0 14%,#ffdc57 14% 28%,#64faff 28% 42%,#7ef59e 42% 57%,#ff8de3 57% 71%,#ff624a 71% 85%,#6976fc 85%)
 }
 .standby-info{
@@ -84,7 +82,7 @@
 .machine h1{font-size:clamp(38px,4.2vw,64px); font-weight:1000; letter-spacing:1px; margin:35px 0 3px; line-height:1.15; text-shadow:0 4px #6a3b64}
 .slug{font:700 17px monospace; color:#79f0db}
  .screen p{font-size:16px; line-height:1.7; width:49%; margin:17px 0 0; text-shadow:1px 2px #211936}
-.counter{position:absolute; bottom:24px; left:32px; color:#fff1c6}
+.counter{position:absolute;bottom:24px;left:139px;color:#fff1c6}
 .cmd{color:#eee9d8; margin:14px 4px 0; letter-spacing:0; gap:10px}
 .cmd b{color:#8ef7c5}
 .cmd button{margin-left:auto; font:600 13px system-ui; padding:6px 11px; border:1px solid #74737a; border-radius:6px}
@@ -120,7 +118,6 @@
 @media(max-width:1000px){.machine{grid-template-columns:minmax(0,1fr) 205px; padding:23px 22px 30px; gap:18px}
 .keys{transform:scale(.9); width:228px}
 .picture{padding:22px}
-.channel{left:22px}
 .test-bars{right:22px}
 .screen p{font-size:14px}
 }
@@ -141,7 +138,6 @@
 .bezel{padding:8px}
 .picture{min-height:282px;padding:13px 13px 38px}
 .screen p{width:61%; font-size:13px}
-.counter{left:14px}
 .cmd{font-size:11px; gap:4px; margin:6px 0 1px;min-height:32px}
 .cmd button{font-size:11px; padding:5px}
 .bar{font-size:10px;letter-spacing:.4px;gap:3px}
@@ -152,7 +148,6 @@
 .television{width:114px;height:76px}
 .signal-title{margin:12px 0 23px;width:min(268px,78%)}
 .machine .start-game{height:41px;font-size:15px;padding:0 18px;gap:9px}
-.channel{left:14px;bottom:13px;font-size:10px}
 .test-bars{right:14px;bottom:15px;width:42px;height:8px}
 .standby-info{margin:6px 3px 1px;font-size:11px;gap:6px}
 .standby-info img{display:none}
@@ -167,12 +162,13 @@
 .cmd button {flex:none}
 
 .screen h1,.screen .slug,.counter {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:64%}
+.counter {max-width:calc(100% - 252px)}
 .screen h1.long-name {font-size:clamp(26px,3.3vw,46px)}
 .screen p {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
 @media(max-width:760px) {
   .screen h1,.screen .slug {max-width:66%}
   .screen h1.long-name {font-size:clamp(18px,5.6vw,23px)}
-  .counter {font-size:11px;max-width:90%}
+  .counter {font-size:11px;left:94px;bottom:23px;max-width:calc(100% - 184px)}
   .keys section {flex-direction:column}
   .keys {margin-top:10px}
   .screen p {-webkit-line-clamp:4}
@@ -181,7 +177,6 @@
 .screen-detail:hover {color:#ffdc70}
 @media(max-width:760px) {
   .screen-detail {right:10px;bottom:17px;font-size:12px}
-  .counter {max-width:61%}
 }
 
 /* Physical START switch and the CLI cartridge */
