@@ -270,4 +270,13 @@ def recommend_usage(
 ):
     return service.get_usage(user_id=payload["id"])
 
+#=============用户注册数量返回=============
+@router.get(
+    "/get_all_users_count",
+    status_code=status.HTTP_200_OK
     
+)
+def get_all_users_count(
+    service: SkillsService=Depends(get_skill_service)
+):
+    return service.Se_get_all_users_count()

@@ -448,9 +448,12 @@ class SkillsService:
                   rate:float):
           if payload is None:
                      raise HTTPException(
-                     status_code=401,
-                    detail="token错误!游客不支持评分"
-                            )
+                                           status_code=401,
+                                           detail="token错误!游客现不支持评分，请登入"
+                                     )
+                     
+          if  rate != round(rate, 1):
+                raise  ValueError("评分必须在 1.0~9.9 之间，最多保留一位小数")
           user_id=payload["id"]
           return self.repository.Re_rate(user_id=user_id,skill_id=skill_id,rate=rate)
     #========================能评分的=============
@@ -486,7 +489,14 @@ class SkillsService:
          return {"message":"我的下载列表",
                  "items":self.repository.Re_get_user_download_list(user_id=payload["id"])}
          
-         
+   #===================
+    def Se_get_all_users_count(self):
+          count=self.repository.Re_get_all_users_count()
+          
+          return {
+                "message":"目前用户量返回成功",
+                "count":count
+          }     
     
     
 

@@ -791,5 +791,31 @@ order by max(ud.id) desc
                 return cursor.fetchall()
           finally:
                 cursor.close()
-     
+
+#==============================
+    def Re_get_all_users_count(self):
+          cursor=self.conn.cursor()
+          try:
+                sql="""
+select count(*) from join_and_enter
+"""
+                cursor.execute(sql)
+                result=cursor.fetchone()
+                count=result["count(*)"]
+          except pymysql.MySQLError:
+                raise HTTPException(
+                      status_code=500,
+                      detail="用户数量返回失败"
+                )
+          finally:
+                cursor.close()
+          if count<0:
+                          raise HTTPException(
+                                status_code=500,
+                                detail="返回数据错误"
+                          )
+          return count
+       
+
+            
     

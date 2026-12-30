@@ -12,6 +12,7 @@
 
   var API = {
     search:         '/api/v1/skills/search',
+    playerCount:    '/api/v1/skills/get_all_users_count',
     versions:       '/api/v1/skills/find_versions',
     download:       '/api/v1/skills/Download_file',
     login:          '/api/v1/auth/login',
@@ -201,15 +202,10 @@
     return token ? { Authorization: 'Bearer ' + token } : {};
   }
 
-  /* 后端没有暴露用户信息接口，登录态只靠 JWT 自带的 exp 在本地判断 */
+  /* 页面登录状态沿用 JWT 的过期时间，接口权限由后端校验。 */
   function isTokenExpired(token) {
-    try {
-      var part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-      var payload = JSON.parse(decodeURIComponent(escape(atob(part))));
-      return typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now();
-    } catch (e) {
-      return true;
-    }
+    var payload = decodeJwt(token);
+    return !payload || !Number.isFinite(payload.exp) || payload.exp * 1000 <= Date.now();
   }
 
   function clearSession() {
@@ -225,7 +221,7 @@
     return raw;
   }
 
-  /* 只用来读 developer 决定是否显示「审核台」，不拿它当用户信息来源 */
+  /* 只用于页面的过期时间判断和「审核台」入口显示 */
   function decodeJwt(token) {
     try {
       var part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
@@ -599,6 +595,20 @@
     setTimeout(function () { el.textContent = value; }, dur + 120);
   }
 
+  // 注册人数独立于卡带搜索。取不到数字时不展示示例值。
+  var playerCountRequest = 0;
+  function loadPlayerCount() {
+    var request = ++playerCountRequest;
+    fetchJson(API.playerCount).then(function (data) {
+      if (request !== playerCountRequest) return;
+      var valid = data && Number.isSafeInteger(data.count) && data.count >= 0;
+      $('players').hidden = !valid;
+      if (valid) animateStat('player-count', data.count);
+    }).catch(function () {
+      if (request === playerCountRequest) $('players').hidden = true;
+    });
+  }
+
   function renderStats(items) {
     var live = state.source === 'live';
     var skillCount = live ? (state.total || items.length) : SEED.skills.length;
@@ -671,7 +681,7 @@
     var grid = $('skill-grid');
     $('empty-state').hidden = items.length > 0;
     grid.innerHTML = items.map(cardHtml).join('');
-    SkillArcade.load(items, state.source === 'live');
+    SkillArcade.load(items, state.source === 'live', requireLogin);
     if (state.q || state.category !== 'all' || state.tag) {
       SkillArcade.filters(true);
     }
@@ -849,9 +859,21 @@
   }
 
   /* ---------- 登录区 ---------- */
+  var expiryTimer;
   function renderAuthArea() {
+    clearTimeout(expiryTimer);
+    var token = getToken();
+    if (token && isTokenExpired(token)) {
+      clearSession();
+      token = '';
+    }
+    if (token) {
+      var remaining = decodeJwt(token).exp * 1000 - Date.now();
+      expiryTimer = setTimeout(renderAuthArea, Math.min(remaining, 2147483647));
+    }
+    SkillArcade.setPower(!!token);
     var area = $('auth-area');
-    var name = getName();
+    var name = token && (getName() || '玩家');
     var myLink = '<a class="top-link" href="my.html">我的</a>';
     if (name) {
       area.innerHTML = (isAdmin() ? '<a class="top-link admin-link" href="review.html">审核台</a>' : '') +
@@ -895,6 +917,7 @@
 
   function switchAuthTab(which) {
     var isLogin = which === 'login';
+    $('auth-title').textContent = isLogin ? '登录 Skill 市场' : '注册 Skill 市场';
     $('tab-login').classList.toggle('is-active', isLogin);
     $('tab-register').classList.toggle('is-active', !isLogin);
     $('tab-login').setAttribute('aria-selected', String(isLogin));
@@ -938,7 +961,7 @@
           pending();
           return;
         }
-        toast('登录成功。上传与下载会通过请求头自动携带 token。');
+        toast('登录成功，街机已启动。');
       })
       .catch(function (err) {
         showError('login-error', err.message || '登录失败，后端未响应。');
@@ -960,6 +983,7 @@
       .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, data: d }; }); })
       .then(function (r) {
         if (!r.ok) throw new Error(apiError(r.data, '注册失败。'));
+        loadPlayerCount();
         toast('注册成功，请登录。');
         switchAuthTab('login');
         $('login-email').value = $('reg-email').value;
@@ -1272,9 +1296,10 @@
       }
 
       // 登录 / 退出
-      if (e.target.closest('#login-btn')) {
+      if (e.target.closest('#login-btn, .start-game')) {
         switchAuthTab('login');
         openModal('auth-modal');
+        $('login-email').focus();
         return;
       }
       if (e.target.closest('#logout-btn')) {
@@ -1343,9 +1368,14 @@
 
   /* ---------- 启动 ---------- */
   function init() {
-    // 没有用户信息接口可校验，本地先按 JWT exp 清理过期登录态
-    if (getToken() && isTokenExpired(getToken())) clearSession();
     renderAuthArea();
+    window.addEventListener('storage', function (event) {
+      if (!event.key || event.key === LS_TOKEN || event.key === LS_NAME) renderAuthArea();
+    });
+    window.addEventListener('pageshow', function (event) {
+      if (event.persisted) renderAuthArea();
+    });
+    loadPlayerCount();
 
     // 深链：详情页的标签/分类、审核台/详情页回来登录
     var params = new URLSearchParams(location.search);

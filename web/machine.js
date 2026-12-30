@@ -2,7 +2,7 @@ const SkillArcade = (() => {
 'use strict';
 const $ = selector => document.querySelector('.machine ' + selector);
 const colors = ['#ff8c58','#8ee5ca','#ffda61','#c2a5ff','#99caff','#ffafc8','#afe380','#ffb773'];
-let items = [], current = 0, onlineMode = false, timer;
+let items = [], current = 0, onlineMode = false, loaded = false, timer;
 const sprites=[
 ['    ######       ','   #oooooo##   ##','  #wwwoooooo###o#',' #w##wwoooooooo# ','#ww##wwwooooooo# ','#wwwwwwwwwww###o#',' ##wwwwwww##   ##','   ###oo##       ','     ###         '],
 ['     #####   ','    #ooooo#  ','   #ooooooo# ','  ##wwwwwww##',' #wo#w###w#ow#','#wwo#wwwww#oww#','####ooooooo####','   ##ooooo##','  #ww#####ww#','  ###     ###'],
@@ -21,6 +21,9 @@ function sprite(context, index, x, y, size) {
 
 const canvas = $('#world');
 const ctx = canvas.getContext('2d');
+const picture = $('.picture');
+const standby = $('.standby');
+let powered;
 const sky = ctx.createLinearGradient(0, 0, 0, 105);
 ['#211946','#573486','#bc5484','#ff825e','#ffc568'].forEach((v,i) => sky.addColorStop(i/4,v));
 let aspect = 1;
@@ -28,7 +31,25 @@ function rect(x,y,w,h,color) {
   ctx.fillStyle = color;
   ctx.fillRect(Math.floor(x),Math.floor(y),w,h);
 }
+// 用同一块小画布模拟蓝屏的雪花、回扫和偶发的水平干扰。
+const noise = ctx.createImageData(canvas.width, canvas.height);
+function drawStatic(t) {
+  for (let i = 0; i < noise.data.length; i += 4) {
+    const light = Math.random() > .5 ? 255 : 0;
+    noise.data[i] = noise.data[i+1] = noise.data[i+2] = light;
+    noise.data[i+3] = Math.random() * 20;
+  }
+  ctx.putImageData(noise, 0, 0);
+  const band = Math.floor(t * 17) % 155 - 20;
+  rect(0, band, 320, 10, '#a3ddff09');
+  rect(0, band + 10, 320, 1, '#a3ddff17');
+  for (let i = 0; i < 38; i++) {
+    const x = Math.random() * 320;
+    rect(x, Math.random()*132, 1 + Math.floor(Math.random()*9), 1, '#b9efff22');
+  }
+}
 function draw(t) {
+  if (!standby.hidden) return drawStatic(t);
   rect(0,0,320,132,sky);
   for (let i=0; i<64; i++) {
     const x = (i*139)%320, y = (i*47)%69;
@@ -74,7 +95,7 @@ function draw(t) {
 }
 let last = 0, frameId;
 function frame(ms) {
-  if (ms-last>70) {
+  if (ms-last > (standby.hidden ? 70 : 110)) {
     draw(ms/1000);
     last = ms;
   }
@@ -139,8 +160,10 @@ systems.forEach(({os,cpu}, i) => {
 });
 function setSetup(on) {
   setup.hidden = !on;
-  $('.skill-view').hidden = on;
-  slot.setAttribute('aria-expanded', String(on));
+  $('.skill-view').hidden = on || !powered;
+  $('.bar').hidden = on;
+  if (powered) slot.setAttribute('aria-expanded', String(on));
+  else slot.removeAttribute('aria-expanded');
   $('.slot span').textContent = on ? '返回技能卡带' : '安装 CLI 工具';
   $('.slot small').textContent = on ? 'BACK' : 'START';
   $('.slot b').textContent = on ? '↩' : '>_';
@@ -151,6 +174,7 @@ function setSetup(on) {
   else select(current);
 }
 slot.onclick = () => {
+  if (!powered) return; // 游客使用页面现有的 CLI 指南抽屉
   setSetup(setup.hidden);
   if ($('.screen').getBoundingClientRect().top < 0) {
     $('.bezel').scrollIntoView({block:'start'});
@@ -159,12 +183,12 @@ slot.onclick = () => {
 function select(i) {
   current = i;
   const skill = items[i];
-  const name = skill ? skill.display_name : '没有匹配的卡带';
+  const name = skill ? skill.display_name : loaded ? '没有匹配的卡带' : '读取卡带…';
   $('h1').textContent = name;
   $('h1').title = name;
   $('h1').classList.toggle('long-name', name.length > 6);
   $('.slug').textContent = skill?.slug || '';
-  $('.screen p').textContent = skill ? skill.summary : '换个关键词，或清除筛选条件。';
+  $('.screen p').textContent = skill ? skill.summary : loaded ? '换个关键词，或清除筛选条件。' : '';
   $('.counter').textContent = skill ? 'NO. ' + String(i+1).padStart(2,'0') + ' / ' +
     String(items.length).padStart(2,'0') + '　' + (skill.category_name || '') : '';
   const link = $('.screen-detail');
@@ -172,35 +196,42 @@ function select(i) {
   if (skill) link.href = 'skill.html?public_id=' + encodeURIComponent(skill.public_id);
   const valid = skill && /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(skill.slug || '');
   $('.cmd code').textContent = valid ? 'skillctl skill install ' + skill.slug : '暂无安装命令';
-  $('#copy').disabled = keys[2].disabled = !valid;
-  keys[0].disabled = keys[1].disabled = items.length < 2;
+  $('#copy').disabled = !valid;
+  keys[2].disabled = powered && !valid;
+  keys[0].disabled = keys[1].disabled = powered && items.length < 2;
   $('#copy').textContent = '复制命令';
   document.querySelectorAll('.insert-cart').forEach((button, index) => {
-    button.setAttribute('aria-pressed', String(index === i));
-    button.closest('article').classList.toggle('selected', index === i);
+    const active = powered && index === i;
+    button.setAttribute('aria-pressed', String(active));
+    button.closest('article').classList.toggle('selected', active);
   });
   if (!setup.hidden) renderSetup(systemIndex);
   draw(0);
 }
-function load(list, online) {
+function load(list, online, requireLogin) {
   const id = items[current]?.public_id;
   items = list;
+  loaded = true;
   onlineMode = online;
-  $('.bar span').textContent = online ? '1P　♥ ♥ ♥' : '示例数据';
+  $('.station').textContent = online ? 'SKILL MARKET' : '示例数据';
   document.querySelectorAll('.insert-cart').forEach((button, i) => {
     button.style.backgroundColor = colors[i % colors.length];
     sprite(button.querySelector('canvas').getContext('2d'), i, 2, 3, 1);
-    button.onclick = () => {
+    const insert = () => {
+      const index = items.findIndex(item => item.public_id === list[i].public_id);
+      if (index < 0) return;
       if (!setup.hidden) setSetup(false);
-      select(i);
+      select(index);
       if ($('.screen').getBoundingClientRect().top < 0) {
         $('.screen').scrollIntoView({block:'center'});
       }
     };
+    button.onclick = () => powered ? insert() : requireLogin('登录后即可载入卡带。', insert);
   });
   select(Math.max(0, list.findIndex(item => item.public_id === id)));
 }
 async function copy() {
+  if (!powered) return $('.start-game').click();
   const code = setup.hidden ? $('.cmd code') : $('.setup-code');
   try {
     await navigator.clipboard.writeText(code.textContent);
@@ -217,6 +248,7 @@ async function copy() {
 }
 $('#copy').onclick = keys[2].onclick = copy;
 function shift(delta) {
+  if (!powered) return $('.start-game').click();
   if (!setup.hidden) renderSetup((systemIndex + delta + systems.length) % systems.length);
   else if (items.length) select((current + delta + items.length) % items.length);
 }
@@ -239,7 +271,52 @@ document.addEventListener('keydown', e => {
   b.classList.add('pressed');
   setTimeout(() => b.classList.remove('pressed'), 140);
 });
-keys.forEach(b => b.disabled = true);
-$('#copy').disabled = true;
-return { load, filters };
+
+// 灯先响应，画面在熄屏的瞬间切换。连续登录/退出时取消上一次切换。
+function setPower(on) {
+  if (powered === on) return;
+  const transition = powered !== undefined && !motion.matches && visible && picture.animate;
+  powered = on;
+  picture.getAnimations?.().forEach(animation => animation.cancel());
+  picture.closest('.machine').classList.toggle('powered', on);
+  $('#power-status').textContent = on ? '已启动' : '待机';
+  slot.toggleAttribute('data-open-cli', !on);
+  slot.setAttribute('aria-controls', on ? 'cli-setup' : 'cli-drawer');
+  if (on) slot.removeAttribute('aria-haspopup');
+  else slot.setAttribute('aria-haspopup', 'dialog');
+  clearTimeout(timer);
+
+  function switchPicture() {
+    picture.inert = false;
+    picture.classList.toggle('live', on);
+    standby.hidden = on;
+    $('.cmd').hidden = !on;
+    $('.standby-info').hidden = on;
+    setSetup(false);
+  }
+  if (!transition) {
+    switchPicture();
+    return;
+  }
+
+  picture.inert = true;
+  const line = {transform:'scale(1, .009)', filter:'brightness(0) invert(1)', opacity:1};
+  const dot = {...line, transform:'scale(.015, .009)', opacity:0};
+  const normal = {transform:'none', filter:'none', opacity:1};
+  const exit = on
+    ? [normal, {transform:'translateX(-1%)', filter:'brightness(1.5)'}, {opacity:.55}, normal, {opacity:0}]
+    : [normal, {...line, offset:.55}, dot];
+  const enter = on
+    ? [dot, {...line, offset:.32}, {transform:'scale(1, .04)', filter:'brightness(4)', offset:.46},
+       {transform:'scale(1, 1.03)', filter:'brightness(1.45)', offset:.8}, normal]
+    : [{opacity:0}, normal];
+  const fade = picture.animate(exit, {duration:on ? 220 : 460, easing:'ease-in', fill:'forwards'});
+  fade.onfinish = () => {
+    fade.cancel();
+    if (powered !== on) return;
+    switchPicture();
+    if (!motion.matches) picture.animate(enter, {duration:on ? 950 : 260, easing:'ease-out'});
+  };
+}
+return { load, filters, setPower };
 })();
