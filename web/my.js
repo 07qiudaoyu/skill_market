@@ -12,8 +12,7 @@
     rates: '/api/v1/skills/my_rate_list'
   };
 
-  var LS_TOKEN = 'skm_token';
-  var LS_NAME = 'skm_name';
+  var {getToken, clearSession, isTokenExpired} = Members;
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -42,21 +41,6 @@
     });
   }
 
-  function getToken() { return localStorage.getItem(LS_TOKEN) || ''; }
-
-  function isTokenExpired(token) {
-    try {
-      var part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-      var payload = JSON.parse(decodeURIComponent(escape(atob(part))));
-      return typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now();
-    } catch (e) { return true; }
-  }
-
-  function clearSession() {
-    localStorage.removeItem(LS_TOKEN);
-    localStorage.removeItem(LS_NAME);
-  }
-
   function goLogin() {
     // safeNext 只放行以 / 开头的站内路径，用 pathname 而不是相对文件名
     location.href = 'index.html?login=1&next=' + encodeURIComponent(location.pathname);
@@ -73,7 +57,9 @@
 
   function renderAuthArea() {
     var area = $('auth-area');
-    var name = localStorage.getItem(LS_NAME) || '';
+    var user = Members.current();
+    var name = user && user.name;
+    $('my-number').textContent = user?.number ? ' ' + user.number : '';
     if (name) {
       area.innerHTML = '<span class="auth-name" title="已登录">' + escapeHtml(name) + '</span>' +
         '<button type="button" class="auth-logout" id="logout-btn">退出</button>';

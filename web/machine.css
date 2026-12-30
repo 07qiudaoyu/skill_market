@@ -58,27 +58,8 @@
 .standby-info a{margin-left:auto;white-space:nowrap;font-weight:700;color:#ffda67;text-decoration:none}
 .standby-info a:hover{text-decoration:underline}
 
-/* 让登录窗口沿用机身、卡槽和实体按键的配色。 */
 .page-arcade .auth-area{min-height:42px}
 .page-arcade .toast{width:max-content}
-#auth-modal .modal-title{display:flex;align-items:center;gap:10px}
-#auth-modal .modal-title:before{
-  width:40px;height:24px;margin:0;background:url(assets/fish.svg) center/contain no-repeat;box-shadow:none
-}
-#auth-modal .modal-close{background:#e7dbbf;color:var(--ink);border-radius:8px}
-#auth-modal .modal-close:hover{background:#ffb582}
-#auth-modal .auth-tabs{
-  border-radius:11px;background:#34333a;border:2px solid #1b1922;box-shadow:inset 0 3px #222129;
-  padding:5px 5px 7px
-}
-#auth-modal .auth-tab{border-radius:6px;color:var(--paper);border:0;font-size:14px}
-#auth-modal .auth-tab.is-active{color:var(--ink);background:#ffda57;box-shadow:inset 0 2px #fff19d,0 3px #a56827}
-#auth-modal .form-field label{color:var(--ink)}
-#auth-modal .form-field input{
-  border-radius:8px;border:2px solid #b9ae93;background:#fffdf5;font-size:16px;box-shadow:inset 0 2px #ede7d6
-}
-#auth-modal .form-field input:focus{border-color:#3153c3;box-shadow:0 0 0 3px #3153c32b}
-#auth-modal .form-hint{text-align:center;color:#655a4d}
 .machine h1{font-size:clamp(38px,4.2vw,64px); font-weight:1000; letter-spacing:1px; margin:35px 0 3px; line-height:1.15; text-shadow:0 4px #6a3b64}
 .slug{font:700 17px monospace; color:#79f0db}
  .screen p{font-size:16px; line-height:1.7; width:49%; margin:17px 0 0; text-shadow:1px 2px #211936}

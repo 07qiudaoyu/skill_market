@@ -113,7 +113,7 @@
   function renderMeta(d) {
     var parts = [];
     if (d.category_name) {
-      parts.push('<a class="meta-cat" href="index.html?category=' +
+      parts.push('<a class="meta-cat" href="market.html?category=' +
         encodeURIComponent(d.category_slug || '') + '">' + escapeHtml(d.category_name) + '</a>');
     }
     if (d.owner_name) parts.push('<span>@' + escapeHtml(d.owner_name) + '</span>');
@@ -137,8 +137,8 @@
     wrap.innerHTML = tags.map(function (t) {
       var slug = tagSlugByName[t];
       var href = slug
-        ? 'index.html?tag=' + encodeURIComponent(slug)
-        : 'index.html?q=' + encodeURIComponent(t);
+        ? 'market.html?tag=' + encodeURIComponent(slug)
+        : 'market.html?q=' + encodeURIComponent(t);
       return '<a href="' + href + '">' + escapeHtml(t) + '</a>';
     }).join('');
   }
@@ -352,10 +352,10 @@
     var crumb = $('crumb-category');
     if (d.category_name) {
       crumb.textContent = d.category_name;
-      crumb.href = 'index.html?category=' + encodeURIComponent(d.category_slug || '');
+      crumb.href = 'market.html?category=' + encodeURIComponent(d.category_slug || '');
     } else {
       crumb.textContent = '全部技能';
-      crumb.href = 'index.html';
+      crumb.href = 'market.html';
     }
 
     $('d-slug').textContent = d.slug;

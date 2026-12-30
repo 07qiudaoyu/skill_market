@@ -3,23 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>我的 — 技能市</title>
+  <title>我的空间 · 07秋刀鱼</title>
   <meta name="description" content="我下载过的技能和我的评分。">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="pages.css">
   <link rel="icon" href="assets/fish.svg">
   <link rel="stylesheet" href="arcade.css">
+  <link rel="stylesheet" href="community.css">
+  <script src="community.js" defer></script>
 </head>
 <body class="page-my">
 
   <header class="site-header">
     <div class="shell header-inner">
-      <a class="brand" href="index.html"><img src="assets/fish.svg" width="46" height="32" alt=""><span>07秋刀鱼</span><em>SKILL ARCADE</em></a>
-      <span class="page-tag">我的</span>
+      <a class="brand" href="index.html"><img src="assets/fish.svg" width="46" height="32" alt=""><span>07秋刀鱼</span></a>
+      <span class="page-tag">我的空间</span>
 
       <nav class="header-nav" aria-label="主导航">
-        <a href="index.html#skills">浏览技能</a>
-        <a href="index.html#format-note">技能格式</a>
+        <a href="market.html#skills">浏览技能</a>
+        <a href="daily.html">每日一报</a>
+        <button class="nav-community" aria-controls="community" aria-haspopup="dialog">QQ 频道</button>
       </nav>
 
       <span class="header-spacer"></span>
@@ -52,10 +55,10 @@
       <!-- 内容 -->
       <div id="my-content" hidden>
         <header class="my-head">
-          <p class="eyebrow">MY SHELF · 我的技能架</p>
-          <h1 class="my-title">下载与评分</h1>
+          <p class="eyebrow">秋刀鱼成员<span id="my-number"></span></p>
+          <h1 class="my-title">我的空间</h1>
           <p class="my-lede">
-            下载过的技能都在这里。没评分的直接去打分，评过的可以改 —— 分数按技能记，换版本不会清空。
+            这里收着你下载过的技能和写下的评分。遇到问题，欢迎来 QQ 频道一起找答案。
           </p>
 
           <div class="seg my-tabs" id="my-tabs" role="tablist" aria-label="我的技能架">
@@ -73,7 +76,7 @@
           <div class="shelf-empty" id="empty-downloads" hidden>
             <h3>还没有下载过技能</h3>
             <p>去技能市挑一个，下载后就能在这里评分。</p>
-            <a class="btn btn-primary" href="index.html">去逛逛</a>
+            <a class="btn btn-primary" href="market.html">去逛逛</a>
           </div>
         </section>
 
@@ -92,6 +95,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+  <script src="member.js"></script>
   <script src="my.js"></script>
 </body>
 </html>

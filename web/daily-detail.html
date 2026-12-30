@@ -3,24 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>日报详情 · 07秋刀鱼 Skill 市场</title>
+  <title>日报详情 · 07秋刀鱼</title>
   <meta name="description" content="读一篇每日一报，点个赞。">
   <link rel="stylesheet" href="landing.css">
   <link rel="stylesheet" href="warm-detail.css">
   <link rel="stylesheet" href="daily.css">
   <link rel="icon" href="assets/fish.svg">
   <link rel="stylesheet" href="arcade.css">
+  <link rel="stylesheet" href="community.css">
+  <script src="community.js" defer></script>
 </head>
 <body class="page-daily">
 
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="index.html"><img src="assets/fish.svg" width="46" height="32" alt=""><span>07秋刀鱼</span><em>SKILL ARCADE</em></a>
+      <a class="brand" href="index.html"><img src="assets/fish.svg" width="46" height="32" alt=""><span>07秋刀鱼</span></a>
       <span class="warm-tag">每日一报</span>
       <nav class="warm-nav" aria-label="主导航">
-        <a href="index.html#skills">浏览技能</a>
+        <a href="market.html#skills">浏览技能</a>
         <a href="daily.html" class="is-current">每日一报</a>
-        <a href="my.html">我的</a>
+        <button class="nav-community" aria-controls="community" aria-haspopup="dialog">QQ 频道</button>
+        <a href="my.html">我的空间</a>
       </nav>
       <span class="header-spacer"></span>
       <div class="topbar-right">
@@ -75,6 +78,10 @@
               </div>
             </div>
           </section>
+          <div class="daily-discuss">
+            <p>读到这里，你想试试什么？</p>
+            <button class="btn btn-ghost" aria-controls="community" aria-haspopup="dialog">带到 QQ 频道聊聊 →</button>
+          </div>
         </article>
 
         <aside class="detail-side">

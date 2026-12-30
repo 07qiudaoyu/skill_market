@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 144" shape-rendering="crispEdges">
+  <title>秋刀鱼的海边小屋</title>
+  <style>
+    .night{fill:#202027}.dusk{fill:#57526f}.sun{fill:#ffd364}.lamp{fill:#fff6d3}.roof{fill:#ff8654}
+    @media(prefers-reduced-motion:no-preference){
+      .glints{animation:blink 3s steps(1) infinite}
+      .boat{animation:tide 3.6s steps(1) infinite}
+      .flag{animation:breeze 2.8s steps(1) infinite}
+      @keyframes blink{50%{opacity:0}}
+      @keyframes tide{40%{transform:translateY(-1px)}}
+      @keyframes breeze{65%{transform:translateY(1px)}}
+    }
+  </style>
+  <defs>
+    <path id="spark" d="M2 0h1v2h2v1H3v2H2V3H0V2h2z"/>
+    <path id="gull" d="M0 0h3v1h2v1h1V1h2V0h3v1H9v1H7v1H6v1H5V3H4V2H2V1H0z"/>
+    <path id="post" d="M0 0h4v20H0z"/>
+    <g id="pine">
+      <path class="dusk" d="M9 0h2v3h1v3h2v3h1v2h-2v2h2v3h2v2h-3v2h2v3h2v2h2v2h-9v5H9v-5H0v-2h2v-2h2v-3h2v-2H3v-2h2v-3h2v-2H5V9h1V6h2V3h1z"/>
+      <path class="night" d="M10 9h1v4h2v3h-2v4h2v2h2v2h-5v-2H8v-2h2v-4H8v-1h2zM5 25h12v2H5z"/>
+    </g>
+  </defs>
+  <!-- 星光和晚霞 -->
+  <g class="dusk">
+    <path d="M5 54h9v-2h6v-3h9v2h3v3h10v2H5zM16 60h14v1H16zM87 32h12v-3h7v-2h10v2h6v3h8v2H87zM101 37h15v1h-15zM165 39h13v-2h7v-3h11v2h6v3h7v2h-44zM171 44h17v1h-17z"/>
+    <path d="M44 20h1v1h-1zM29 40h1v1h-1zM105 11h2v2h-2zM181 15h2v2h-2zM190 50h1v1h-1zM165 29h1v1h-1zM117 42h2v2h-2zM66 8h1v1h-1zM139 8h1v1h-1zM8 32h1v1H8z"/>
+  </g>
+  <g class="lamp">
+    <use href="#spark" x="33" y="25"/><use href="#spark" x="122" y="14"/>
+    <path d="M52 36h1v1h-1zM95 19h1v1h-1zM157 35h1v1h-1zM199 21h1v1h-1zM71 23h1v1h-1zM159 11h1v1h-1z"/>
+  </g>
+  <g class="glints sun">
+    <use href="#spark" x="185" y="24"/><use href="#spark" x="62" y="12"/><use href="#spark" x="12" y="44"/>
+  </g>
+  <path class="sun" d="M67 42h14v1h4v1h3v2h3v2h3v3h2v2h2v4h2v4h1v4h1v9h-1v6h-2v4H49v-4h-2v-6h-1v-9h1v-4h1v-4h2v-4h2v-2h2v-3h3v-2h3v-2h3v-1h4z"/>
+  <path class="roof" d="M46 68h56v6h-1v6h-2v4H49v-4h-2v-6h-1z"/>
+  <path class="night" d="M44 70h19v1H44zM84 74h20v1H84zM47 78h20v1H47zM92 66h12v1H92z"/>
+  <path class="lamp" d="M47 57h2v1h-2zM49 55h1v2h-1zM52 51h2v1h-2zM55 48h2v1h-2z"/>
+  <g class="night"><use href="#gull" x="66" y="55"/><use href="#gull" x="83" y="51"/></g>
+  <use href="#gull" x="42" y="41" class="lamp"/>
+  <!-- 远山、潮汐和落日的倒影 -->
+  <path class="dusk" d="M4 83h10v-3h5v-3h5v-4h6v-3h7v2h3v3h5v1h4v2h4v3h10v3h25v-2h7v-3h5v-2h4v-4h7v-3h11v-5h10v1h9v12h58v8H4z"/>
+  <path class="night" d="M5 84h13v-2h11v-2h5v-2h6v2h7v2h6v1h10v1h31v-1h9v-2h5v-1h4v-2h12v7H5z"/>
+  <path class="dusk" d="M0 85h210v4h-5v3h7v2h-3v14h-12v4h-17v3h-21v-2h-23v3h-29v-4H81v2H58v3H36v-5h-8v-3H13v-3h6v-3H7v-2h4v-3H3v-3h12v-3H5v-2h11v-3H0z"/>
+  <path class="night" d="M0 88h25v1H0zM27 87h14v1H27zM43 91h19v1H43zM85 90h32v1H85zM7 94h26v1H7zM78 96h30v1H78zM19 98h37v1H19zM5 101h27v1H5zM45 102h17v2H45zM84 103h21v1H84zM24 106h45v1H24zM38 110h16v2H38zM72 110h44v3H72zM113 106h37v5h-37zM16 113h27v1H16z"/>
+  <path class="dusk" d="M12 114h19v1H12zM44 120h41v1H44zM58 125h22v1H58zM32 123h5v1h-5zM87 117h17v1H87zM100 122h31v2h-31zM88 127h22v1H88zM55 132h15v1H55zM31 119h6v1h-6zM139 121h14v1h-14zM118 130h9v1h-9z"/>
+  <path class="roof" d="M49 85h50v1H49zM53 88h35v1H53zM67 91h29v1H67zM56 94h30v2H56zM62 99h25v1H62zM53 103h22v1H53zM63 107h25v1H63zM69 111h13v1H69zM63 115h14v1H63zM71 119h11v1H71zM62 124h8v1h-8z"/>
+  <path class="sun" d="M62 85h24v1H62zM60 87h20v1H60zM66 89h21v1H66zM58 92h20v1H58zM66 94h16v1H66zM69 97h17v1H69zM61 101h17v1H61zM68 104h13v1H68zM67 107h8v1h-8zM63 111h12v1H63zM68 114h10v1H68zM72 122h4v1h-4z"/>
+  <path class="lamp" d="M64 86h14v1H64zM72 90h12v1H72zM68 93h12v1H68zM71 99h5v1h-5zM61 105h8v1h-8zM14 90h4v1h-4zM45 95h5v1h-5zM34 106h6v1h-6zM87 98h5v1h-5z"/>
+  <g class="glints lamp"><use href="#spark" x="82" y="89"/><use href="#spark" x="23" y="101"/><use href="#spark" x="58" y="109"/></g>
+  <!-- 归航 -->
+  <g class="boat">
+    <path class="night" d="M34 68h1v24h-1zM23 92h23v1h-2v2h-2v1H27v-1h-2v-1h-1v-1h-1z"/>
+    <path class="lamp" d="M33 72v18H23v-2h1v-2h1v-2h2v-3h1v-2h2v-3h1v-2h1v-2zM36 75h1v2h1v2h1v2h1v2h1v2h1v3h1v2h-7z"/>
+    <path class="roof" d="M34 67h6v1h-2v1h-4zM25 92h18v1H25z"/>
+  </g>
+  <use href="#pine" x="180" y="55"/><use href="#pine" x="193" y="65"/>
+  <!-- 木栈桥 -->
+  <g class="night">
+    <use href="#post" x="103" y="94"/><use href="#post" x="123" y="93"/>
+    <use href="#post" x="149" y="94"/><use href="#post" x="173" y="93"/>
+    <path d="M95 99h90v6H95zM107 110v-2h3v-2h2v-2h3v2h-2v2h-2v2h-2v2h-2zM122 111v-2h-3v-2h-2v-2h3v2h2v2h2v2z"/>
+  </g>
+  <path class="roof" d="M96 99h84v1H96zM101 101h14v1h-14zM118 101h6v1h-6zM130 101h31v1h-31zM103 94h3v1h-3zM123 94h3v1h-3zM103 105h1v4h-1zM123 105h1v5h-1z"/>
+  <path class="sun" d="M95 98h25v1H95zM123 98h52v1h-52zM103 93h4v1h-4z"/>
+  <!-- 07 小屋和鱼旗 -->
+  <path class="night" d="M143 29h2v31h-2zM172 47h7v18h-7zM119 68h65v30h-65z"/>
+  <path class="lamp" d="M143 28h1v25h-1zM173 48h2v9h-2z"/>
+  <path class="roof" d="M142 26h4v3h-4zM175 48h3v10h-3z"/>
+  <g class="flag">
+    <path class="roof" d="M145 33h3v-2h3v-1h10v2h4v2h4v-1h3v-2h3v4h-1v3h-2v2h2v3h1v3h-3v-2h-3v-2h-4v1h-5v2h-9v-2h-3v-2h-3z"/>
+    <path class="lamp" d="M145 34h3v-2h4v1h2v3h2v3h4v1h5v2h-6v2h-7v-2h-4v-2h-3z"/>
+    <path class="night" d="M149 35h3v3h-3zM159 33h2v4h-2zM164 35h2v3h-2z"/>
+  </g>
+  <path class="roof" d="M120 71h62v26h-62z"/>
+  <path class="sun" d="M120 71h29v26h-29z"/>
+  <path class="night" d="M114 70h3v-3h3v-3h3v-3h3v-3h3v-3h3v-3h3v-2h34v3h3v3h3v3h3v3h3v3h3v3h3v3h2v3h-40v23h-2V74h-27v23h-2V74h-4z"/>
+  <path class="roof" d="M115 70h3v-3h3v-3h3v-3h3v-3h3v-3h3v-3h3v-1h32v3h3v3h3v3h3v3h3v3h3v3h3v2h-33v-2h-3v-3h-3v-3h-3v-3h-3v-3h-3v-3h-3v2h-3v3h-3v3h-3v3h-3v3h-3v3h-5z"/>
+  <path class="sun" d="M115 70h3v-3h3v-3h3v-3h3v-3h3v-3h3v-3h3v-1h32v2h-32v2h-2v2h-3v3h-3v3h-3v3h-3v3h-3v2h-4z"/>
+  <path class="night" d="M140 54h2v2h-2zM142 56h2v2h-2zM148 59h3v2h-3zM152 63h2v2h-2zM155 66h2v2h-2zM162 57h3v1h-3zM157 54h2v1h-2zM171 61h3v2h-3zM174 64h3v1h-3zM164 68h5v1h-5z"/>
+  <path class="lamp" d="M121 70h3v-3h3v-3h3v-3h3v-3h3v2h2v2h2v2h2v2h2v2h2v3h-25z"/>
+  <path class="night" d="M122 77h11v21h-11zM136 77h9v12h-9zM152 77h24v14h-24zM121 94h26v1h-26zM149 94h31v1h-31zM128 71v-7h13v7z"/>
+  <path class="sun" d="M124 79h7v7h-7zM129 90h2v1h-2zM154 79h20v10h-20zM129 65h4v5h-4zM135 65h5v1h-1v1h-1v3h-1v-3h1v-1h-3z"/>
+  <path class="lamp" d="M137 78h3v9h-3zM141 78h3v9h-3zM154 79h5v7h-5zM161 79h5v6h-5zM168 79h6v8h-6zM125 79h3v5h-3z"/>
+  <path class="night" d="M130 66h2v3h-2zM159 78h2v12h-2zM166 78h2v12h-2zM153 82h22v1h-22zM136 82h9v1h-9zM125 96h6v1h-6z"/>
+  <path class="dusk" d="M125 88h5v5h-5zM150 75h30v1h-30zM150 91h24v1h-24z"/>
+  <!-- 岸边的台阶和石块 -->
+  <path class="night" d="M163 103h8v-5h3v-4h6v-4h6v-2h7v3h10v3h4v6h6v10h-9v5h-31v8h-15v-3h-9v-5h-14v-3h12v-3h9v-3h7z"/>
+  <path class="dusk" d="M137 118h10v-2h8v-5h7v-3h8v-4h9v-3h11v4h7v2h9v3h-10v3h-19v4h-6v3h-7v2h-15v-2h-12zM124 127h17v-2h19v2h-12v2h-24zM163 125h9v1h-9zM149 133h8v1h-8z"/>
+  <path class="roof" d="M136 116h9v-2h7v-3h6v-3h7v-3h7v-3h8v-2h9v1h-7v3h-8v3h-7v3h-7v3h-6v3h-7v1h-11zM178 95h3v-2h4v1h-3v2h-4zM194 98h3v1h-3zM184 88h2v2h-2z"/>
+  <path class="night" d="M163 118h13v1h-13zM179 109h9v-2h4v3h-10v2h-6v-1h3zM151 120h6v1h-6zM166 112h5v2h-5z"/>
+  <path class="sun" d="M173 101h6v1h-6zM152 111h5v1h-5zM142 116h5v1h-5zM183 93h2v2h-2zM191 95h2v2h-2zM180 97h2v1h-2z"/>
+</svg>

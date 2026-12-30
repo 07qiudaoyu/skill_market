@@ -136,7 +136,7 @@
 
   function renderDetail() {
     var d = detail;
-    document.title = d.title + ' — 每日一报 — 技能市';
+    document.title = d.title + ' — 每日一报 — 07秋刀鱼';
     $('crumb-title').textContent = d.title;
     $('d-date').textContent = d.report_date;
     $('d-title').textContent = d.title;

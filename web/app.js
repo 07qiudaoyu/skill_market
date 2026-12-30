@@ -1,5 +1,5 @@
 /* ============================================================
-   07秋刀鱼 Skill 市场 · 首页逻辑
+   07秋刀鱼 · 技能市场
    - 数据优先来自 FastAPI（同源 /api/v1/*），后端不可用时
      自动降级到仓库内真实样例数据
    - 分类/标签：从 All_categories / All_Tags 拉取，
@@ -12,11 +12,8 @@
 
   var API = {
     search:         '/api/v1/skills/search',
-    playerCount:    '/api/v1/skills/get_all_users_count',
     versions:       '/api/v1/skills/find_versions',
     download:       '/api/v1/skills/Download_file',
-    login:          '/api/v1/auth/login',
-    register:       '/api/v1/auth/register',
     upload:         '/api/v1/skills/upload_zip',
     github:         '/api/v1/skills/GitHub_post',
     allTags:        '/api/v1/skills/All_Tags',
@@ -25,9 +22,6 @@
     recommend:      '/api/v1/skills/recommend',
     recommendUsage: '/api/v1/skills/recommend_usage'
   };
-
-  var LS_TOKEN = 'skm_token';
-  var LS_NAME = 'skm_name';
 
   /* ---------- 样例数据（与仓库 data/skills、try/*_insert_try.py 对齐） ---------- */
   var SEED = {
@@ -119,7 +113,6 @@
     source: 'seed',    // 'seed' | 'live'
     liveLocked: false,
     openDrawers: {},
-    pendingAction: null, // 游客触发鉴权操作时暂存，登录成功后自动续做
     uploadMode: 'zip'    // 'zip' 本地压缩包 | 'gh' GitHub 仓库导入
   };
 
@@ -136,8 +129,6 @@
 
   var versionsCache = {};
   var lastItems = [];
-  var nextUrl = ''; // 从详情页/审核台跳来登录时，登录成功后回到原页
-
   var $ = function (id) { return document.getElementById(id); };
 
   /* ---------- 工具函数 ---------- */
@@ -193,46 +184,12 @@
     toastTimer = setTimeout(function () { el.hidden = true; }, 4200);
   }
 
-  function getToken() { return localStorage.getItem(LS_TOKEN) || ''; }
-  function getName() { return localStorage.getItem(LS_NAME) || ''; }
+  var { getToken, isTokenExpired, clearSession } = Members;
 
   /* 鉴权请求头：后端 header_token 基于 HTTPBearer，读 Authorization: Bearer <token> */
   function authHeaders() {
     var token = getToken();
     return token ? { Authorization: 'Bearer ' + token } : {};
-  }
-
-  /* 页面登录状态沿用 JWT 的过期时间，接口权限由后端校验。 */
-  function isTokenExpired(token) {
-    var payload = decodeJwt(token);
-    return !payload || !Number.isFinite(payload.exp) || payload.exp * 1000 <= Date.now();
-  }
-
-  function clearSession() {
-    localStorage.removeItem(LS_TOKEN);
-    localStorage.removeItem(LS_NAME);
-  }
-
-  /* 只接受站内绝对路径，挡掉 //evil.com 这类跳转 */
-  function safeNext(raw) {
-    if (!raw) return '';
-    if (!/^\/(?!\/)/.test(raw)) return '';
-    if (raw.indexOf('\\') !== -1) return '';
-    return raw;
-  }
-
-  /* 只用于页面的过期时间判断和「审核台」入口显示 */
-  function decodeJwt(token) {
-    try {
-      var part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-      while (part.length % 4) part += '=';
-      return JSON.parse(decodeURIComponent(escape(atob(part))));
-    } catch (e) { return null; }
-  }
-
-  function isAdmin() {
-    var payload = decodeJwt(getToken());
-    return !!payload && Number(payload.developer) === 1;
   }
 
   /* ---------- 枚举加载（All_categories / All_Tags，失败降级） ---------- */
@@ -595,20 +552,6 @@
     setTimeout(function () { el.textContent = value; }, dur + 120);
   }
 
-  // 注册人数独立于卡带搜索。取不到数字时不展示示例值。
-  var playerCountRequest = 0;
-  function loadPlayerCount() {
-    var request = ++playerCountRequest;
-    fetchJson(API.playerCount).then(function (data) {
-      if (request !== playerCountRequest) return;
-      var valid = data && Number.isSafeInteger(data.count) && data.count >= 0;
-      $('players').hidden = !valid;
-      if (valid) animateStat('player-count', data.count);
-    }).catch(function () {
-      if (request === playerCountRequest) $('players').hidden = true;
-    });
-  }
-
   function renderStats(items) {
     var live = state.source === 'live';
     var skillCount = live ? (state.total || items.length) : SEED.skills.length;
@@ -795,10 +738,7 @@
 
   /* ---------- 下载（Download_file 走 Authorization 请求头） ---------- */
   function requireLogin(message, retry) {
-    state.pendingAction = typeof retry === 'function' ? retry : null;
-    toast(escapeHtml(message));
-    switchAuthTab('login');
-    openModal('auth-modal');
+    Members.open('login', retry, message);
   }
 
   function downloadZip(id, fileName) {
@@ -859,29 +799,18 @@
   }
 
   /* ---------- 登录区 ---------- */
-  var expiryTimer;
-  function renderAuthArea() {
-    clearTimeout(expiryTimer);
-    var token = getToken();
-    if (token && isTokenExpired(token)) {
-      clearSession();
-      token = '';
-    }
-    if (token) {
-      var remaining = decodeJwt(token).exp * 1000 - Date.now();
-      expiryTimer = setTimeout(renderAuthArea, Math.min(remaining, 2147483647));
-    }
-    SkillArcade.setPower(!!token);
+  function renderAuthArea(user = Members.current()) {
+    SkillArcade.setPower(!!user);
     var area = $('auth-area');
-    var name = token && (getName() || '玩家');
-    var myLink = '<a class="top-link" href="my.html">我的</a>';
+    var name = user && user.name;
+    var myLink = '<a class="top-link" href="my.html">我的空间</a>';
     if (name) {
-      area.innerHTML = (isAdmin() ? '<a class="top-link admin-link" href="review.html">审核台</a>' : '') +
+      area.innerHTML = (user.admin ? '<a class="top-link admin-link" href="review.html">审核台</a>' : '') +
         myLink +
         '<span class="auth-name" title="已登录">' + escapeHtml(name) + '</span>' +
         '<button type="button" class="auth-logout" id="logout-btn">退出</button>';
     } else {
-      area.innerHTML = myLink + '<button type="button" class="btn btn-ghost btn-sm" id="login-btn">登录</button>';
+      area.innerHTML = '<button type="button" class="btn btn-ghost btn-sm" id="login-btn">登录</button>';
     }
     loadAiPickUsage();
   }
@@ -889,8 +818,6 @@
   function openModal(id) { $(id).hidden = false; }
   function closeModal(id) {
     $(id).hidden = true;
-    // 关掉登录弹窗即放弃这次待续动作，避免之后被动触发
-    if (id === 'auth-modal') state.pendingAction = null;
   }
 
   function openWhyPanel() {
@@ -915,83 +842,10 @@
     if (panel.hidden) openWhyPanel(); else closeWhyPanel();
   }
 
-  function switchAuthTab(which) {
-    var isLogin = which === 'login';
-    $('auth-title').textContent = isLogin ? '登录 Skill 市场' : '注册 Skill 市场';
-    $('tab-login').classList.toggle('is-active', isLogin);
-    $('tab-register').classList.toggle('is-active', !isLogin);
-    $('tab-login').setAttribute('aria-selected', String(isLogin));
-    $('tab-register').setAttribute('aria-selected', String(!isLogin));
-    $('login-form').hidden = !isLogin;
-    $('register-form').hidden = isLogin;
-    $('login-error').hidden = true;
-    $('register-error').hidden = true;
-  }
-
   function showError(id, message) {
     var el = $(id);
     el.textContent = message;
     el.hidden = false;
-  }
-
-  function handleLogin(e) {
-    e.preventDefault();
-    $('login-error').hidden = true;
-    fetch(API.login, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        email: $('login-email').value.trim(),
-        password: $('login-password').value
-      })
-    })
-      .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, data: d }; }); })
-      .then(function (r) {
-        if (!r.ok) throw new Error(apiError(r.data, '登录失败，请检查邮箱和密码。'));
-        localStorage.setItem(LS_TOKEN, r.data.token || '');
-        localStorage.setItem(LS_NAME, r.data.name || '');
-        var pending = state.pendingAction;
-        state.pendingAction = null;
-        renderAuthArea();
-        closeModal('auth-modal');
-        $('login-password').value = '';
-        if (nextUrl) { location.href = nextUrl; return; }
-        if (pending) {
-          toast('登录成功。');
-          pending();
-          return;
-        }
-        toast('登录成功，街机已启动。');
-      })
-      .catch(function (err) {
-        showError('login-error', err.message || '登录失败，后端未响应。');
-      });
-  }
-
-  function handleRegister(e) {
-    e.preventDefault();
-    $('register-error').hidden = true;
-    fetch(API.register, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        email: $('reg-email').value.trim(),
-        name: $('reg-name').value.trim(),
-        password: $('reg-password').value
-      })
-    })
-      .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, data: d }; }); })
-      .then(function (r) {
-        if (!r.ok) throw new Error(apiError(r.data, '注册失败。'));
-        loadPlayerCount();
-        toast('注册成功，请登录。');
-        switchAuthTab('login');
-        $('login-email').value = $('reg-email').value;
-        $('login-password').focus();
-      })
-      .catch(function (err) {
-        showError('register-error', err.message || '注册失败，后端未响应。');
-      });
   }
 
   /* ---------- 上传：spec 对照表 ---------- */
@@ -1214,49 +1068,8 @@
     sections.forEach(function (s) { io.observe(s); });
   }
 
-  function setupCommunity() {
-    var dialog = $('community');
-    var number = $('channel-number');
-    var copy = dialog.querySelector('.copy-channel');
-    var label = copy.querySelector('span');
-    var prompt = label.textContent;
-    var reset;
-
-    document.querySelectorAll('[aria-controls="community"]').forEach(function (button) {
-      button.addEventListener('click', function () {
-        closeWhyPanel();
-        dialog.showModal();
-      });
-    });
-    dialog.querySelector('.radio-close').addEventListener('click', function () { dialog.close(); });
-    dialog.addEventListener('click', function (event) {
-      if (event.target === dialog) dialog.close();
-    });
-    dialog.addEventListener('close', function () {
-      clearTimeout(reset);
-      label.textContent = prompt;
-    });
-    copy.addEventListener('click', async function () {
-      clearTimeout(reset);
-      try {
-        await navigator.clipboard.writeText(number.textContent);
-        label.textContent = '已复制 ✓';
-      } catch (error) {
-        // 非 HTTPS 或剪贴板权限关闭时，保留可手动复制的频道号。
-        var range = document.createRange();
-        range.selectNodeContents(number);
-        var selection = window.getSelection();
-        selection.removeAllRanges();
-        selection.addRange(range);
-        label.textContent = '请手动复制';
-      }
-      reset = setTimeout(function () { label.textContent = prompt; }, 2400);
-    });
-  }
-
   /* ---------- 事件 ---------- */
   function bindEvents() {
-    setupCommunity();
     $('search-form').addEventListener('submit', function (e) {
       e.preventDefault();
       state.q = $('search-input').value.trim();
@@ -1338,14 +1151,11 @@
 
       // 登录 / 退出
       if (e.target.closest('#login-btn, .start-game')) {
-        switchAuthTab('login');
-        openModal('auth-modal');
-        $('login-email').focus();
+        Members.open('login');
         return;
       }
       if (e.target.closest('#logout-btn')) {
         clearSession();
-        state.pendingAction = null;
         renderAuthArea();
         toast('已退出登录。');
         return;
@@ -1353,7 +1163,6 @@
       if (e.target.closest('#upload-btn') || e.target.closest('[data-open-upload]')) { openUpload(); return; }
 
       // 弹窗关闭
-      if (e.target.closest('[data-close-auth]')) { closeModal('auth-modal'); return; }
       if (e.target.closest('[data-close-upload]')) { closeModal('upload-modal'); return; }
       if (e.target.closest('[data-close-ai]')) { closeAiPickModal(); return; }
       if (e.target.closest('[data-close-why]')) { closeWhyPanel(); return; }
@@ -1373,11 +1182,6 @@
       }
     });
 
-    $('tab-login').addEventListener('click', function () { switchAuthTab('login'); });
-    $('tab-register').addEventListener('click', function () { switchAuthTab('register'); });
-
-    $('login-form').addEventListener('submit', handleLogin);
-    $('register-form').addEventListener('submit', handleRegister);
     $('ai-pick-form').addEventListener('submit', function (e) {
       e.preventDefault();
       submitAiPick();
@@ -1389,9 +1193,8 @@
     $('github-form').addEventListener('submit', handleGithubImport);
 
     document.addEventListener('keydown', function (e) {
-      if ($('community').open) return;
+      if (document.querySelector('dialog[open]')) return;
       if (e.key === 'Escape') {
-        closeModal('auth-modal');
         closeModal('upload-modal');
         closeAiPickModal();
         closeWhyPanel();
@@ -1410,34 +1213,14 @@
 
   /* ---------- 启动 ---------- */
   function init() {
-    renderAuthArea();
-    window.addEventListener('storage', function (event) {
-      if (!event.key || event.key === LS_TOKEN || event.key === LS_NAME) renderAuthArea();
-    });
-    window.addEventListener('pageshow', function (event) {
-      if (event.persisted) renderAuthArea();
-    });
-    loadPlayerCount();
-
-    // 深链：详情页的标签/分类、审核台/详情页回来登录
+    Members.init(renderAuthArea);
     var params = new URLSearchParams(location.search);
-    nextUrl = safeNext(params.get('next'));
     if (params.get('q')) {
       state.q = params.get('q');
       $('search-input').value = state.q;
     }
     if (params.get('category')) state.category = params.get('category');
     if (params.get('tag')) state.tag = params.get('tag');
-    if (params.get('login') === '1') {
-      params.delete('login');
-      params.delete('next');
-      var rest = params.toString();
-      history.replaceState(null, '', location.pathname + (rest ? '?' + rest : ''));
-      switchAuthTab('login');
-      openModal('auth-modal');
-      if (nextUrl) toast('登录后会自动回到刚才那一页。');
-    }
-
     bindEvents();
     $('sort-select').value = state.sort;
     setupReveal();

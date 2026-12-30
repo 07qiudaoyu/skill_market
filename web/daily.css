@@ -244,3 +244,10 @@
   }
   .daily-top-likers { max-width: none; }
 }
+
+.daily-discuss {
+  margin-top:40px; padding-top:28px; border-top:1px dashed #57526f;
+  display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap
+}
+.daily-discuss p { font-size:17px; font-weight:700 }
+.daily-discuss button { font-size:15px }

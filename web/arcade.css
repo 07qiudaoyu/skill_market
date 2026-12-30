@@ -146,11 +146,33 @@ body :is(.detail-title,.daily-title,.my-title) {
 }
 body :is(.detail-summary,.daily-lede,.my-lede,.detail-meta) {color:#fff5d9;max-width:72%;text-shadow:0 1px 3px #171324}
 body .detail-meta :is(a,span) {color:#a6f5da;background:#231d3a;border-radius:4px;padding:3px 6px}
-body .daily-item {border-left:12px solid #ff8855}
-body .daily-item:nth-child(3n+2) {border-left-color:#8be1c6}
-body .daily-item:nth-child(3n) {border-left-color:#c5abfa}
-body .daily-item:hover {box-shadow:var(--rim)}
-body .daily-date {font-family:monospace;color:#ac4726}
+/* 日报和成员空间与首页共用海边小屋。市场和技能详情保留机台画面。 */
+body:is(.page-daily,.page-my) {background:#202027;--paper:#fff6d3;--amber:#ffd364;--orange:#ff8654}
+body:is(.page-daily,.page-my) :is(.topbar,.site-header) {border-bottom:1px solid #57526f}
+body:is(.page-daily,.page-my) :is(.warm-tag,.page-tag) {display:none}
+body:is(.page-daily,.page-my) :is(.warm-shell,.my-shell .shell) {width:min(1080px,90%);padding-inline:0}
+body:is(.page-daily,.page-my) :is(.daily-head,.my-head) {
+  padding:62px 34% 60px 0; background:url(assets/harbour.svg) right center / 31% auto no-repeat;
+  box-shadow:none;border:0;border-bottom:1px solid #57526f;border-radius:0;margin-bottom:30px
+}
+body:is(.page-daily,.page-my) :is(.daily-head,.my-head) :is(.eyebrow,.daily-lede,.my-lede) {
+  background:none;padding:0;max-width:none;text-shadow:none
+}
+body:is(.page-daily,.page-my) :is(.daily-title,.my-title) {text-shadow:none}
+body.page-daily .daily-list {gap:0}
+body.page-daily .daily-item {
+  border:0;border-bottom:1px dashed #57526f;background:none;box-shadow:none;border-radius:0;transform:none
+}
+body.page-daily .daily-item-link {padding:27px 0}
+body.page-daily .daily-item-title {color:var(--paper);overflow-wrap:anywhere}
+body.page-daily .daily-item-link:hover .daily-item-title {color:var(--amber)}
+body.page-daily :is(.daily-date,.daily-like-count,.daily-like-count:before) {padding:0;background:none;color:var(--orange)}
+body.page-daily .daily-top-likers {color:var(--paper);opacity:.75}
+body.page-daily .daily-empty-panel {background:none;color:var(--paper);box-shadow:none;border:0}
+body.page-daily .daily-empty-panel :is(h3,p) {color:var(--paper)}
+@media(max-width:760px) {
+  body:is(.page-daily,.page-my) :is(.daily-head,.my-head) {background:none;padding:32px 0}
+}
 body .shelf-item {background:#41414b;border:2px solid var(--edge);border-radius:12px;box-shadow:0 4px #14141a;margin:14px 0;padding:22px}
 body .shelf-name {font-family:system-ui,sans-serif;font-weight:800}
 body .my-shell .state-block :is(h2,p) {color:var(--ink)}
