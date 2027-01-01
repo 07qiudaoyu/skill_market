@@ -1,3 +1,6 @@
+from collections.abc import Callable
+from datetime import date
+
 import pymysql
 from fastapi import HTTPException
 
@@ -42,7 +45,7 @@ class SkillRecommendRepository:
             cursor.close()
 
     # 检查并扣一次次数；跨月自动归零。事务和行锁只在查+改这一段持有
-    def consume_usage(self, user_id: int, limit: int, period: str) -> dict:
+    def consume_usage(self, user_id: int, limit: int, quota_day: Callable[[], date]) -> dict:
         cursor = self.conn.cursor()
         try:
             # 先单独提交建行。不要让 INSERT IGNORE 和 SELECT ... FOR UPDATE
@@ -50,7 +53,7 @@ class SkillRecommendRepository:
             cursor.execute(
                 "insert ignore into assistant_usage(user_id, used_count, status, period) "
                 "values(%s, 0, 1, %s)",
-                (user_id, period),
+                (user_id, quota_day().strftime("%Y-%m")),
             )
             self.conn.commit()
             cursor.execute(
@@ -61,6 +64,9 @@ class SkillRecommendRepository:
             if not row:
                 self.conn.rollback()
                 raise HTTPException(status_code=500, detail="次数记录异常，稍后再试")
+            # 以获得行锁后的月份为准，避免排队中的旧请求覆盖新月份计数。
+            day = quota_day()
+            period = day.strftime("%Y-%m")
             used = row["used_count"] if row["period"] == period else 0
             if used >= limit:
                 if row["period"] != period or row["status"] != 0:
@@ -77,7 +83,7 @@ class SkillRecommendRepository:
                 (new_count, new_status, period, user_id),
             )
             self.conn.commit()
-            return {"allowed": True, "used_count": new_count}
+            return {"allowed": True, "used_count": new_count, "day": day}
         except HTTPException:
             self.conn.rollback()
             raise

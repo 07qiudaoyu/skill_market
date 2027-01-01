@@ -113,6 +113,14 @@ skillctl skill uninstall <slug> [--target <agent>] [--all] [--force]
 skillctl skill upgrade   <slug> [--version <版本>]
 ```
 
+### Agent 搜索约定
+
+先把任务拆成独立能力，每次只搜一项。把核心词放在最前，动作和技术条件用空格分隔，整个查询加引号。比如已有 FastAPI 项目需要 Go 命令行客户端，先用 `skillctl skill search "CLI Go 开发" --json`。不要把项目背景放在开头。
+
+普通搜索不消耗 AI 额度。第一个非动作关键词或其同义词必须命中，其他词用于排序。默认按名称精确匹配、名称包含短语、全部词命中、仅核心词命中的顺序返回，每页 10 条。核对 Summary 中的能力和限制，缺少必要条件时换核心词重搜。未分词的中文会按连续文本匹配。
+
+不确定需要哪些能力时可用 `skillctl skill search --ai "我要开发一个技能市场" --json`，需要登录并消耗推荐额度。
+
 全局 flag（所有命令通用）：
 
 | flag | 说明 |
@@ -139,7 +147,7 @@ skillctl skill upgrade   <slug> [--version <版本>]
 
 - `--limit` 取值 **1~100**（默认 10），`--page` 从 1 开始。超范围在本地直接报错，不会发给后端
   —— 以前 `--limit=-1` 会让后端回 500，`--limit=0` 会静默返回空列表。
-- `--sort` 只有三个值：`newest` / `downloads` / `rating`。写错会报错（以前是静默按时间排）。
+- 普通搜索默认按 `relevance` 排序。搜索和列表还支持以下三个值：`newest` / `downloads` / `rating`。写错会报错（以前是静默按时间排）。
 - 关键词搜索匹配 slug、显示名称和摘要。新版服务不再使用分类过滤，旧分类参数仅用于兼容。
 - 列表里的 `DOWNLOADS` 是**去重后的 (用户, 版本) 组合数**，不是总下载次数。
   同一个人反复装同一版本，这个数字不会涨。

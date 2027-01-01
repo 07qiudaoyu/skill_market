@@ -5,6 +5,33 @@ import pymysql
 from fastapi import HTTPException
 
 from .archive import SkillPackage
+from .search import SearchQuery
+
+
+def _contains(terms, fields=("slug", "display_name", "summary")):
+    clauses, params = [], []
+    for term in terms:
+        escaped = term.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+        for field in fields:
+            clauses.append(f"LOWER({field}) LIKE %s ESCAPE '!'")
+            params.append(f"%{escaped}%")
+    return "(" + " OR ".join(clauses) + ")", params
+
+
+def _relevance(query):
+    phrase, params = _contains((query.phrase,), ("slug", "display_name"))
+    cases = ["WHEN LOWER(slug) = %s OR LOWER(display_name) = %s THEN 0",
+             f"WHEN {phrase} THEN 1"]
+    params = [query.phrase, query.phrase, *params]
+    # The WHERE clause already requires the main subject.
+    if query.modifiers:
+        conditions = []
+        for group in query.modifiers:
+            condition, values = _contains(group)
+            conditions.append(condition)
+            params.extend(values)
+        cases.append("WHEN " + " AND ".join(conditions) + " THEN 2")
+    return "CASE " + " ".join(cases) + " ELSE 3 END, ", params
 
 
 class SkillsRepository:
@@ -35,17 +62,20 @@ class SkillsRepository:
             cursor.execute(sql, params)
             return cursor.rowcount
 
-    def search(self, q, sort, page, size):
+    def search(self, query: SearchQuery | None, sort, page, size):
         where = "status=1 AND deleted_at IS NULL"
-        params = ()
-        if q:
-            where += " AND (slug LIKE %s OR display_name LIKE %s OR summary LIKE %s)"
-            params = (f"%{q}%",) * 3
+        params, rank_params = [], []
+        rank = ""
+        if query:
+            match, params = _contains(query.core)
+            where += " AND " + match
+            if sort == "relevance":
+                rank, rank_params = _relevance(query)
         order = {"downloads": "download_count", "rating": "rating_avg"}.get(sort, "created_at")
         rows = self._all(f"""
             SELECT public_id, slug, display_name, summary, download_count, rating_avg, created_at
-            FROM skills WHERE {where} ORDER BY {order} DESC, id DESC LIMIT %s OFFSET %s
-        """, (*params, size, (page - 1) * size))
+            FROM skills WHERE {where} ORDER BY {rank}{order} DESC, id DESC LIMIT %s OFFSET %s
+        """, (*params, *rank_params, size, (page - 1) * size))
         total = self._one(f"SELECT COUNT(*) AS total FROM skills WHERE {where}", params)
         return rows, total["total"]
 

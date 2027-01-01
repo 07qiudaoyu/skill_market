@@ -10,8 +10,8 @@ import (
 
 var SearchCmd = &cobra.Command{
 	Use:     "search <关键词或任务>",
-	Short:   "按关键词搜索，或用 --ai 按任务推荐技能",
-	Example: "  skillctl skill search email\n  skillctl skill search --ai \"从 PDF 提取表格\" --json",
+	Short:   "核心词放在最前，空格分隔关键词，或用 --ai 按任务推荐技能",
+	Example: "  skillctl skill search \"CLI 开发\" --json\n  skillctl skill search --ai \"从 PDF 提取表格\" --json",
 	Args:    cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		ai, _ := cmd.Flags().GetBool("ai")
@@ -29,8 +29,11 @@ var SearchCmd = &cobra.Command{
 		page, _ := cmd.Flags().GetInt("page")
 		limit, _ := cmd.Flags().GetInt("limit")
 
-		if err := checkListArgs(page, limit, sortBy); err != nil {
+		if err := checkPagination(page, limit); err != nil {
 			return err
+		}
+		if sortBy != "relevance" && !validSorts[sortBy] {
+			return fmt.Errorf("--sort 只能是 relevance / newest / downloads / rating（收到 %q）", sortBy)
 		}
 		resp, err := SearchSkills(args[0], category, sortBy, page, limit)
 		if err != nil {
@@ -47,7 +50,7 @@ var SearchCmd = &cobra.Command{
 func init() {
 	SearchCmd.Flags().Bool("ai", false, "按任务获取 AI 推荐和理由（需登录，消耗月度额度）")
 	SearchCmd.Flags().String("category", "", "按分类过滤，填分类 slug（用 skillctl skill categories 查看）")
-	SearchCmd.Flags().String("sort", "newest", "排序方式:newest/downloads/rating")
+	SearchCmd.Flags().String("sort", "relevance", "排序方式 relevance（相关性）/newest/downloads/rating")
 	SearchCmd.Flags().Int("page", 1, "页码")
 	SearchCmd.Flags().Int("limit", 10, "每页数量")
 }

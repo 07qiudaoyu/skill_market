@@ -16,6 +16,7 @@ from urllib3.exceptions import HTTPError as Urllib3HTTPError
 from db import minio_content
 from .archive import MAX_ZIP_BYTES, SkillPackage, github_package, open_package, parse_package
 from .repository import SkillsRepository
+from .search import parse_query
 
 logger = logging.getLogger(__name__)
 BUCKET = minio_content.BUCKET or "skill-market"
@@ -67,8 +68,12 @@ class SkillsService:
     def __init__(self, repository: SkillsRepository):
         self.repository = repository
 
-    def search_skills(self, q=None, sort="newest", page=1, size=10):
-        items, total = self.repository.search(q, sort, page, size)
+    def search_skills(self, q=None, sort="relevance", page=1, size=10):
+        query = parse_query(q)
+        if query is not None and not query.core:
+            items, total = [], 0
+        else:
+            items, total = self.repository.search(query, sort, page, size)
         return {"message": "搜索成功", "total": total, "items": items, "page": page, "size": size}
 
     def detail(self, public_id):

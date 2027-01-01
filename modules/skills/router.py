@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, UploadFile
+from fastapi import APIRouter, Depends, Query, UploadFile
 
 from app.core.middleware import header_token
 from .dependencies import get_reviewer, get_skill_recommend_service, get_skill_service
@@ -25,8 +25,8 @@ User = Annotated[dict, Depends(header_token)]
 @router.get("/search", response_model=SkillSearchResponse)
 def search_skills(
     service: Service,
-    q: str | None = None,
-    sort: str = "newest",
+    q: Annotated[str | None, Query(max_length=200)] = None,
+    sort: str = "relevance",
     page: int = 1,
     size: int = 10,
 ):

@@ -1,6 +1,6 @@
 import json
 import os
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import HTTPException
@@ -15,6 +15,7 @@ MAX_SUMMARY_CHARS = 200
 MAX_REASON_CHARS = 60
 MAX_TOKENS = 1200
 DEFAULT_MONTHLY_LIMIT = 20
+QUOTA_TZ = timezone(timedelta(hours=8))  # 北京时间，每月 1 日零点统一恢复额度
 SUCCESS_MESSAGE = "推荐成功"
 NO_MATCH_MESSAGE = "没找到合适的技能，可以再说具体点。"
 
@@ -30,30 +31,30 @@ class SkillRecommendService:
         except ValueError:
             return DEFAULT_MONTHLY_LIMIT
 
-    def _current_period(self) -> str:
-        return date.today().strftime("%Y-%m")
+    def _quota_day(self) -> date:
+        return datetime.now(QUOTA_TZ).date()
 
-    def _reset_date(self) -> date:
-        today = date.today()
+    def _reset_date(self, today: date) -> date:
         if today.month == 12:
             return date(today.year + 1, 1, 1)
         return date(today.year, today.month + 1, 1)
 
-    def _usage_payload(self, used_count: int, limit: int) -> dict:
+    def _usage_payload(self, used_count: int, limit: int, today: date) -> dict:
         used = min(max(used_count, 0), limit)
         return {
             "limit": limit,
             "used": used,
             "remaining": limit - used,
-            "reset_date": self._reset_date(),
+            "reset_date": self._reset_date(today),
         }
 
     def get_usage(self, user_id: int) -> dict:
         limit = self._monthly_limit()
-        used_count = self.repository.get_used_count(user_id, self._current_period())
+        today = self._quota_day()
+        used_count = self.repository.get_used_count(user_id, today.strftime("%Y-%m"))
         return {
             "message": "次数查询成功",
-            "usage": self._usage_payload(used_count, limit),
+            "usage": self._usage_payload(used_count, limit, today),
         }
 
     def _load_rules(self) -> str:
@@ -124,10 +125,10 @@ class SkillRecommendService:
             raise HTTPException(status_code=422, detail="问题不能为空")
         ensure_configured()
         limit = self._monthly_limit()
-        consumed = self.repository.consume_usage(user_id, limit, self._current_period())
+        consumed = self.repository.consume_usage(user_id, limit, self._quota_day)
         if not consumed["allowed"]:
             raise HTTPException(status_code=429, detail="这个月的推荐次数用完了，下个月再来")
-        usage = self._usage_payload(consumed["used_count"], limit)
+        usage = self._usage_payload(consumed["used_count"], limit, consumed["day"])
         candidates = self.repository.list_published_skills()
         if not candidates:
             return {"message": NO_MATCH_MESSAGE, "items": [], "usage": usage}
