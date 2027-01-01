@@ -7,8 +7,8 @@ import (
 	"time"
 )
 
-// Default_url 后端地址默认值。本地开发指向 uvicorn 的 8000 端口。
-const Default_url = "http://59.110.24.240:8000"
+// Default_url 后端地址默认值。本地开发可用 --server 覆盖。
+const Default_url = "https://07skillmarket.com"
 
 // HTTPTimeout 单个请求的超时时间。
 // 不设的话，后端没起时要等系统 TCP 超时(约 75 秒)才报错，用户会以为程序卡死。

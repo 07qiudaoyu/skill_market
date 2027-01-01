@@ -128,7 +128,7 @@ ss -ltnp | grep -E '8000|9000|9001|3306'
 
 # 服务活着没（返回 200 就是活着）
 curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8000/</code></pre>
-    <div class="note blue">网站地址：<b>http://59.110.24.240:8000/</b>。是 <code>http</code>，不是 https；端口要带上。</div>
+    <div class="note blue">网站与 CLI 默认使用 <b>https://07skillmarket.com</b>，无需指定端口。</div>
   </section>
 
   <section class="card" id="machine">

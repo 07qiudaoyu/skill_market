@@ -8,27 +8,27 @@ Skill Market 的命令行客户端：搜索技能、装进 agent 会读的目录
 
 ## 下载安装
 
-从 [Releases](https://github.com/07qiudaoyu/skill_market/releases/latest) 下载对应平台的二进制。不需要装 Go，默认后端已经指向 `http://59.110.24.240:8000`。
+从 [Releases](https://github.com/07qiudaoyu/skill_market/releases/latest) 下载对应平台的二进制。不需要装 Go，默认后端已经指向 `https://07skillmarket.com`。
 
 macOS（Apple Silicon）：
 
 ```bash
-curl -LO https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.1.0/skillctl-1.1.0-darwin-arm64
-chmod +x skillctl-1.1.0-darwin-arm64
-sudo mv skillctl-1.1.0-darwin-arm64 /usr/local/bin/skillctl
+curl -LO https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.1.1/skillctl-1.1.1-darwin-arm64
+chmod +x skillctl-1.1.1-darwin-arm64
+sudo mv skillctl-1.1.1-darwin-arm64 /usr/local/bin/skillctl
 ```
 
 Linux x86_64：
 
 ```bash
-curl -LO https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.1.0/skillctl-1.1.0-linux-amd64
-chmod +x skillctl-1.1.0-linux-amd64
-sudo mv skillctl-1.1.0-linux-amd64 /usr/local/bin/skillctl
+curl -LO https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.1.1/skillctl-1.1.1-linux-amd64
+chmod +x skillctl-1.1.1-linux-amd64
+sudo mv skillctl-1.1.1-linux-amd64 /usr/local/bin/skillctl
 ```
 
 Windows 下载 `.exe` 直接运行。
 
-装完跑 `skillctl version`，看 `server` 那行是不是 `http://59.110.24.240:8000`。
+装完跑 `skillctl version`，看 `server` 那行是不是 `https://07skillmarket.com`。
 macOS 如果提示"无法验证开发者"：
 
 ```bash
@@ -38,7 +38,7 @@ xattr -d com.apple.quarantine /usr/local/bin/skillctl
 核对下载文件：
 
 ```bash
-curl -LO https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.1.0/checksums.txt
+curl -LO https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.1.1/checksums.txt
 shasum -a 256 -c checksums.txt
 ```
 
@@ -76,12 +76,12 @@ make dist          # 交叉编译 6 个平台到 dist/
 
 | 文件 | 目标 |
 |---|---|
-| `skillctl-1.1.0-darwin-arm64` | macOS Apple Silicon |
-| `skillctl-1.1.0-darwin-amd64` | macOS Intel |
-| `skillctl-1.1.0-linux-amd64` | Linux x86_64 |
-| `skillctl-1.1.0-linux-arm64` | Linux ARM64（服务器） |
-| `skillctl-1.1.0-windows-amd64.exe` | Windows x86_64 |
-| `skillctl-1.1.0-windows-arm64.exe` | Windows ARM64 |
+| `skillctl-1.1.1-darwin-arm64` | macOS Apple Silicon |
+| `skillctl-1.1.1-darwin-amd64` | macOS Intel |
+| `skillctl-1.1.1-linux-amd64` | Linux x86_64 |
+| `skillctl-1.1.1-linux-arm64` | Linux ARM64（服务器） |
+| `skillctl-1.1.1-windows-amd64.exe` | Windows x86_64 |
+| `skillctl-1.1.1-windows-arm64.exe` | Windows ARM64 |
 
 全部 `CGO_ENABLED=0` 静态链接，下载就能跑，不需要装 Go 或任何运行时。
 `dist/checksums.txt` 是 SHA-256，用来确认下载的文件没被破坏：
@@ -90,7 +90,7 @@ make dist          # 交叉编译 6 个平台到 dist/
 shasum -a 256 -c checksums.txt
 ```
 
-版本号由 `make` 注入（`-X go_mod/oneself.Version=1.1.0`），源码里不写死；
+版本号由 `make` 注入（`-X go_mod/oneself.Version=1.1.1`），源码里不写死；
 `-trimpath` 保证二进制里不含打包机器的绝对路径。
 
 ---
@@ -117,11 +117,11 @@ skillctl skill upgrade   <slug> [--version <版本>]
 
 | flag | 说明 |
 |---|---|
-| `--server <url>` | 后端地址，默认 `http://127.0.0.1:8000` |
+| `--server <url>` | 后端地址，默认 `https://07skillmarket.com` |
 | `--token <token>` | 临时鉴权，优先于配置文件 |
 | `--json` | 输出机器可读的 JSON |
 
-`--version` 和 `version` 子命令的区别：前者只打一行 `skillctl version 1.1.0`，
+`--version` 和 `version` 子命令的区别：前者只打一行 `skillctl version 1.1.1`，
 后者打完整环境信息（Go 版本、平台、后端地址、登入账号）—— 报问题时贴后者。
 `--version` 由框架在进入命令之前就处理完，所以 `--json` 对它不生效。
 
