@@ -19,13 +19,44 @@
   <main class="wrap handbook">
     <h1>接入指南</h1>
     <p>用 skillctl 为 Agent 搜索和安装技能，或把自己的技能发布到市场。</p>
-    <nav aria-label="指南目录"><a href="#cli">安装工具</a><a href="#agent">让 Agent 搜索</a><a href="#install">安装技能</a><a href="#format">发布技能</a></nav>
+    <nav aria-label="指南目录"><a href="#cli">下载 CLI</a><a href="#agent">让 Agent 搜索</a><a href="#install">安装技能</a><a href="#format">发布技能</a></nav>
     <section id="cli" class="panel">
-      <h2>1. 安装 skillctl</h2>
-      <p>前往 <a href="https://github.com/07qiudaoyu/skill_market/releases" rel="noopener noreferrer" target="_blank">GitHub Releases ↗</a>，按系统和处理器选择文件。Apple 芯片选 darwin-arm64，Intel Mac 选 darwin-amd64。Linux 和 Windows 分别选 linux 和 windows，按架构选择 amd64 或 arm64。</p>
-      <p>校验下载文件后，改名为 <code>skillctl</code> 并放入 PATH 目录。macOS 和 Linux 需授予执行权限，Windows 请保留 <code>.exe</code>。在终端检查版本。</p>
+      <h2>1. 下载并安装 skillctl <small>v1.12.0</small></h2>
+      <p>选择运行 Agent 的电脑或服务器。每台设备只需下载一个文件，无需安装 Go。</p>
+      <div class="cli-platforms">
+        <div><h3>macOS</h3>
+          <a href="https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.12.0/skillctl-1.12.0-darwin-arm64" aria-label="下载 macOS Apple 芯片">Apple 芯片<span data-icon="download"></span></a>
+          <a href="https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.12.0/skillctl-1.12.0-darwin-amd64" aria-label="下载 macOS Intel">Intel<span data-icon="download"></span></a>
+        </div>
+        <div><h3>Windows</h3>
+          <a href="https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.12.0/skillctl-1.12.0-windows-amd64.exe" aria-label="下载 Windows Intel / AMD">Intel / AMD<span data-icon="download"></span></a>
+          <a href="https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.12.0/skillctl-1.12.0-windows-arm64.exe" aria-label="下载 Windows ARM64">ARM64<span data-icon="download"></span></a>
+        </div>
+        <div><h3>Linux</h3>
+          <a href="https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.12.0/skillctl-1.12.0-linux-amd64" aria-label="下载 Linux x86_64">x86_64<span data-icon="download"></span></a>
+          <a href="https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.12.0/skillctl-1.12.0-linux-arm64" aria-label="下载 Linux ARM64">ARM64<span data-icon="download"></span></a>
+        </div>
+      </div>
+      <div class="cli-files">
+        <a href="https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.12.0/skillctl-1.12.0-installers.zip">全部平台打包下载（ZIP）</a>
+        <a href="https://github.com/07qiudaoyu/skill_market/releases/download/cli-v1.12.0/checksums.txt">SHA-256 校验清单</a>
+        <a href="https://github.com/07qiudaoyu/skill_market/releases" target="_blank" rel="noopener noreferrer">其他版本 ↗</a>
+      </div>
+      <details>
+        <summary>如何确认芯片型号和校验文件？</summary>
+        <p>Mac 打开「关于本机」查看芯片或处理器。Windows 打开「设置 → 系统 → 系统信息」查看系统类型。Linux 运行 <code>uname -m</code>，aarch64 对应 ARM64。</p>
+        <p>在下载目录中，将下列命令里的「文件名」换成下载的原始文件名。使用 ZIP 时先解压。将结果与校验清单中同名文件的 SHA-256 逐位核对，一致后再安装。</p>
+        <ul>
+          <li>macOS　<code>shasum -a 256 文件名</code></li>
+          <li>Linux　<code>sha256sum 文件名</code></li>
+          <li>Windows PowerShell　<code>Get-FileHash 文件名 -Algorithm SHA256</code></li>
+        </ul>
+      </details>
+      <p><strong>macOS / Linux</strong>　校验后将文件改名为 <code>skillctl</code>，在文件所在目录运行 <code>chmod +x skillctl</code>，再移入 PATH 中的目录。</p>
+      <p><strong>Windows</strong>　校验后将文件改名为 <code>skillctl.exe</code>，将所在文件夹加入用户 Path，重新打开终端。</p>
+      <p>运行以下命令，确认版本为 <code>1.12.0</code>。</p>
       <div class="sample"><code>skillctl version</code></div>
-      <p>下方联网命令使用当前站点的服务地址。登录前请核对地址，远程连接请使用 HTTPS。</p>
+      <p>下方命令统一连接正式站点 <code>https://07skillmarket.com</code>。登录前请核对地址。</p>
     </section>
     <section id="agent" class="panel">
       <h2>2. 让 Agent 知道何时搜索</h2>
@@ -37,7 +68,7 @@
     <section id="install" class="panel">
       <h2>3. 确认依赖后安装</h2>
       <p>打开技能详情，检查 SKILL.md、脚本和依赖。需要外部插件、MCP 服务或账号的技能，安装 ZIP 后仍需单独配置。</p>
-      <p>命令行与网页登录状态相互独立。安装前请在本机使用 <code>skillctl auth login</code>，通过 <code>--email</code>、<code>--password</code> 和 <code>--server</code> 指定账号、密码和本站地址。参数可能出现在终端历史和进程列表中，请勿把密码交给 Agent 或写进项目指令。</p>
+      <p>命令行与网页登录状态相互独立。安装前请在本机使用 <code>skillctl auth login</code>，通过 <code>--email</code>、<code>--password</code> 和 <code>--server</code> 指定账号、密码和正式站点地址。参数可能出现在终端历史和进程列表中，请勿把密码交给 Agent 或写进项目指令。</p>
       <div class="sample"><code data-server>skillctl auth login --help</code></div>
       <p>从详情页选择安装目标，复制命令到终端运行。未指定目标时，工具会尝试自动识别。下方以 Codex 为例，请将 <code>skill-name</code> 替换为实际技能名。</p>
       <div class="sample"><code data-server>skillctl skill install skill-name --target codex</code></div>

@@ -29,7 +29,7 @@ const Site = (() => {
     <details id="profile" hidden><summary>我的 ${icon('chevron')}</summary><div class="pop">
     <a href="my.html">我的空间</a><a href="review.html" id="review">审核台</a>
     <button id="logout">退出登录</button></div></details></div></div>`;
-  $('site-foot').innerHTML = `<div class="wrap bar"><span>© 07 秋刀鱼</span><a href="guide.html">接入指南</a>
+  $('site-foot').innerHTML = `<div class="wrap bar"><span>© 07 秋刀鱼</span><a href="guide.html#cli">下载 CLI</a>
     <a href="daily.html">技术随笔</a><button aria-controls="community" aria-haspopup="dialog">QQ 频道</button></div>`;
   document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
   const toast = document.createElement('div');
@@ -105,7 +105,7 @@ const Site = (() => {
     el.innerHTML=icon(['file','terminal','layers','tools','code','grid'][variant]);
     return el;
   }
-  const serverFlag=location.protocol.startsWith('http')?' --server '+location.origin:'';
+  const serverFlag=' --server https://07skillmarket.com';
   function installCommand(slug,target=''){
     const option=(target?' --target '+target:'')+serverFlag;
     return 'skillctl skill install'+(slug.startsWith('-')?option+' -- '+slug:' '+slug+option);

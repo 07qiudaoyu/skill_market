@@ -18,3 +18,19 @@
   .handbook nav{gap:8px 12px;font-size:14px}
   .sample{padding:12px;gap:4px}
 }
+#cli h2 small{display:inline-block;vertical-align:middle;font-size:13px;color:var(--blue);background:#eef3ff;border-radius:6px;padding:3px 8px}
+.cli-platforms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.cli-platforms>div{background:var(--canvas);border:1px solid var(--line);border-radius:12px;padding:14px}
+.cli-platforms h3{font-size:16px;margin:0 0 10px}
+.cli-platforms a{display:flex;align-items:center;justify-content:space-between;background:white;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:14px;font-weight:600}
+.cli-platforms a+a{margin-top:8px}
+.cli-platforms a:hover,.cli-platforms a:focus-visible{border-color:var(--blue);text-decoration:none}
+.cli-files{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;margin:16px 0 22px}
+#cli details{border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:660px){
+  .cli-platforms{grid-template-columns:1fr}
+  .cli-platforms>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}
+  .cli-platforms h3{grid-column:1/-1;margin:0}
+  .cli-platforms a{padding:9px 7px;font-size:13px}
+  .cli-platforms a+a{margin:0}
+}
