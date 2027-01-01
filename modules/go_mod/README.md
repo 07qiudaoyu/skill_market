@@ -105,6 +105,8 @@ skillctl version
 
 skillctl skill list      [--installed] [--category <slug>] [--sort newest|downloads|rating] [--page N] [--limit N]
 skillctl skill search    <关键词> [--category <slug>] [--limit N]
+skillctl skill search    --ai "<任务描述>" [--json]
+skillctl skill upload    <ZIP路径或GitHub链接> [--json]
 skillctl skill categories
 skillctl skill install   <slug> [--target <agent>] [--version <版本>]
 skillctl skill uninstall <slug> [--target <agent>] [--all] [--force]
@@ -138,12 +140,26 @@ skillctl skill upgrade   <slug> [--version <版本>]
 - `--limit` 取值 **1~100**（默认 10），`--page` 从 1 开始。超范围在本地直接报错，不会发给后端
   —— 以前 `--limit=-1` 会让后端回 500，`--limit=0` 会静默返回空列表。
 - `--sort` 只有三个值：`newest` / `downloads` / `rating`。写错会报错（以前是静默按时间排）。
-- `search` 的关键词只匹配**技能名字**（display_name）和**简介**（summary），**不匹配 slug**。
-  slug 是标识符不是描述，所以搜 `demo` 找不到 `big-demo-skill`，搜"大仓库"才能找到。
-- `--category` 填的是分类的 **slug**（`web-dev`），不是列表里显示的中文名（Web开发）。
-  用 `skillctl skill categories` 查全部 slug —— 填错不会报错，只会得到空列表。
+- 关键词搜索匹配 slug、显示名称和摘要。新版服务不再使用分类过滤，旧分类参数仅用于兼容。
 - 列表里的 `DOWNLOADS` 是**去重后的 (用户, 版本) 组合数**，不是总下载次数。
   同一个人反复装同一版本，这个数字不会涨。
+
+### AI 搜索和上传
+
+两项功能都要求先登录。请确认目标服务地址，远程使用 HTTPS。本地开发可在当前终端设置服务地址。
+
+```bash
+export SKILLCTL_SERVER=http://127.0.0.1:8000
+skillctl skill search --ai "从 PDF 提取表格并整理成 CSV" --json
+skillctl skill upload ./demo.zip
+skillctl skill upload https://github.com/owner/repo/tree/main/skills/demo --json
+```
+
+- 任务描述为 1 到 500 个字符。AI 搜索消耗月度额度，不能与分页、排序和分类参数组合。普通关键词搜索保持免费、免登录。
+- Agent 从 `data.items` 读取候选项的 `slug`、`public_id`、`display_name`、`summary` 和 `reason`。空数组表示无匹配。剩余额度和重置日期见 `data.usage.remaining` 与 `data.usage.reset_date`。
+- 每次提交一个技能。ZIP 最多 50 MiB，解压后最多 100 MiB。技能目录必须包含带 name 和 description 文件头的 SKILL.md。可提交 GitHub 根链接或 tree 目录，多技能仓库请选择具体目录。服务会先下载仓库归档，大小限制同样适用。
+- 上传成功返回 `data.status=pending_review`，`data.source` 为 zip 或 github。本地 ZIP 另返回 `data.file_name`。审核通过后文件将公开，请提前移除隐私信息并核对分发权限。
+- 请求超时时请先核对额度或待审记录。CLI 不会自动重试，也不会自动安装推荐结果。
 
 ### 支持的 target
 
@@ -208,7 +224,10 @@ modules/go_mod/
     ├── uninstall.go        路径校验 → 删文件 → 清账本
     ├── upgrade.go          查最新版 → 下载一次 → 逐个 target 安装
     ├── list.go             市场列表 / 本机已安装
-    └── search.go           关键词搜索
+    ├── search.go           搜索入口
+    ├── recommend.go        AI 推荐
+    ├── upload.go           ZIP 上传和 GitHub 导入
+    └── post.go             推荐和上传共用的请求处理
 ```
 
 三层命令树：`skillctl → skill → install`。每个子命令一个文件、自己 `init()` 挂到父节点上，
@@ -267,6 +286,9 @@ Go 版本、目标平台和后端地址 —— 对方报问题时贴这一段就
 |---|---|---|
 | `auth login` | `POST /api/v1/auth/login` | — |
 | `skill list` / `search` | `GET /api/v1/skills/search` | 公开 |
+| `skill search --ai` | `POST /api/v1/skills/recommend` | Bearer |
+| `skill upload` 本地文件 | `POST /api/v1/skills/upload_zip` | Bearer |
+| `skill upload` GitHub | `POST /api/v1/skills/GitHub_post?url1=...` | Bearer |
 | `skill install` / `upgrade` | `GET /api/v1/skills/Cli_downloadzip?slug=&versions=` | Bearer |
 | `skill upgrade` | `GET /api/v1/skills/find_versions?public_id=` | 公开 |
 

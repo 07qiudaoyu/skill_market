@@ -1,11 +1,4 @@
-/* ============================================================
-   技能市 · 轻量 Markdown 渲染
-   - 不依赖 CDN：先整体转义，再按块/行内规则生成标签，源头就断了 XSS
-   - 后端的 readme_html 有两种历史形态：markdown 原文、
-     markdown.markdown() 渲染后的 HTML。这里自动识别，
-     HTML 形态走 allowlist 清洗后再插入。
-   - 对外：SKM_MD.render(raw) / SKM_MD.markdown(src) / SKM_MD.sanitize(html)
-   ============================================================ */
+// 审核台与技术随笔共用的 Markdown 和 HTML 预览。
 (function (global) {
   'use strict';
 

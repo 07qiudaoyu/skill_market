@@ -1,120 +1,75 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>技能详情 · 07秋刀鱼 Skill 市场</title>
-  <meta name="description" content="看技能的完整说明、版本与下载。">
-  <link rel="stylesheet" href="landing.css">
-  <link rel="stylesheet" href="warm-detail.css">
-  <link rel="stylesheet" href="skill.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>技能详情 · 07 秋刀鱼</title>
   <link rel="icon" href="assets/fish.svg">
-  <link rel="stylesheet" href="arcade.css">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="member.css">
+  <link rel="stylesheet" href="community.css">
+  <link rel="stylesheet" href="skill.css">
+  <script src="member.js" defer></script>
+  <script src="home.js" defer></script>
+  <script src="community.js" defer></script>
+  <script src="skill.js" defer></script>
 </head>
-<body class="page-skill">
-
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="index.html"><img src="assets/fish.svg" width="46" height="32" alt=""><span>07秋刀鱼</span><em>SKILL ARCADE</em></a>
-      <span class="warm-tag">技能详情</span>
-      <nav class="warm-nav" aria-label="主导航">
-        <a href="market.html#skills">浏览技能</a>
-        <a href="market.html#format-note">技能格式</a>
-        <a href="my.html">我的空间</a>
-      </nav>
-      <span class="header-spacer"></span>
-      <div class="topbar-right">
-        <div class="auth-area" id="auth-area"></div>
-      </div>
-    </div>
-  </header>
-
-  <main class="warm-shell">
-
-    <div class="state-block" id="detail-loading">
-      <p>正在取技能详情…</p>
-    </div>
-
-    <div class="state-block" id="detail-error" hidden>
-      <h2 id="detail-error-title">这个技能看不到</h2>
-      <p id="detail-error-msg">它可能还没发布，或者已经被移除。</p>
-      <a class="btn btn-ghost" href="market.html">回到技能市</a>
-    </div>
-
-    <div id="detail-content" hidden>
-      <nav class="crumbs" aria-label="面包屑">
-        <a href="market.html">技能市</a>
-        <span class="sep" aria-hidden="true">/</span>
-        <a id="crumb-category" href="market.html">全部技能</a>
-        <span class="sep" aria-hidden="true">/</span>
-        <span id="crumb-name">—</span>
-      </nav>
-
-      <div class="detail-grid">
-        <article class="detail-main">
-          <header class="detail-head">
-            <p class="eyebrow"><i aria-hidden="true"></i>SKILL.MD · <span id="d-slug">—</span></p>
-            <h1 class="detail-title" id="d-name">—</h1>
-            <p class="detail-summary" id="d-summary"></p>
-            <div class="detail-meta" id="d-meta"></div>
-          </header>
-
-          <section class="readme" aria-label="技能说明">
-            <div class="readme-head">
-              <h2>README</h2>
-              <div class="seg" id="readme-toggle" hidden>
-                <button type="button" data-view="preview" class="is-active">预览</button>
-                <button type="button" data-view="raw">原文</button>
-              </div>
+<body data-page="detail">
+  <header id="site-head"></header>
+  <main class="wrap detail">
+    <a class="back" href="index.html#skills">← 返回技能市场</a>
+    <p id="status" class="loading" role="status">正在加载技能…</p>
+    <div id="detail" hidden>
+      <div id="identity" class="card-head"><div><h1 id="name"></h1><code class="slug" id="slug"></code></div></div>
+      <p id="summary"></p>
+      <div class="metrics"><span id="owner"></span><span id="downloads"></span><span id="rating"></span></div>
+      <div class="layout">
+        <section class="panel browser">
+          <div class="spread"><h2>技能文件</h2><small id="file-info" role="status">正在读取文件清单…</small></div>
+          <div class="explorer" id="explorer" hidden>
+            <div class="paths">
+              <input type="search" placeholder="筛选文件路径" aria-label="筛选文件路径" id="filter">
+              <div id="files" role="group" aria-label="技能包文件"></div>
             </div>
-            <div class="prose" id="readme-prose"></div>
-            <pre class="readme-raw" id="readme-raw" hidden></pre>
-            <p class="readme-empty" id="readme-empty" hidden>这个技能没有提供 README。</p>
+            <div class="viewer">
+              <div class="spread"><strong id="path"></strong><small id="size"></small></div>
+              <pre id="source" tabindex="0" aria-label="文件原文"></pre>
+            </div>
+          </div>
+          <p class="hint">展示当前发布版本的完整文件清单。仅在线预览 1 MiB 以内的 UTF-8 文本。安装前请检查脚本和外部依赖。</p>
+        </section>
+        <aside>
+          <section class="panel">
+            <div class="spread"><h2>安装技能</h2><a class="guide" href="guide.html">接入指南 ↗</a></div>
+            <label for="target">安装到</label>
+            <select id="target">
+              <option value="">自动检测 Agent</option><option value="codex">Codex</option>
+              <option value="cursor">Cursor</option><option value="claude-code">Claude Code</option>
+              <option value="qoder">Qoder</option><option value="dsh">DSH</option><option value="global">全局目录</option>
+            </select>
+            <code id="command"></code>
+            <button class="primary wide" id="copy"><span data-icon="copy"></span>复制安装命令</button>
           </section>
-        </article>
-
-        <aside class="detail-side">
-          <div class="side-card">
-            <h2>拿到手</h2>
-            <button class="btn btn-primary btn-block" type="button" id="dl-latest" disabled>下载</button>
-            <p class="side-note" id="dl-note">下载需要登录；zip 里是完整技能包。</p>
-          </div>
-
-          <div class="side-card" id="rating-card" hidden>
-            <h2>评分</h2>
-            <div class="rating-score">
-              <span class="rating-num" id="rate-avg">—</span>
-              <span class="rating-max">/ 9.9</span>
-              <span class="rating-count" id="rate-count">暂无评分</span>
+          <section class="panel">
+            <h2>下载 ZIP</h2>
+            <p class="hint" id="version-note" role="status">正在加载版本…</p>
+            <div id="version-form" hidden>
+              <select id="versions" aria-label="选择下载版本"></select>
+              <button id="download" class="line-btn wide"><span data-icon="download"></span>下载所选版本</button>
             </div>
-            <div class="star-picker" id="star-picker" role="radiogroup" aria-label="给这个技能打分"></div>
-            <div class="rating-actions">
-              <span class="rating-picked" id="rate-picked">选择星星打分</span>
-              <button class="btn btn-primary rating-submit" type="button" id="rate-submit" disabled>提交</button>
-            </div>
-            <p class="side-note" id="rate-note">下载过这个技能才能评分。</p>
-          </div>
-
-          <div class="side-card">
-            <h2>版本</h2>
-            <ul class="version-list" id="version-list"></ul>
-            <p class="side-note" id="version-empty" hidden>还没有可下载的版本。</p>
-          </div>
-
-          <div class="side-card">
-            <h2>标签</h2>
-            <div class="tag-row" id="d-tags"></div>
-            <p class="side-note" id="tags-empty" hidden>没有打标签。</p>
-          </div>
+          </section>
+          <section id="rating-card" class="panel">
+            <h2>我的评分</h2>
+            <p class="hint" id="rate-note" role="status">下载后可评分，范围为 0 到 9.9 分。</p>
+            <form id="rate-form">
+              <input id="rate" aria-label="我的评分" type="number" min="0" max="9.9" step="0.1" placeholder="0 – 9.9" required>
+              <button id="rate-submit" class="line-btn" type="submit">提交评分</button>
+            </form>
+          </section>
         </aside>
       </div>
     </div>
-
   </main>
-
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-
-  <script src="markdown.js"></script>
-  <script src="skill.js"></script>
+  <footer id="site-foot"></footer>
 </body>
 </html>

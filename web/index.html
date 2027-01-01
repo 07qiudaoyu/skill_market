@@ -3,126 +3,96 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>07秋刀鱼 · 一起探索 AI 的更多可能</title>
-  <meta name="description" content="秋刀鱼是一个一起学 AI、动手试工具的社区。逛技能市场，读每日一报，带着问题来 QQ 频道聊聊。">
+  <title>07 秋刀鱼 · Agent 技能市场</title>
+  <meta name="description" content="描述任务，用 AI 或关键词寻找适合 Agent 的 Skill。查看技能文件、复制安装命令，或从 GitHub 发布自己的技能。">
   <link rel="icon" href="assets/fish.svg">
   <link rel="stylesheet" href="home.css">
   <link rel="stylesheet" href="member.css">
   <link rel="stylesheet" href="community.css">
-  <script>
-    // 保留拆分前的市场搜索、分类、标签和页内链接。
-    const params = new URLSearchParams(location.search);
-    if (['q','category','tag'].some(key => params.has(key)) ||
-        ['#skills','#ai-pick','#format-note'].includes(location.hash)) {
-      location.replace('market.html' + location.search + location.hash);
-    }
-  </script>
   <script src="member.js" defer></script>
-  <script src="community.js" defer></script>
   <script src="home.js" defer></script>
+  <script src="community.js" defer></script>
+  <script src="shore.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
-<body>
-  <svg class="symbols" aria-hidden="true" width="0" height="0">
-    <symbol id="arrow" viewBox="0 0 16 16">
-      <path d="M1 7h10V5H9V3H7V1h3v2h2v2h2v2h2v2h-2v2h-2v2h-2v2H7v-2h2v-2h2V9H1Z"/>
-    </symbol>
-    <symbol id="chat" viewBox="0 0 16 16">
-      <path fill-rule="evenodd" d="M2 1h12v2h2v8h-2v2H7v1H5v2H3v-3H2v-2H0V3h2zm0 2v8h3v2l2-2h7V3z"/>
-      <path d="M4 6h2v2H4zm3 0h2v2H7zm3 0h2v2h-2z"/>
-    </symbol>
-  </svg>
-  <aside id="join-notice" aria-label="注册说明">
-    <strong>注册不用真实邮箱，按格式编一个就行。</strong>
-    <span>注册主要是为了统计人数。看到伙伴越来越多，就是对我最大的鼓励。</span>
-  </aside>
-  <header class="site-head">
-    <div class="wrap nav-row">
-      <a class="logo" href="index.html"><img width="51" height="27" src="assets/fish.svg" alt="">07秋刀鱼</a>
-      <nav aria-label="主导航">
-        <a href="index.html" aria-current="page">首页</a>
-        <a href="market.html">技能市场</a>
-        <a href="daily.html" id="daily-nav">每日一报</a>
-        <button type="button" aria-controls="community" aria-haspopup="dialog">QQ 频道<svg class="icon" aria-hidden="true"><use href="#chat"/></svg></button>
-      </nav>
-      <div class="account">
-        <button class="key login-key" id="login" aria-haspopup="dialog">成员登录</button>
-        <div id="signed-in" hidden>
-          <a href="review.html" id="review" hidden>审核台</a>
-          <a href="my.html">我的空间</a>
-          <button id="logout">退出</button>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main class="wrap">
+<body data-page="market">
+  <header id="site-head"></header>
+  <main>
     <section class="hero" aria-labelledby="headline">
-      <div class="intro">
-        <p class="greeting" id="greeting" hidden><span id="hello"></span><a id="number" href="my.html"></a></p>
-        <h1 id="headline">一起探索 <em>AI</em> 的<br>更多可能<span class="end">。</span></h1>
-        <p class="intro-text">在秋刀鱼，有人写日报，有人分享实用技能。<br>第一次来，带上一个问题就好。</p>
-        <div class="actions">
-          <button id="join" class="key primary" aria-haspopup="dialog">加入秋刀鱼<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
-          <a id="return-daily" class="key primary" href="daily.html" hidden>读每日一报<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
-          <a class="key" href="market.html">探索技能</a>
-        </div>
-        <p id="players" hidden>
-          <span class="shoal" aria-hidden="true"><img src="assets/fish.svg" alt=""><img src="assets/fish.svg" alt=""><img src="assets/fish.svg" alt=""></span>
-          <span>已有 <strong id="player-count"></strong> 位伙伴加入</span>
-        </p>
-      </div>
-      <img class="harbour" src="assets/harbour.svg" width="216" height="144" alt="落日下的海边小屋，屋顶飘着秋刀鱼旗，帆船正驶向码头。">
-    </section>
-
-    <section class="places" aria-label="在秋刀鱼可以做什么">
-      <a class="place" href="market.html">
-        <img src="assets/cartridge.svg" width="44" height="44" alt="">
-        <div><h2>技能市场<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></h2>
-          <p>说说你想完成什么，让 AI 帮你挑一个合适的技能。</p></div>
-      </a>
-      <a class="place" href="#daily">
-        <img src="assets/newspaper.svg" width="44" height="44" alt="">
-        <div><h2>每日一报<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></h2>
-          <p>一天一个 AI 话题，从一篇短文开始，慢慢把它弄明白。</p></div>
-      </a>
-      <button class="place" aria-controls="community" aria-haspopup="dialog">
-        <img src="assets/conversation.svg" width="44" height="44" alt="">
-        <span><strong>QQ 频道<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></strong>
-          <span class="place-copy">来聊想法、提问题。遇到故障，也可以在频道里提交工单。</span></span>
-      </button>
-    </section>
-
-    <section class="reading" id="daily" aria-labelledby="daily-title">
-      <div class="label"><img src="assets/newspaper.svg" width="32" height="32" alt="">每日一报</div>
-      <article>
-        <time id="daily-date" hidden></time>
-        <h2 id="daily-title">今天读点什么？</h2>
-        <p id="excerpt">从往期日报里选个你感兴趣的话题，读完可以到 QQ 频道接着聊。</p>
-        <div class="reading-links">
-          <a id="latest" class="link" hidden>读本期全文 →</a>
-          <a href="daily.html">浏览往期日报</a>
-        </div>
-      </article>
-    </section>
-    <section class="note" aria-labelledby="note-title">
-      <div class="label"><img src="assets/fish.svg" width="40" height="22" alt="">07秋刀鱼</div>
-      <div>
-        <h2 id="note-title">给第一次来的你</h2>
-        <p>我是开发者 07qiudaoyu，这个网站是我尝试做的第一个项目 Demo。面对目前已经饱和的 Skill 市场，它很难有竞争力，因为我们的 Skill 不多，质量也不是很高。</p>
-        <p>我刚开始开发这个网站的时候，就是一个小白，什么也不知道，只会一点 C 和 C++，还懂一点算法和数据结构。</p>
-        <p>大一结束后的暑假，我开始学习 MySQL、FastAPI、Redis、Python 这些东西，决定去做一个 Skill 市场。也是这个决定，让我开始了解 AI。刚开始用的是 Qoder，后端有啥问题都问它，什么 sb 问题都会去问。</p>
-        <p>像「Skill 市场跟软件市场是一样的东西吗？」「Python 循环怎么写？」「MySQL 怎么搞唯一键？」……</p>
-        <p>在这个过程中，我很想有人能跟我一起讨论，教教我。但大佬太强，说的我都听不懂（我哥叫我开发 CLI，我查了半天才知道 CLI 是啥东西）。找不到讨论的对象，这很操蛋。</p>
-        <p>但一步一步走过来，我知道了很多东西，至少不再是一个麻瓜了。</p>
-        <p>所以我不希望大家跟我一样孤独。从此，这个 Demo 不再只是一个 Skill 市场了，而是一个想要找家人的市场。在这个过程中，我们陆续有了新手教程、AI 搜索、每日一报（写得很烂哦）、QQ 频道等。希望你在无意间发现这个地方，从此不再孤单。我们都是小白，希望你能喜欢。</p>
-        <button class="link" aria-controls="community" aria-haspopup="dialog">来 QQ 频道聊聊 →</button>
+      <canvas id="shore" aria-hidden="true"></canvas>
+      <div class="hero-inner">
+        <h1 id="headline">为你的 <em>Agent</em> 找到合适的技能</h1>
+        <p class="subhead">描述任务，查看技能源码，用一行命令安装。</p>
+        <form id="search-form" role="search">
+          <div class="mode">
+            <span id="mode-icon"></span><span id="mode-label">AI 搜索</span>
+            <span data-icon="chevron"></span>
+            <select id="mode" aria-label="搜索方式">
+              <option value="ai">AI 搜索</option>
+              <option value="keyword">关键词</option>
+            </select>
+          </div>
+          <input type="search" id="query" aria-label="描述任务或输入关键词" autocomplete="off" maxlength="500" placeholder="你想让 Agent 帮你做什么？">
+          <button class="primary submit" type="submit" id="submit" aria-label="搜索"><span data-icon="search"></span><span class="submit-label">搜索</span></button>
+        </form>
+        <div class="examples" id="examples"><span>试试</span></div>
       </div>
     </section>
+    <div class="wrap" id="skills">
+      <div class="section-head">
+        <h2 id="list-title">探索技能</h2>
+        <div id="sorts" role="group" aria-label="技能排序">
+          <button data-sort="newest" aria-pressed="true">最新发布</button>
+          <button data-sort="downloads" aria-pressed="false">下载最多</button>
+          <button data-sort="rating" aria-pressed="false">评分最高</button>
+        </div>
+        <button id="reset" hidden>全部技能 <span data-icon="arrow"></span></button>
+      </div>
+      <div class="results-note" hidden id="results-note"></div>
+      <div id="results" aria-live="polite"></div>
+      <div id="pagination" class="pager" hidden>
+        <button id="prev" class="line-btn">上一页</button><span id="page-index"></span>
+        <button id="next" class="line-btn">下一页</button>
+      </div>
+      <section class="connect">
+        <div><h2>让 Agent 自己找技能</h2><p>接入 skillctl，搜索、安装和升级都可以在终端完成。</p></div>
+        <a href="guide.html"><span data-icon="terminal"></span>接入指南 <span data-icon="arrow"></span></a>
+      </section>
+    </div>
   </main>
-  <footer class="wrap">
-    <a class="logo" href="index.html"><img width="34" height="18" src="assets/fish.svg" alt="">07秋刀鱼</a>
-    <a href="guide.html">新手指南</a>
-    <button aria-controls="community" aria-haspopup="dialog">讨论与工单反馈</button>
-  </footer>
+  <footer id="site-foot"></footer>
+  <dialog id="publish" class="sheet" aria-labelledby="publish-title">
+    <div class="sheet-body">
+      <div class="spread"><h2 id="publish-title">发布技能</h2><button class="close" aria-label="关闭" type="button" data-close>×</button></div>
+      <p>每次提交一个技能。通过审核后，用户可以浏览包内的所有文件。</p>
+      <div class="tabs" role="group" aria-label="发布方式">
+        <button data-source="zip" aria-pressed="true">本地 ZIP</button>
+        <button data-source="github" aria-pressed="false">GitHub 导入</button>
+      </div>
+      <form id="publish-form">
+        <label id="zip-panel" class="drop"><span data-icon="upload"></span><strong id="file-label">选择 ZIP 文件或拖到这里</strong>
+          <small>压缩包 ≤ 50 MiB，解压后 ≤ 100 MiB</small>
+          <input type="file" name="upload_zip" id="zip" accept=".zip,application/zip" required>
+        </label>
+        <label id="github-panel" hidden>仓库或技能目录链接
+          <input id="github" type="url" placeholder="https://github.com/owner/repo/tree/main/skills/demo" disabled>
+          <small>一个仓库有多个技能？进入含 SKILL.md 的目录，再复制浏览器地址。仅导入该目录及其子文件。</small>
+        </label>
+        <details class="spec"><summary>技能包要求与示例</summary>
+          <p>技能目录只需有 UTF-8 编码的 <code>SKILL.md</code>，文件头示例如下。</p>
+          <pre>---
+name: table-extractor
+description: 从文本型 PDF 中提取表格
+version: 1.0.0
+---
+在这里写明 Agent 的操作步骤。</pre>
+          <p>名称限 1–64 个小写字母、数字和短横线。描述最多 1024 字。版本可选，默认 1.0.0，更新时请更换版本号。</p>
+          <p>README 和其他文件会一并公开。提交前请移除密钥和私人数据，确认拥有分发权限。</p>
+        </details>
+        <p id="publish-note" role="status"></p>
+        <button type="submit" class="primary wide" id="send">提交审核</button>
+      </form>
+    </div>
+  </dialog>
 </body>
 </html>

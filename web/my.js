@@ -98,7 +98,6 @@
 
     var meta = [
       '<span class="shelf-slug">' + escapeHtml(row.slug) + '</span>',
-      row.category_name ? '<span>' + escapeHtml(row.category_name) + '</span>' : '',
       '<span>下载过 ' + (row.version_count || 1) + ' 个版本</span>',
       row.last_version ? '<span>最近 v' + escapeHtml(row.last_version) + '</span>' : ''
     ].filter(Boolean).join('');
@@ -121,10 +120,7 @@
 
   function ratingRow(row) {
     var mine = row.my_rate != null ? Number(row.my_rate) : null;
-    var meta = [
-      '<span class="shelf-slug">' + escapeHtml(row.slug) + '</span>',
-      row.category_name ? '<span>' + escapeHtml(row.category_name) + '</span>' : ''
-    ].filter(Boolean).join('');
+    var meta = '<span class="shelf-slug">' + escapeHtml(row.slug) + '</span>';
 
     return '<li class="shelf-item">' +
         '<div class="shelf-main">' +

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>每日一报 · 07秋刀鱼</title>
-  <meta name="description" content="每天聊一个 AI 话题，读完来秋刀鱼 QQ 频道一起讨论。">
+  <title>技术随笔 · 07秋刀鱼</title>
+  <meta name="description" content="关于 Agent、技能开发和实际应用的记录。">
   <link rel="stylesheet" href="landing.css">
   <link rel="stylesheet" href="warm-detail.css">
   <link rel="stylesheet" href="daily.css">
@@ -18,10 +18,10 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="index.html"><img src="assets/fish.svg" width="46" height="32" alt=""><span>07秋刀鱼</span></a>
-      <span class="warm-tag">每日一报</span>
+      <span class="warm-tag">技术随笔</span>
       <nav class="warm-nav" aria-label="主导航">
-        <a href="market.html#skills">浏览技能</a>
-        <a href="daily.html" class="is-current" aria-current="page">每日一报</a>
+        <a href="index.html#skills">浏览技能</a>
+        <a href="daily.html" class="is-current" aria-current="page">技术随笔</a>
         <button class="nav-community" aria-controls="community" aria-haspopup="dialog">QQ 频道</button>
         <a href="my.html">我的空间</a>
       </nav>
@@ -35,30 +35,30 @@
   <main class="warm-shell">
 
     <section class="state-block" id="daily-loading">
-      <p>正在取日报列表…</p>
+      <p>正在取随笔列表…</p>
     </section>
 
     <section class="state-block" id="daily-error" hidden>
-      <h2>日报列表没取到</h2>
+      <h2>随笔列表没取到</h2>
       <p id="daily-error-msg">后端没有响应，稍后再试。</p>
       <button class="btn btn-ghost" id="daily-retry" type="button">重试</button>
     </section>
 
     <div id="daily-content" hidden>
       <header class="daily-head">
-        <p class="eyebrow"><i aria-hidden="true"></i>DAILY REPORT · 每日一报</p>
+        <p class="eyebrow"><i aria-hidden="true"></i>NOTES</p>
         <div class="daily-title-row">
-          <h1 class="daily-title">每日一报</h1>
-          <button class="btn btn-primary daily-create-btn" id="create-open" type="button" hidden>发布日报</button>
+          <h1 class="daily-title">技术随笔</h1>
+          <button class="btn btn-primary daily-create-btn" id="create-open" type="button" hidden>发布随笔</button>
         </div>
-        <p class="daily-lede">每天聊一个 AI 话题。看完有疑问，欢迎带到 QQ 频道一起讨论。</p>
+        <p class="daily-lede">记录动手做 Agent、写技能时的经验和发现。</p>
       </header>
 
       <ul class="daily-list" id="daily-list"></ul>
 
       <div class="empty-state daily-empty-panel" id="daily-empty" hidden>
-        <h3>还没有日报</h3>
-        <p>第一篇日报上架后会出现在这里。</p>
+        <h3>还没有随笔</h3>
+        <p>第一篇随笔上架后会出现在这里。</p>
       </div>
     </div>
 
@@ -68,7 +68,7 @@
     <div class="modal-backdrop" data-close-create></div>
     <div class="modal-panel modal-panel--wide" role="dialog" aria-modal="true" aria-labelledby="create-modal-title">
       <button class="modal-close" type="button" data-close-create aria-label="关闭">×</button>
-      <h2 class="modal-title" id="create-modal-title">发布新日报</h2>
+      <h2 class="modal-title" id="create-modal-title">发布新随笔</h2>
       <form class="create-form" id="create-form" novalidate>
         <p class="form-error" id="create-error" hidden></p>
         <div class="create-fields">
@@ -91,7 +91,7 @@
           <button class="btn btn-primary" id="create-submit" type="submit">发布</button>
           <button class="btn btn-ghost" type="button" data-close-create>取消</button>
         </div>
-        <p class="form-hint">发布后所有人可见，同一天只能有一篇日报。</p>
+        <p class="form-hint">发布后登录可读，同一天只能有一篇随笔。</p>
       </form>
     </div>
   </div>

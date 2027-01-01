@@ -14,11 +14,11 @@
 
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="index.html"><img src="assets/fish.svg" width="46" height="32" alt=""><span>07秋刀鱼</span><em>SKILL ARCADE</em></a>
+      <a class="brand" href="index.html"><img src="assets/fish.svg" width="46" height="32" alt=""><span>07秋刀鱼</span><em>SKILL MARKET</em></a>
       <span class="review-tag">审核台</span>
       <span class="header-spacer"></span>
       <div class="topbar-right">
-        <a class="review-home" href="market.html">← 回到市集</a>
+        <a class="review-home" href="index.html">← 回到技能市场</a>
         <div class="auth-area" id="auth-area"></div>
       </div>
     </div>
@@ -38,7 +38,7 @@
             <button class="rail-mini" type="button" id="queue-refresh">刷新</button>
           </div>
           <button class="btn btn-primary btn-block" type="button" id="pull-btn">拉取新的待审</button>
-          <p class="rail-note" id="pull-note">把 status=0 的版本解压到 look/。</p>
+          <p class="rail-note" id="pull-note">拉取后可逐个查看待审包内的文件。</p>
           <ul class="queue-list" id="queue-list"></ul>
           <p class="rail-empty" id="queue-empty" hidden>队列是空的。点上面「拉取新的待审」。</p>
         </section>
@@ -76,7 +76,7 @@
       <div class="preview-body" id="preview-body">
         <div class="preview-empty" id="preview-empty">
           <strong>从左边的队列开始</strong>
-          <p>先「拉取新的待审」把 zip 解压到 look/，再选一个目录。点左侧的文件，内容会出现在这里；Markdown 可以切换渲染与原文。</p>
+          <p>先拉取待审技能，再从左侧选择文件。Markdown 可以切换渲染与原文。</p>
         </div>
         <div id="preview-content" hidden></div>
       </div>
@@ -100,20 +100,21 @@
         <section class="rail-block">
           <h2>检查清单</h2>
           <ul class="check-list">
-            <li>根目录有 <strong>skill.json / SKILL.md / README.md</strong></li>
-            <li><strong>skill.json</strong> 的 name、version、category、tags、description 对得上</li>
-            <li><strong>SKILL.md</strong> frontmatter 的 name = slug、description = 简介</li>
-            <li>README 与简介描述的是同一件事，无外链诱导</li>
-            <li>没有可执行脚本、凭据或与技能无关的内容</li>
+            <li>核对 <strong>SKILL.md</strong> 的名称、描述和实际步骤</li>
+            <li>检查脚本、外部请求、凭据与敏感数据</li>
+            <li>确认分发权限，标明依赖的插件或服务</li>
           </ul>
           <p class="rail-note">快捷键：J / K 换文件，A 通过，R 拒绝。输入框里不生效。</p>
         </section>
 
         <section class="rail-block rail-block--actions">
           <h2>审核结论</h2>
+          <label class="review-label" for="review-summary">手写摘要（选填） <span id="summary-count">0 / 200</span></label>
+          <textarea id="review-summary" rows="4" maxlength="200" disabled placeholder="适合什么任务？输入、输出和必要依赖有哪些？"></textarea>
+          <p class="rail-note">通过时保存，留空沿用原摘要。新技能可以留空。</p>
           <button class="btn btn-primary btn-block" type="button" id="pass-btn" disabled>通过并发布</button>
           <button class="btn btn-reject btn-block" type="button" id="reject-btn" disabled>拒绝并删除</button>
-          <p class="rail-note" id="decision-note">通过后立即对所有人可见；拒绝会删掉这个版本，不能恢复。</p>
+          <p class="rail-note" id="decision-note">通过后所有文件立即公开。拒绝会删除该版本，无法恢复。</p>
         </section>
 
         <section class="rail-block">
@@ -132,7 +133,7 @@
   <section class="state-block" id="guard" hidden>
     <h2 id="guard-title">需要管理员权限</h2>
     <p id="guard-msg">这个账号不是管理员，看不到待审文件。</p>
-    <a class="btn btn-ghost" href="market.html">回到技能市</a>
+    <a class="btn btn-ghost" href="index.html">回到技能市场</a>
   </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

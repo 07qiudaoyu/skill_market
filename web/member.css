@@ -1,29 +1,29 @@
 html:has(#auth-modal[open]) { overflow:hidden }
 #auth-modal {
   width:min(400px, 92vw); max-height:92dvh; padding:0; margin:auto;
-  border:2px solid #202027; border-radius:14px; background:#fff6d3;
-  color:#202027; box-shadow:0 5px #202027; text-align:left;
+  border:0; border-radius:18px; background:#fff;
+  color:#191e32; box-shadow:0 20px 54px #10162c33; text-align:left;
 }
-#auth-modal::backdrop { background:rgb(32 32 39 / 73%); backdrop-filter:blur(4px) }
+#auth-modal::backdrop { background:#10162c99; backdrop-filter:blur(4px) }
 #auth-modal .member-inner { padding:34px clamp(22px, 6vw, 34px) 28px; overflow-wrap:anywhere }
-#auth-modal h2 { margin:16px 0 6px; font-size:26px; letter-spacing:.02em }
-#auth-modal p { font-size:14px; line-height:1.8; color:#202027 }
+#auth-modal h2 { margin:16px 0 6px; font-size:23px; letter-spacing:.02em }
+#auth-modal p { font-size:14px; line-height:1.75; color:#555e74 }
 #auth-modal button { background:none; color:inherit; border:0; font:inherit; cursor:pointer }
 #auth-modal fieldset { border:0; min-width:0; margin:0; padding:0 }
 #auth-modal label { display:block; margin-top:17px; font-weight:600; font-size:14px }
 #auth-modal input {
   display:block; width:100%; margin-top:6px; padding:11px 12px;
-  border-radius:6px; border:1px solid #57526f; background:rgb(255 246 211 / 95%);
+  border-radius:8px; border:1px solid #cfd3e1; background:white;
   font-family:inherit; font-size:16px; color:#202027;
 }
 #auth-modal #member-close { position:absolute; top:13px; right:15px; font:26px/34px system-ui; width:34px }
-#auth-modal #member-switch { display:block; font-size:14px; margin:20px auto 0 }
+#auth-modal #member-switch, #auth-modal #member-alt { display:block; color:#3c4fa1; font-size:14px; margin:16px auto 0 }
 #auth-modal .member-primary {
-  width:100%; margin:22px 0 4px; padding:11px; border:2px solid #202027;
-  border-radius:7px; background:#ff8654; box-shadow:0 3px #202027; font-weight:700;
+  width:100%; margin:22px 0 4px; padding:11px; border:0;
+  border-radius:9px; background:#ffd077; font-weight:700;
 }
 #auth-modal button:hover { color:#57526f }
-#auth-modal .member-primary:hover { color:#202027; background:#ffd364 }
+#auth-modal .member-primary:hover { color:#202027; background:#ffbf54 }
 #auth-modal fieldset:disabled { opacity:.6; cursor:progress }
 #auth-modal #member-error { color:#202027; border-left:4px solid #ff8654; padding-left:8px; margin-top:10px }
 #member-number { display:inline-block; color:#57526f; font:700 18px monospace; margin:6px 0 20px }

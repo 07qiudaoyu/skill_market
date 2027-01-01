@@ -204,14 +204,6 @@
   }
 
   /* ---------- 文件树 ---------- */
-  /* 同一层的目录在前；根目录三件套按 SKILL.md → skill.json → README.md 排 */
-  var ROOT_ORDER = { 'SKILL.md': 0, 'skill.json': 1, 'README.md': 2 };
-
-  function fileRank(path) {
-    var base = String(path).split('/').pop();
-    return ROOT_ORDER[base] != null ? ROOT_ORDER[base] : 3;
-  }
-
   function comparePaths(a, b) {
     var pa = String(a.path).split('/');
     var pb = String(b.path).split('/');
@@ -220,9 +212,8 @@
       if (pa[i] !== pb[i]) return pa[i].localeCompare(pb[i]);
     }
     if (a.type !== b.type) return a.type === 'directory' ? -1 : 1;
-    var ra = fileRank(a.path);
-    var rb = fileRank(b.path);
-    if (ra !== rb) return ra - rb;
+    if (a.path === 'SKILL.md') return -1;
+    if (b.path === 'SKILL.md') return 1;
     return pa[pa.length - 1].localeCompare(pb[pb.length - 1]);
   }
 
@@ -321,6 +312,7 @@
 
   function openFile(path) {
     if (!state.folder || !path) return;
+    var folder = state.folder;
     state.filePath = path;
     state.view = 'preview';
     renderFiles();
@@ -333,6 +325,7 @@
     api(API.file + '?folder=' + encodeURIComponent(state.folder) +
         '&path=' + encodeURIComponent(path))
       .then(function (r) {
+        if (state.folder !== folder || state.filePath !== path) return;
         if (!r.ok) {
           renderPreviewMessage('这个文件读不了',
             apiError(r.data, r.status === 415
@@ -348,13 +341,28 @@
         renderPreview();
       })
       .catch(function (err) {
+        if (state.folder !== folder || state.filePath !== path) return;
         if (err.message === 'auth' || err.message === 'forbidden') return;
         renderPreviewMessage('读取失败', '后端未响应，稍后重试。');
       });
   }
 
   /* ---------- 选中一个待审目录 ---------- */
+  var drafts = new Map();
+  var summary = $('review-summary');
+  function showDraft(folder) {
+    summary.value = drafts.get(folder) || '';
+    $('summary-count').textContent = summary.value.length + ' / 200';
+    disarmReject();
+    setDecisionEnabled(false);
+  }
+  summary.oninput = function () {
+    drafts.set(state.folder, summary.value);
+    $('summary-count').textContent = summary.value.length + ' / 200';
+  };
+
   function clearSelection() {
+    showDraft('');
     state.folder = '';
     state.files = [];
     state.visibleFiles = [];
@@ -377,6 +385,8 @@
   }
 
   function setDecisionEnabled(on) {
+    on = on && state.files.length > 0;
+    summary.disabled = !on || state.busy;
     $('pass-btn').disabled = !on || state.busy;
     $('reject-btn').disabled = !on || state.busy;
   }
@@ -384,17 +394,12 @@
   function autoPickFile() {
     var files = state.files.filter(function (f) { return f.type === 'file'; });
     if (!files.length) return;
-    var prefer = ['SKILL.md', 'skill.json', 'README.md'];
-    var picked = null;
-    for (var i = 0; i < prefer.length; i++) {
-      picked = files.filter(function (f) { return f.path === prefer[i]; })[0];
-      if (picked) break;
-    }
-    if (!picked) picked = files[0];
+    var picked = files.find(function (f) { return f.path === 'SKILL.md'; }) || files[0];
     openFile(picked.path);
   }
 
   function selectFolder(folder) {
+    showDraft(folder);
     state.folder = folder;
     state.files = [];
     state.filePath = '';
@@ -408,6 +413,7 @@
 
     api(API.files + '?folder=' + encodeURIComponent(folder))
       .then(function (r) {
+        if (state.folder !== folder) return;
         if (!r.ok) {
           renderPreviewMessage('目录读不了',
             apiError(r.data, '这个目录可能已经被审核掉了，刷新队列看看。'));
@@ -424,6 +430,7 @@
         autoPickFile();
       })
       .catch(function (err) {
+        if (state.folder !== folder) return;
         if (err.message === 'auth' || err.message === 'forbidden') return;
         renderPreviewMessage('目录读不了', '后端未响应，稍后重试。');
       });
@@ -434,9 +441,10 @@
     var btn = $('pull-btn');
     if (state.busy) return;
     state.busy = true;
+    setDecisionEnabled(false);
     btn.disabled = true;
     btn.textContent = '拉取中…';
-    $('pull-note').textContent = '正在把 status=0 的版本解压到 MinIO 审核区。';
+    $('pull-note').textContent = '正在准备待审文件。';
 
     api(API.pull)
       .then(function (r) {
@@ -456,7 +464,7 @@
           toast('没有新的待审文件，队列里的那些还没审完。');
           pushLog('拉取：没有新目录，' + skipped + ' 个已存在', true);
         } else {
-          $('pull-note').textContent = '没有 status=0 的版本，等有人上传再看。';
+          $('pull-note').textContent = '暂时没有新提交。';
           toast('没有新的待审文件。');
           pushLog('拉取：没有待审版本');
         }
@@ -475,6 +483,7 @@
       })
       .finally(function () {
         state.busy = false;
+        setDecisionEnabled(!!state.folder);
         btn.disabled = false;
         btn.textContent = '拉取新的待审';
       });
@@ -490,13 +499,15 @@
   }
 
   function decide(after) {
-    if (!state.folder || state.busy) return;
+    if (!state.folder || state.busy || summary.disabled) return;
     var folder = state.folder;
     state.busy = true;
     setDecisionEnabled(false);
     $('decision-note').textContent = after ? '正在发布…' : '正在删除…';
 
-    api(API.decide + '?folder=' + encodeURIComponent(folder) + '&after=' + (after ? 'true' : 'false'))
+    var params = new URLSearchParams({folder:folder, after:String(after)});
+    if (after && summary.value.trim()) params.set('summary', summary.value.trim());
+    api(API.decide + '?' + params)
       .then(function (r) {
         if (!r.ok) throw new Error(apiError(r.data, 'HTTP ' + r.status));
 
@@ -505,6 +516,7 @@
           ? '已通过 <code>' + escapeHtml(folder) + '</code>，该版本已发布。'
           : '已拒绝 <code>' + escapeHtml(folder) + '</code>，该版本已删除。');
 
+        drafts.delete(folder);
         var index = state.queue.indexOf(folder);
         state.queue = state.queue.filter(function (f) { return f !== folder; });
         clearSelection();
@@ -527,7 +539,7 @@
       .finally(function () {
         state.busy = false;
         setDecisionEnabled(!!state.folder);
-        $('decision-note').textContent = '通过后立即对所有人可见；拒绝会删掉这个版本，不能恢复。';
+        $('decision-note').textContent = '通过后所有文件立即公开。拒绝会删除该版本，无法恢复。';
       });
   }
 
@@ -552,8 +564,7 @@
 
     $('queue-list').addEventListener('click', function (e) {
       var item = e.target.closest('[data-folder]');
-      if (!item) return;
-      disarmReject();
+      if (!item || state.busy) return;
       selectFolder(item.dataset.folder);
     });
 

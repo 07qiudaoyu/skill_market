@@ -1,5 +1,5 @@
 /* ============================================================
-   每日一报 · 列表
+   技术随笔 · 列表
    - GET  /api/v1/daily_reports/list（Authorization: Bearer）
    - POST /api/v1/daily_reports/create   仅开发者（JWT developer=1）
    - 游客直接踢回首页登录，next 回跳到本页
@@ -55,7 +55,7 @@
     return !payload || (typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now());
   }
 
-  /* 只用来决定是否显示「发布日报」入口，权限仍以后端 403 为准 */
+  /* 只用来决定是否显示「发布随笔」入口，权限仍以后端 403 为准 */
   function isDeveloper() {
     var payload = decodeJwt(getToken());
     return !!payload && Number(payload.developer) === 1;
@@ -155,7 +155,7 @@
       });
   }
 
-  /* ---------- 发布日报（仅开发者） ---------- */
+  /* ---------- 发布随笔（仅开发者） ---------- */
   function todayStr() {
     var d = new Date();
     var m = String(d.getMonth() + 1).padStart(2, '0');
@@ -218,12 +218,12 @@
         if (!r.ok) {
           creating = false;
           resetCreateButton();
-          showCreateError(apiError(r.data, r.status === 409 ? '该日期的日报已存在。' : '发布没成功，稍后再试。'));
+          showCreateError(apiError(r.data, r.status === 409 ? '该日期的随笔已存在。' : '发布没成功，稍后再试。'));
           return;
         }
         creating = false;
         $('create-modal').hidden = true;
-        toast('日报发布成功');
+        toast('随笔发布成功');
         load();
       })
       .catch(function (err) {

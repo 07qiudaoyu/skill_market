@@ -1,11 +1,10 @@
-// 首页、市场共用同一份会话。编号取账号 ID，站点人数只用于显示总数。
 const Members = (() => {
   'use strict';
   const TOKEN = 'skm_token';
   const NAME = 'skm_name';
   const getToken = () => localStorage.getItem(TOKEN) || '';
   const $ = id => document.getElementById(id);
-  let expiry, onChange, dialog, afterLogin, countRequest = 0;
+  let expiry, onChange, dialog, afterLogin;
 
   // 只用于显示。权限和身份仍由后端校验。
   function claims(token) {
@@ -47,21 +46,6 @@ const Members = (() => {
     if (user) expiry = setTimeout(refresh, Math.min(user.expires - Date.now(), 2147483647));
     onChange(user);
   }
-  async function refreshCount() {
-    if (!$('players')) return;
-    const serial = ++countRequest;
-    try {
-      const res = await fetch('/api/v1/skills/get_all_users_count', {cache:'no-store'});
-      const {count} = await res.json();
-      if (serial !== countRequest) return;
-      const valid = res.ok && Number.isSafeInteger(count) && count >= 0;
-      $('players').hidden = !valid;
-      if (valid) $('player-count').textContent = count.toLocaleString('zh-CN');
-    } catch {
-      if (serial === countRequest) $('players').hidden = true;
-    }
-  }
-
   async function post(path, body, signal) {
     const res = await fetch('/api/v1/auth/' + path, {
       method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body), signal
@@ -82,6 +66,7 @@ const Members = (() => {
           <img src="assets/fish.svg" width="51" height="27" alt="">
           <h2 id="member-title"></h2>
           <p id="member-tip"></p>
+          <button id="member-alt" type="button" hidden>免登录，改用关键词搜索 →</button>
           <form id="member-form">
             <fieldset>
               <label id="member-nickname">昵称
@@ -96,7 +81,7 @@ const Members = (() => {
           </form>
           <div id="member-welcome" hidden>
             <strong id="member-number"></strong>
-            <p>很高兴认识你！有问题就来 QQ 频道聊聊，也欢迎分享你的第一次尝试。</p>
+            <p>现在可以使用 AI 搜索、下载和发布技能。</p>
             <button class="member-primary" type="button" id="member-start">开始探索 →</button>
           </div>
         </div>
@@ -111,8 +96,8 @@ const Members = (() => {
 
     function mode(join, tip) {
       registering = join;
-      $('member-title').textContent = join ? '加入秋刀鱼' : '欢迎回来';
-      $('member-tip').textContent = tip || (join ? '不用收验证码。可以自己编一个格式正确、没被注册过的邮箱地址，记得留着下次登录用。' : '用你的成员账号登录秋刀鱼。');
+      $('member-title').textContent = join ? '创建账号' : '欢迎回来';
+      $('member-tip').textContent = tip || (join ? '填写常用邮箱、昵称和密码，以后用这个邮箱登录。' : '登录后可使用 AI 搜索、下载和发布技能。');
       $('member-nickname').hidden = nickname.disabled = !join;
       password.autocomplete = join ? 'new-password' : 'current-password';
       password.minLength = join ? 8 : 1;
@@ -120,11 +105,16 @@ const Members = (() => {
       else password.removeAttribute('maxlength');
       password.placeholder = join ? '8–32 位' : '输入密码';
       password.value = '';
-      submit.textContent = join ? '加入并登录' : '登录';
-      $('member-switch').textContent = join ? '已有账号？去登录' : '第一次来？加入秋刀鱼';
+      submit.textContent = join ? '注册并登录' : '登录';
+      $('member-switch').textContent = join ? '已有账号？去登录' : '第一次来？注册账号';
       error.hidden = true;
     }
-    dialog.start = (join, tip) => {
+    dialog.start = (join, tip, onKeyword) => {
+      $('member-alt').hidden = !onKeyword;
+      $('member-alt').onclick = onKeyword ? () => {
+        dialog.close();
+        onKeyword();
+      } : null;
       signedIn = false;
       fields.disabled = form.hidden = $('member-tip').hidden = false;
       $('member-welcome').hidden = true;
@@ -157,7 +147,6 @@ const Members = (() => {
         if (registering) {
           await post('register', {...credentials, name:nickname.value.trim()}, signal);
           joined = true;
-          refreshCount();
         }
         const data = await post('login', credentials, signal);
         if (signal.aborted) return;
@@ -169,9 +158,9 @@ const Members = (() => {
         refresh();
         if (!joined) return dialog.close();
         const user = current();
-        $('member-title').textContent = '欢迎加入，' + user.name + '！';
-        $('member-tip').hidden = form.hidden = true;
-        $('member-number').textContent = user.number ? '秋刀鱼成员 ' + user.number : '秋刀鱼成员';
+        $('member-title').textContent = '注册成功，' + user.name + '！';
+        $('member-alt').hidden = $('member-tip').hidden = form.hidden = true;
+        $('member-number').textContent = user.number ? '账号编号 ' + user.number : '账号编号';
         $('member-welcome').hidden = false;
         $('member-start').focus();
       } catch (err) {
@@ -185,21 +174,20 @@ const Members = (() => {
     };
   }
 
-  function open(mode, resume, tip) {
+  function open(mode, resume, tip, onKeyword) {
     if (!dialog) createDialog();
     if (dialog.open) return;
     afterLogin = resume;
-    dialog.start(mode === 'join', tip);
+    dialog.start(mode === 'join', tip, onKeyword);
   }
   function init(render) {
     onChange = render;
     refresh();
-    refreshCount();
     window.addEventListener('storage', e => {
       if (!e.key || e.key === TOKEN || e.key === NAME) refresh();
     });
     window.addEventListener('pageshow', e => {
-      if (e.persisted) { refresh(); refreshCount(); }
+      if (e.persisted) refresh();
     });
     const url = new URL(location.href);
     if (url.searchParams.get('login') !== '1') return;

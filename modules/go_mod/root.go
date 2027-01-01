@@ -61,7 +61,7 @@ var authCmd = &cobra.Command{
 // skill 层：技能相关。子命令在 pkg 里各自定义，这里只做挂载。
 var skillCmd = &cobra.Command{
 	Use:   "skill",
-	Short: "技能:搜索、安装、卸载、升级",
+	Short: "技能:搜索、上传、安装、卸载、升级",
 	Args:  cobra.NoArgs,
 	RunE:  groupRunE,
 }
@@ -77,7 +77,7 @@ func init() {
 	rootCmd.PersistentFlags().BoolVar(&flagJSON, "json", false, "输出 JSON（给脚本 / agent 消费）")
 
 	authCmd.AddCommand(oneself.RegisterCmd, oneself.LoginCmd, oneself.LogoutCmd)
-	skillCmd.AddCommand(skills.ListCmd, skills.SearchCmd, skills.CategoriesCmd,
+	skillCmd.AddCommand(skills.ListCmd, skills.SearchCmd, skills.UploadCmd, skills.CategoriesCmd,
 		skills.InstallCmd, skills.UninstallCmd, skills.UpgradeCmd)
 
 	rootCmd.AddCommand(authCmd, skillCmd, oneself.VersionCmd)

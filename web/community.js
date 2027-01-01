@@ -1,4 +1,4 @@
-// 首页、市场、日报和我的空间共用同一个 QQ 频道入口。
+// 首页、市场、随笔和我的空间共用同一个 QQ 频道入口。
 (function () {
   'use strict';
   document.body.insertAdjacentHTML('beforeend', `

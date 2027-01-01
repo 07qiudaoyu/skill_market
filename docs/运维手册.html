@@ -292,10 +292,10 @@ for o in client.list_objects(BUCKET, recursive=True):
     <h2><span class="dot"></span>审核台怎么走</h2>
     <ol class="steps">
       <li>管理员点“拉取新的待审”</li>
-      <li><code>Se_move_zip</code> 从 MinIO 下载 zip 到 <code>look/{技能id}AS{版本id}/</code>，解压</li>
-      <li>审核台读 <code>look/</code> 下的文件，逐页看</li>
-      <li>通过：<code>Re_after_look_files</code> 更新 skills / skill_versions / skill_tags</li>
-      <li>拒绝：删除这个版本（以及没发布过的 skill）</li>
+      <li><code>move_packages</code> 从 MinIO 读取 ZIP 并解压到 <code>look/{技能id}AS{版本id}/</code></li>
+      <li>先读 <code>SKILL.md</code>，再检查其他文件、依赖与分发许可</li>
+      <li>通过后 <code>decide_review</code> 更新 skills 和 skill_versions，摘要留空时沿用原值</li>
+      <li>拒绝时删除这个待审版本，仅在技能未发布且不再有其他版本时删除技能记录</li>
     </ol>
     <p><code>look/</code> 是临时目录，已经写进 <code>.gitignore</code>，不进仓库。</p>
   </section>
@@ -315,8 +315,7 @@ for o in client.list_objects(BUCKET, recursive=True):
       <tr><td><code>db/dependencies.py</code></td><td><code>get_db()</code>，给接口注入数据库连接</td></tr>
       <tr><td><code>data_tables/</code></td><td>建表脚本，每张表一个文件</td></tr>
       <tr><td><code>web/</code></td><td>前端静态页，挂在根路径</td></tr>
-      <tr><td><code>validator/</code></td><td>zip 内容校验（skill.json / README 等）</td></tr>
-      <tr><td><code>GitHub_validator/</code></td><td>GitHub 请求校验</td></tr>
+      <tr><td><code>modules/skills/archive.py</code></td><td>本地 ZIP 和 GitHub 目录导入、路径检查、SKILL.md 文件头校验</td></tr>
       <tr><td><code>modules/go_mod/</code></td><td>Go CLI（skillctl）</td></tr>
       <tr><td><code>.env</code></td><td>所有密钥、地址。不进 git</td></tr>
     </table>

@@ -28,7 +28,7 @@ class DailyReportRepository:
             return cursor.lastrowid
         except pymysql.err.IntegrityError as e:
             self.conn.rollback()
-            raise HTTPException(status_code=409, detail=f"该日期的日报已存在：{e}")
+            raise HTTPException(status_code=409, detail=f"该日期的随笔已存在：{e}")
         except pymysql.MySQLError as e:
             self.conn.rollback()
             raise HTTPException(status_code=500, detail=f"数据库写入失败：{e}")
@@ -55,17 +55,6 @@ class DailyReportRepository:
             cursor.execute(
                 "select id, report_date, title, object_key from daily_reports where id=%s limit 1",
                 (report_id,)
-            )
-            return cursor.fetchone()
-        finally:
-            cursor.close()
-
-    def get_latest_report(self):
-        cursor = self.conn.cursor()
-        try:
-            cursor.execute(
-                "select id, report_date, title, object_key from daily_reports "
-                "order by report_date desc, id desc limit 1"
             )
             return cursor.fetchone()
         finally:

@@ -794,3 +794,12 @@ body.page-review {
   .review-tag { margin-left: 10px; padding: 4px 10px; font-size: 11.5px; }
   .review-home { display: none; }
 }
+
+.review-label { display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:600 }
+#summary-count { font:12px monospace }
+#review-summary {
+  box-sizing:border-box; width:100%; margin:7px 0; padding:9px; resize:vertical;
+  border:1px solid #9c9488; border-radius:6px; color:#232638; background:#fffef8;
+  font-family:inherit; font-size:14px; line-height:1.55;
+}
+#review-summary:disabled { opacity:.65 }

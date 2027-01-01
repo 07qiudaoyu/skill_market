@@ -1,5 +1,5 @@
 /* ============================================================
-   每日一报 · 详情
+   技术随笔 · 详情
    - GET  /api/v1/daily_reports/detail?id=
    - POST /api/v1/daily_reports/like?id=        赞 / 取消赞
    - PUT  /api/v1/daily_reports/content?id=     仅开发者（JWT developer=1）
@@ -136,7 +136,7 @@
 
   function renderDetail() {
     var d = detail;
-    document.title = d.title + ' — 每日一报 — 07秋刀鱼';
+    document.title = d.title + ' — 技术随笔 — 07秋刀鱼';
     $('crumb-title').textContent = d.title;
     $('d-date').textContent = d.report_date;
     $('d-title').textContent = d.title;
@@ -179,7 +179,7 @@
           throw authErr;
         }
         if (!r.ok) {
-          var err = new Error(apiError(r.data, r.status === 404 ? '这篇日报不存在。' : 'HTTP ' + r.status));
+          var err = new Error(apiError(r.data, r.status === 404 ? '这篇随笔不存在。' : 'HTTP ' + r.status));
           err.status = r.status;
           throw err;
         }
@@ -196,7 +196,7 @@
       .catch(function (err) {
         if (err && err.auth) { authFailed(); return; }
         showError(
-          err && err.status === 404 ? '这篇日报不存在' : '日报详情没取到',
+          err && err.status === 404 ? '这篇随笔不存在' : '随笔详情没取到',
           err && err.message ? err.message : '后端没有响应，稍后再试。'
         );
       });
@@ -300,7 +300,7 @@
           return;
         }
         saving = false;
-        toast('日报内容修改成功');
+        toast('随笔内容修改成功');
         exitEdit();
         loadDetail();
       })
@@ -340,7 +340,7 @@
     bindEvents();
 
     if (!reportId) {
-      showError('链接不完整', '这个地址缺少 id，请从「每日一报」列表点进来。');
+      showError('链接不完整', '这个地址缺少 id，请从「技术随笔」列表点进来。');
       return;
     }
     loadDetail();

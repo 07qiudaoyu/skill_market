@@ -1,0 +1,20 @@
+.handbook{max-width:820px;padding:48px 0}
+.handbook h1{font-size:34px}
+.handbook nav{display:flex;flex-wrap:wrap;gap:10px 22px;margin:20px 0 28px}
+.handbook a:not(.primary),.handbook summary{color:var(--blue);cursor:pointer}
+.handbook a:hover{text-decoration:underline}
+.handbook .panel{padding:clamp(18px,4vw,34px);margin:18px 0;scroll-margin:18px;overflow-wrap:anywhere}
+.handbook h2{font-size:21px}
+.handbook p,.handbook li{line-height:1.85;color:var(--mid);margin:12px 0}
+.handbook ul{padding-left:20px}
+.handbook code{font-size:.9em}
+.handbook .primary{width:fit-content;margin-top:24px}
+.sample{display:flex;align-items:flex-start;gap:12px;padding:16px 18px;background:#20253e;color:#fff1d7;border-radius:10px;margin:16px 0}
+.sample code{white-space:pre-wrap;user-select:all}
+.sample button{color:white;margin-left:auto;flex:none;width:30px}
+.sample button:hover{color:var(--amber)}
+@media(max-width:600px){
+  .handbook{padding-top:24px}
+  .handbook nav{gap:8px 12px;font-size:14px}
+  .sample{padding:12px;gap:4px}
+}
