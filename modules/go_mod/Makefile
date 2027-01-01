@@ -7,7 +7,7 @@
 # 版本号注入：-X go_mod/oneself.Version=... 直接改 package 里的变量，
 # 不用在源码里手动改版本，也不用生成别的文件。
 BINARY  := skillctl
-VERSION ?= 1.0.0
+VERSION ?= 1.1.0
 LDFLAGS := -s -w -X go_mod/oneself.Version=$(VERSION)
 DIST    := dist
 
